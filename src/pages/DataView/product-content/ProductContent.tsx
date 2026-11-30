@@ -300,10 +300,13 @@ const ProductContent: React.FC = () => {
 
   // Tidal currents
   if (isTidalCurrents) {
-    const isDatedRegionalMap =
-      !hasSelectedParams.point && useRegionCode !== 'Aust' && dayjs(urlParams.date, DateFormat.MINUTE, true).isValid();
+    // Without a requested date, wait for the default one to be written to the URL.
+    const isRegionalMap =
+      !hasSelectedParams.point &&
+      useRegionCode !== 'Aust' &&
+      (!urlParams.date || dayjs(urlParams.date, DateFormat.MINUTE, true).isValid());
 
-    if (isDatedRegionalMap) {
+    if (isRegionalMap) {
       if (!isProductDateListLoading && !dateList.length) {
         return <ErrorImage date={useDate} productId={useProductId} />;
       }

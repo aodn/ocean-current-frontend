@@ -1,8 +1,10 @@
+import '@/configs/dayjs';
 import { describe, it, expect, vi, beforeAll, afterAll, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { QueryClientProvider } from '@tanstack/react-query';
 import dayjs from 'dayjs';
+import { useSearchParams } from 'react-router';
 import { createTestQueryClient } from '@/configs/query';
 import { getTidalCurrentsTagsData } from '@/services/tidalCurrents';
 import { scaleImageMapAreas } from '@/utils/general-utils/general';
@@ -70,6 +72,19 @@ const tidalCurrentsImageData = [
   },
 ];
 
+const renderNationalMap = () =>
+  render(
+    <QueryClientProvider client={createTestQueryClient()}>
+      <DataImageWithTidalCurrentsMap
+        mainProduct={null}
+        src="/tides/tidemapindex.gif"
+        productId="tidalCurrents-spd"
+        date={dayjs('202605010000')}
+        region="Aust"
+      />
+    </QueryClientProvider>,
+  );
+
 const renderComponent = () =>
   render(
     <QueryClientProvider client={createTestQueryClient()}>
@@ -111,5 +126,34 @@ describe('DataImageWithTidalCurrentsMap', () => {
 
     expect(screen.getByRole('img')).toBeInTheDocument();
     expect(vi.mocked(scaleImageMapAreas).mock.calls.length).toBeLessThan(5);
+  });
+});
+
+describe('DataImageWithTidalCurrentsMap — selecting a region on the national map', () => {
+  const setSearchParams = vi.fn();
+  const selectRegion = (search: string) => {
+    vi.mocked(useSearchParams).mockReturnValue([new URLSearchParams(search), setSearchParams]);
+    vi.mocked(scaleImageMapAreas).mockReturnValue([
+      { shape: 'rect', coords: [0, 0, 1, 1], href: 'Bass', alt: 'Bass', name: 'Bass', type: 'region' },
+    ]);
+    renderNationalMap();
+    fireEvent.click(screen.getByTitle('Bass'));
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it.each([
+    ['no date was requested', 'region=Aust'],
+    ['the date is not a map timestamp', 'region=Aust&date=20260603'],
+  ])('leaves the date out when %s', (_, search) => {
+    selectRegion(search);
+    expect(setSearchParams).toHaveBeenCalledWith({ region: 'Bass' });
+  });
+
+  it('keeps a requested map timestamp', () => {
+    selectRegion('region=Aust&date=202612251200');
+    expect(setSearchParams).toHaveBeenCalledWith({ region: 'Bass', date: '202612251200' });
   });
 });

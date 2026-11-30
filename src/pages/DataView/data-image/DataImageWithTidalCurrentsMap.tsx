@@ -39,7 +39,7 @@ const DataImageWithTidalCurrentsMap: React.FC<DataImageWithTidalCurrentsMapProps
   region,
   tidalCurrentsImageData,
 }) => {
-  const [_, setSearchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const imgRef = useRef<HTMLImageElement | null>(null);
   const [imgErrorSrc, setImgErrorSrc] = useState<string | null>(null);
   const imgLoadError = imgErrorSrc === src;
@@ -98,9 +98,12 @@ const DataImageWithTidalCurrentsMap: React.FC<DataImageWithTidalCurrentsMapProps
     const { type, href } = area;
 
     if (type === 'region') {
+      // The national map has no date of its own, so only carry one that was requested.
+      const requestedDate = searchParams.get('date');
+      const hasRequestedDate = dayjs(requestedDate, DateFormat.MINUTE, true).isValid();
       setSearchParams({
         region: area.name,
-        date: date.format(DateFormat.MINUTE),
+        ...(requestedDate && hasRequestedDate && { date: requestedDate }),
       });
     }
 

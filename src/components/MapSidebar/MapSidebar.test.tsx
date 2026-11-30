@@ -68,6 +68,18 @@ describe('MapSidebar', () => {
     expect(mockNavigate).toHaveBeenCalledWith(getProductPathWithSubProduct('currentMeters'), { region: null }, false);
   });
 
+  it('clears the previous date for Tidal Currents', () => {
+    render(<MapSidebar />);
+
+    fireEvent.click(screen.getByText('Tidal Currents'));
+
+    expect(mockNavigate).toHaveBeenCalledWith(
+      getProductPathWithSubProduct('tidalCurrents'),
+      { region: null, date: null },
+      false,
+    );
+  });
+
   it('replaces Gliders parameters when switching to Argo', () => {
     setActiveProductId('gliders');
     render(<MapSidebar />);
