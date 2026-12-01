@@ -2,6 +2,7 @@ import { vi } from 'vitest';
 import dayjs from 'dayjs';
 import { imageBaseUrl } from '@/configs/image';
 import { CurrentMetersDepth, CurrentMetersProperty, CurrentMetersRegion } from '@/constants/currentMeters';
+import { TidalCurrentsRegion } from '@/constants/tidalCurrents';
 import { ArgoDepths } from '@/constants/argo';
 import { ProductID } from '@/types/product';
 import { RegionScope } from '@/constants/region';
@@ -580,7 +581,11 @@ describe('buildTidalCurrentsMapImageUrl', () => {
   });
 
   it('should return the index map for Aust', () => {
-    const imageUrl = buildTidalCurrentsMapImageUrl('Aust', 'tidalCurrents-spd', dayjs('202611081500'));
+    const imageUrl = buildTidalCurrentsMapImageUrl(
+      TidalCurrentsRegion.Aust,
+      'tidalCurrents-spd',
+      dayjs('202611081500'),
+    );
 
     expect(imageUrl).toBe(`${imageBaseUrl}/tides/tidemapindex.gif`);
   });

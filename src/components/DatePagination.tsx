@@ -7,6 +7,7 @@ import { useTidalCurrentPoint } from '@/pages/DataView/product-content/hooks/use
 import { DateFormat } from '@/types/date';
 import { ProductID, isTidalCurrents } from '@/types/product';
 import { ProductMenubarText } from '@/constants/textConstant';
+import { TidalCurrentsRegion } from '@/constants/tidalCurrents';
 import OceanCurrentDatePicker from './DatePicker/OceanCurrentDatePicker';
 import { Loading } from './Shared';
 
@@ -53,7 +54,9 @@ const DatePagination: React.FC<DatePaginationProps> = ({
   // The national Tidal Currents map is an undated index of regions. Like the legacy site,
   // which links it to the current year's folder, show only the current year.
   const isTidalCurrentsNationalMap =
-    isTidalCurrents(productId) && !isTidalCurrentsPointSelected && searchParams.get('region') === 'Aust';
+    isTidalCurrents(productId) &&
+    !isTidalCurrentsPointSelected &&
+    searchParams.get('region') === TidalCurrentsRegion.Aust;
   const hasFixedDisplay = isSstTimeseries || isTidalCurrentsNationalMap;
   const isDatePickerDisabled = hasFixedDisplay || (navigationMode === 'dateList' && dateList.length === 0);
   const displayText = isSstTimeseries

@@ -8,6 +8,7 @@ import { useSearchParams } from 'react-router';
 import { createTestQueryClient } from '@/configs/query';
 import { getTidalCurrentsTagsData } from '@/services/tidalCurrents';
 import { scaleImageMapAreas } from '@/utils/general-utils/general';
+import { TidalCurrentsRegion } from '@/constants/tidalCurrents';
 import DataImageWithTidalCurrentsMap from './DataImageWithTidalCurrentsMap';
 
 vi.mock('@/services/tidalCurrents');
@@ -80,7 +81,7 @@ const renderNationalMap = () =>
         src="/tides/tidemapindex.gif"
         productId="tidalCurrents-spd"
         date={dayjs('202605010000')}
-        region="Aust"
+        region={TidalCurrentsRegion.Aust}
       />
     </QueryClientProvider>,
   );

@@ -1,5 +1,6 @@
 import { RootProductID } from '@/types/product';
 import { CurrentMetersRegion, CurrentMetersProperty, CurrentMetersDepth } from '@/constants/currentMeters';
+import { TidalCurrentsRegion } from '@/constants/tidalCurrents';
 
 // Products that don't appear in the sidebar nav and have no internal landing page.
 // Excluded from PRODUCT_LANDING to keep the config exhaustive for the sidebar products.
@@ -85,9 +86,9 @@ export const PRODUCT_LANDING: Record<SidebarProductID, ProductLanding> = {
     path: '/map/argo',
   },
   tidalCurrents: {
-    // 'Aust' is a static index map. The date is resolved once a real region is selected.
+    // The national map is a static index map. The date is resolved once a real region is selected.
     path: '/product/tidal-currents/speed',
-    query: { region: 'Aust' },
+    query: { region: TidalCurrentsRegion.Aust },
     noDate: true,
   },
   currentMeters: {

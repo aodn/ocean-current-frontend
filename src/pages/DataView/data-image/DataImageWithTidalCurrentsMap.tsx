@@ -6,6 +6,7 @@ import ErrorImage from '@/components/Shared/ErrorImage/ErrorImage';
 import { scaleImageMapAreas } from '@/utils/general-utils/general';
 import { Product, ProductID } from '@/types/product';
 import regionArr from '@/data/tidalCurrents';
+import { TidalCurrentsRegion } from '@/constants/tidalCurrents';
 import { MapImageAreas } from '@/types/dataImage';
 import { DateFormat } from '@/types/date';
 import { getTidalCurrentsTagsData } from '@/services/tidalCurrents';
@@ -58,18 +59,18 @@ const DataImageWithTidalCurrentsMap: React.FC<DataImageWithTidalCurrentsMapProps
       return await getTidalCurrentsTagsData(tagFileUrl);
     },
     // Wait for the image list so the TAG file comes from the same folder as the image.
-    // 'Aust' uses the static regionArr areas instead.
+    // The national map uses the static regionArr areas instead.
     enabled:
       !!date &&
       !!productId &&
       !!region &&
-      region !== 'Aust' &&
+      region !== TidalCurrentsRegion.Aust &&
       !!tidalCurrentsImageData &&
       !isTidalCurrentsPointSelected,
     ...sharedQueryConfig,
   });
 
-  const tagData = region === 'Aust' ? regionArr : apiTagData;
+  const tagData = region === TidalCurrentsRegion.Aust ? regionArr : apiTagData;
 
   const handleImageLoad = useCallback(async (tagData: MapImageAreas[] | Record<string, string | number[]>[]) => {
     if (!imgRef.current) return;
