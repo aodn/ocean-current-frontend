@@ -44,6 +44,36 @@ test.describe('Surface Waves — sub-product option buttons', () => {
     await expect(productPage.buoyTimeseriesButton).not.toBeDisabled();
   });
 
+  test('Map returns from Maria Island to Australia at the same date and hour', async ({ productPage }) => {
+    const { page, buoyMapImage } = productPage;
+    const date = '2026041300';
+    const australiaUrl = `/product/surface-waves/wave?region=Au&date=${date}`;
+    const mapImagePath = `/storage/WAVES/y2026/m04/${date}.gif`;
+
+    await page.route('**/api/v1/metadata/image-list/surfaceWaves-*?*', (route) =>
+      route.fulfill({ json: [{ files: [{ name: `${date}.gif` }, { name: '2026041302.gif' }] }] }),
+    );
+
+    await productPage.goto(australiaUrl);
+    await expect(buoyMapImage).toHaveAttribute('src', mapImagePath);
+    await expect(buoyMapImage).toHaveJSProperty('naturalWidth', 800);
+    await productPage.clickBuoy('Maria_Island');
+
+    await expect(page).toHaveURL(`/product/surface-waves/buoy-timeseries?region=Maria_Island&date=${date}`);
+    await expect(productPage.productImage).toHaveJSProperty('naturalWidth', 800);
+
+    const sidebarMap = page.locator('#sidebar-mini-map');
+    const existingSidebarMap = await sidebarMap.elementHandle();
+    await productPage.mapButton.click();
+
+    await expect(page).toHaveURL(australiaUrl);
+    await expect(buoyMapImage).toBeVisible();
+    await expect(buoyMapImage).toHaveAttribute('src', mapImagePath);
+    await expect(buoyMapImage).toHaveJSProperty('naturalWidth', 800);
+    await expect(productPage.buoyTimeseriesButton).toBeDisabled();
+    expect(await existingSidebarMap?.evaluate((map) => map.isConnected)).toBe(true);
+  });
+
   test('disabled button opacity does not change on hover', async ({ productPage }) => {
     await productPage.goto('/product/surface-waves/wave?region=Au');
 
