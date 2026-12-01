@@ -1,9 +1,11 @@
 import React from 'react';
+import { useSearchParams } from 'react-router';
 import dayjs from 'dayjs';
 import { useDateNavigation } from '@/hooks/useDateNavigation/useDateNavigation';
 import { useDateList } from '@/hooks';
+import { useTidalCurrentPoint } from '@/pages/DataView/product-content/hooks/useTidalCurrentPoint';
 import { DateFormat } from '@/types/date';
-import { ProductID } from '@/types/product';
+import { ProductID, isTidalCurrents } from '@/types/product';
 import { ProductMenubarText } from '@/constants/textConstant';
 import OceanCurrentDatePicker from './DatePicker/OceanCurrentDatePicker';
 import { Loading } from './Shared';
@@ -31,6 +33,8 @@ const DatePagination: React.FC<DatePaginationProps> = ({
   isImageLoading,
 }) => {
   const { isLoading, dateList, dateRange } = useDateList({ productId, mode });
+  const [searchParams] = useSearchParams();
+  const { isTidalCurrentsPointSelected } = useTidalCurrentPoint(productId);
 
   // For range mode, use DAY format
   const effectiveDateFormat = mode === 'range' ? DateFormat.DAY : dateFormat;
@@ -46,11 +50,20 @@ const DatePagination: React.FC<DatePaginationProps> = ({
     navigationMode === 'dateList' ? dateListNavigation : dateRangeNavigation;
   // For product only with fixed date range (sst timeseries)
   const isSstTimeseries = productId === 'sixDaySst-timeseries';
-  const isDatePickerDisabled = isSstTimeseries || (navigationMode === 'dateList' && dateList.length === 0);
-  const displayText = isSstTimeseries ? ProductMenubarText.SIX_DAY_SST_TIMESERIES_DATE : undefined;
+  // The national Tidal Currents map is an undated index of regions. Like the legacy site,
+  // which links it to the current year's folder, show only the current year.
+  const isTidalCurrentsNationalMap =
+    isTidalCurrents(productId) && !isTidalCurrentsPointSelected && searchParams.get('region') === 'Aust';
+  const hasFixedDisplay = isSstTimeseries || isTidalCurrentsNationalMap;
+  const isDatePickerDisabled = hasFixedDisplay || (navigationMode === 'dateList' && dateList.length === 0);
+  const displayText = isSstTimeseries
+    ? ProductMenubarText.SIX_DAY_SST_TIMESERIES_DATE
+    : isTidalCurrentsNationalMap
+      ? dayjs().format('YYYY')
+      : undefined;
 
-  const adjustedCanGoNext = canGoNext && !isSstTimeseries;
-  const adjustedCanGoPrevious = canGoPrevious && !isSstTimeseries;
+  const adjustedCanGoNext = canGoNext && !hasFixedDisplay;
+  const adjustedCanGoPrevious = canGoPrevious && !hasFixedDisplay;
 
   // Initial data load — date picker data not yet available, spinner only
   if (isLoading) {

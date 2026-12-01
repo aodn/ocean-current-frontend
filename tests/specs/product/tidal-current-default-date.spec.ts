@@ -66,6 +66,7 @@ for (const entry of ['navbar', 'product switcher']) {
     else await productPage.switchProductViaDropdown('Tidal Currents');
 
     await expect(tidalImage(page)).toHaveAttribute('src', new RegExp(`${nationalMap}$`));
+    await expect(productPage.selectedDate).toHaveText('2026');
     await expect(productPage.resetDateButton).toBeDisabled();
     expect(productPage.getSearchParamFromURL('region')).toBe('Aust');
     expect(await getTransitions(page)).toEqual({ dates: [null], hasError: false });
