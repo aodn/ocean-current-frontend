@@ -374,11 +374,12 @@ const ProductContent: React.FC = () => {
     return <DataImageWithFishSoopMap src={chooseImg()!} date={useDate} />;
   }
 
-  // Use the store (not the URL) as source of truth — a stale URL deploymentPlot
-  // would otherwise route to the plot view with an empty store value.
+  // The calendar view lives only in the URL (`?view=calendar`).
   if (isCurrentMeters && urlParams.view === CURRENT_METERS_CALENDAR_VIEW && subProduct) {
     return <DataImageWithCurrentMetersCalendar subProductKey={subProduct.key as CurrentMetersSubProductsKeyType} />;
   }
+  // Use the store (not the URL) as source of truth — a stale URL deploymentPlot
+  // would otherwise route to the plot view with an empty store value.
   if (isCurrentMeters) {
     if (
       subProduct?.key === CurrentMetersSubProductsKey.MOORED_INSTRUMENT_ARRAY &&
