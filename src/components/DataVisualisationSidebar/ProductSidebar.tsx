@@ -112,8 +112,15 @@ const ProductSideBar = ({ showMiniMap, mapLink }: { showMiniMap: boolean; mapLin
     if (key === subProduct?.key) {
       return;
     }
-    setProductId(key);
     const targetPath = `${mainProduct.path}/${subProductPath}`;
+
+    if (subProduct?.key === 'surfaceWaves-buoyTimeseries' && key === 'surfaceWaves-wave') {
+      // Let the route update the product after the Australia region is in the URL.
+      updateQueryParamsAndNavigate(targetPath, { region: 'Au' });
+      return;
+    }
+
+    setProductId(key);
     let updateParam = {};
 
     if (isCurrentMeters && subProductPath !== mooredInstrumentArrayPath) {

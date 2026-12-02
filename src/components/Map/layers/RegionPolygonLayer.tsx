@@ -36,10 +36,18 @@ const RegionPolygonLayer: React.FC<RegionPolygonLayerProps> = ({ isMiniMap, disa
   const { searchParams, updateQueryParamsAndNavigate } = useQueryParams();
   const { region: regionCodeFromUrl, date: dateFromUrl } = useProductSearchParam();
   const productId = useProductStore((state) => state.productParams.productId);
-  const selectedRegionTitle = getRegionTitleByRegionCode(regionCodeFromUrl, productId) || 'Au';
   const regionGeoJsonData = useRegionPolygons();
-  const { isOceanColour, isCurrentMetersMooredInstrumentArray, isSealCtd, isSealCtdTags, isFishSoopAnomaly } =
-    useProductCheck();
+  const {
+    isOceanColour,
+    isCurrentMetersMooredInstrumentArray,
+    isSealCtd,
+    isSealCtdTags,
+    isFishSoopAnomaly,
+    isSurfaceWaves,
+  } = useProductCheck();
+  // A buoy region identifies the time series. The Surface Waves minimap always highlights Australia/NZ.
+  const selectedRegionCode = isMiniMap && isSurfaceWaves ? 'Au' : regionCodeFromUrl;
+  const selectedRegionTitle = getRegionTitleByRegionCode(selectedRegionCode, productId) || 'Au';
 
   const isSealCtdRelatedProduct = isSealCtd || isSealCtdTags;
 
