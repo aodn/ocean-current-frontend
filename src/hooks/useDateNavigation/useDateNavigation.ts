@@ -15,6 +15,9 @@ type NavigationMode = 'dateList' | 'dateRange';
 const isTidalMap = (productId: ProductID | undefined, format: DateFormat) =>
   !!productId && isTidalCurrents(productId) && format === DateFormat.MINUTE;
 
+const isTidalStation = (productId: ProductID | undefined, format: DateFormat) =>
+  !!productId && isTidalCurrents(productId) && format === DateFormat.MONTH;
+
 interface UseDateListNavigationProps {
   dateFormat: DateFormat;
   availableDates: DateItem[];
@@ -90,6 +93,14 @@ const parseDateParamForList = (
   dates: string[],
   productId?: ProductID,
 ): { date: Dayjs | null; resolvedDateParam: string | null } => {
+  // Station plots are monthly. Compare on the month only, as a link can carry a map timestamp,
+  // and fall back to the station's newest month when it has no plot for the requested one.
+  if (isTidalStation(productId, dateFormat) && dates.length) {
+    const requested = dateParam.slice(0, DateFormat.MONTH.length);
+    const month = dates.includes(requested) ? requested : dates[dates.length - 1];
+    return { date: dayjs(month, dateFormat), resolvedDateParam: month === dateParam ? null : month };
+  }
+
   const date = parseBasicDate(dateParam, dateFormat);
 
   if (!date) {
@@ -220,7 +231,8 @@ export const useDateListNavigation = ({
     }
   }
 
-  const availableDatesKey = isTidalMap(productId, dateFormat)
+  const isTidal = isTidalMap(productId, dateFormat) || isTidalStation(productId, dateFormat);
+  const availableDatesKey = isTidal
     ? availableDates.map((item) => item.date).join(',')
     : `${availableDates.length}-${availableDates[0]?.date}-${availableDates[availableDates.length - 1]?.date}`;
 
@@ -589,8 +601,9 @@ export const useDateNavigation = ({
     dateRange: dateRange || { startDate: new Date(), endDate: new Date() },
   });
 
+  const isTidal = isTidalMap(productId, dateFormat) || isTidalStation(productId, dateFormat);
   const navigationMode: NavigationMode =
-    (availableDates.length > 0 || isTidalMap(productId, dateFormat)) && !dateRange ? 'dateList' : 'dateRange';
+    (availableDates.length > 0 || isTidal) && !dateRange ? 'dateList' : 'dateRange';
 
   return useMemo(() => {
     return {

@@ -1,12 +1,12 @@
 import '@/configs/dayjs';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, renderHook, screen, waitFor } from '@testing-library/react';
 import dayjs from 'dayjs';
 import { MemoryRouter, useSearchParams } from 'react-router';
 import { DateFormat, DateItem } from '@/types/date';
 import { ProductID } from '@/types/product';
 import { ArgoProfileCycle } from '@/types/argo';
-import { useDateListNavigation } from './useDateNavigation';
+import { useDateListNavigation, useDateNavigation } from './useDateNavigation';
 
 let mockArgoProfiles: ArgoProfileCycle[] = [];
 
@@ -39,6 +39,11 @@ const Harness: React.FC<HarnessProps> = ({
   const { currentDate } = useDateListNavigation({ dateFormat, availableDates, productId, isDateListLoading });
   const [params] = useSearchParams();
   resolvedCurrentDate = currentDate.format(dateFormat);
+  return <div data-testid="url-date">{params.get('date') ?? 'none'}</div>;
+};
+
+const UrlDate: React.FC = () => {
+  const [params] = useSearchParams();
   return <div data-testid="url-date">{params.get('date') ?? 'none'}</div>;
 };
 
@@ -131,6 +136,74 @@ describe('useDateListNavigation — Tidal Currents map date fallback', () => {
 
     await waitFor(() => expect(screen.getByTestId('url-date')).toHaveTextContent('2026111000'));
     expect(resolvedCurrentDate).toBe('2026111000');
+  });
+});
+
+describe('useDateListNavigation — Tidal Currents station month fallback', () => {
+  const MONTHS: DateItem[] = [{ date: '202601' }, { date: '202602' }, { date: '202603' }];
+  const STATION_URL = '/product/tidal-currents/speed?region=Bass&point=UTas_ARENA_CW1&date=';
+
+  beforeEach(() => {
+    resolvedCurrentDate = '';
+  });
+
+  it.each([
+    ['a later month', '202604'],
+    ['an earlier month', '202512'],
+    ['an invalid month', '202613'],
+    ['an unparseable date', 'abc'],
+    ['a map timestamp in a missing month', '202604010130'],
+  ])('falls back to the newest month for %s', async (_, date) => {
+    renderAtUrl(STATION_URL + date, MONTHS, 'tidalCurrents-spd', DateFormat.MONTH);
+
+    await waitFor(() => expect(screen.getByTestId('url-date')).toHaveTextContent(/^202603$/));
+    expect(resolvedCurrentDate).toBe('202603');
+  });
+
+  it('falls back to the newest month for a gap in the middle of the list', async () => {
+    renderAtUrl(STATION_URL + '202602', [{ date: '202601' }, { date: '202603' }], 'tidalCurrents-sl', DateFormat.MONTH);
+
+    await waitFor(() => expect(screen.getByTestId('url-date')).toHaveTextContent('202603'));
+  });
+
+  it('keeps the requested month when the station has it', async () => {
+    renderAtUrl(STATION_URL + '202602', MONTHS, 'tidalCurrents-spd', DateFormat.MONTH);
+
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(screen.getByTestId('url-date')).toHaveTextContent('202602');
+    expect(resolvedCurrentDate).toBe('202602');
+  });
+
+  it('reduces a map timestamp to its month when the station has it', async () => {
+    renderAtUrl(STATION_URL + '202602150130', MONTHS, 'tidalCurrents-spd', DateFormat.MONTH);
+
+    await waitFor(() => expect(screen.getByTestId('url-date')).toHaveTextContent(/^202602$/));
+    expect(resolvedCurrentDate).toBe('202602');
+  });
+
+  it('leaves the URL unchanged and stays in list mode when the station has no months', async () => {
+    const { result } = renderHook(
+      () => useDateNavigation({ availableDates: [], dateFormat: DateFormat.MONTH, productId: 'tidalCurrents-spd' }),
+      {
+        wrapper: ({ children }) => (
+          <MemoryRouter initialEntries={[STATION_URL + '202604']}>
+            {children}
+            <UrlDate />
+          </MemoryRouter>
+        ),
+      },
+    );
+
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(result.current.navigationMode).toBe('dateList');
+    expect(screen.getByTestId('url-date')).toHaveTextContent('202604');
+  });
+
+  it('does not change month dates of other products', async () => {
+    renderAtUrl('/product/monthly-means/30-day?date=201001', MONTHS, 'monthlyMeans-30day', DateFormat.MONTH);
+
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(screen.getByTestId('url-date')).toHaveTextContent('201001');
   });
 });
 

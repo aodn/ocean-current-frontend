@@ -307,13 +307,15 @@ const ProductContent: React.FC = () => {
       useRegionCode !== TidalCurrentsRegion.Aust &&
       (!urlParams.date || dayjs(urlParams.date, DateFormat.MINUTE, true).isValid());
 
-    if (isRegionalMap) {
+    // Wait for the date to resolve against its own list. A station only depends on its monthplots, not on the map.
+    if (isRegionalMap || hasSelectedParams.point) {
+      const tidalDateFormat = hasSelectedParams.point ? DateFormat.MONTH : DateFormat.MINUTE;
       if (!isProductDateListLoading && !dateList.length) {
         return <ErrorImage date={useDate} productId={useProductId} />;
       }
       const isDateReady =
         !isProductDateListLoading &&
-        useDate.format(DateFormat.MINUTE) === urlParams.date &&
+        useDate.format(tidalDateFormat) === urlParams.date &&
         dateList.some(({ date }) => date === urlParams.date);
       if (!isDateReady) return <Loading />;
     }
