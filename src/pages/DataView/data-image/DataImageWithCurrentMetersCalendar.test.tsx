@@ -134,4 +134,16 @@ describe('DataImageWithCurrentMetersCalendar', () => {
 
     expect(await screen.findByText('Deployment calendar not available.')).toBeInTheDocument();
   });
+
+  it('still shows the calendars that loaded when the other list fails', async () => {
+    vi.mocked(fetchCurrentMetersCalendarList).mockImplementation((id) =>
+      id === 'currentMetersCalendar-48'
+        ? Promise.reject(new Error('Network error'))
+        : Promise.resolve(calendarLists[id]),
+    );
+    renderCalendar(CurrentMetersSubProductsKey.MOORED_INSTRUMENT_ARRAY);
+
+    expect(await screen.findByAltText('Deployment calendar for North West 2025-28')).toBeInTheDocument();
+    expect(await groupOptions()).toEqual(['North West', 'South West + South', 'East', 'National Reference Stations']);
+  });
 });

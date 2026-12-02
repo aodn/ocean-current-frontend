@@ -18,7 +18,7 @@ const DataImageWithCurrentMetersCalendar: React.FC<DataImageWithCurrentMetersCal
   const [selectedPeriod, setSelectedPeriod] = useState<string | null>(null);
   const [isEnlarged, setIsEnlarged] = useState(false);
 
-  const { lists, isLoading, isError } = useQueries({
+  const { lists, isLoading } = useQueries({
     queries: apiProductIds.map((apiProductId) => ({
       queryKey: ['current-meters-calendar', apiProductId],
       queryFn: () => fetchCurrentMetersCalendarList(apiProductId),
@@ -26,7 +26,6 @@ const DataImageWithCurrentMetersCalendar: React.FC<DataImageWithCurrentMetersCal
     combine: (results) => ({
       lists: results.flatMap((result) => result.data ?? []),
       isLoading: results.some((result) => result.isLoading),
-      isError: results.some((result) => result.isError),
     }),
   });
 
@@ -42,7 +41,9 @@ const DataImageWithCurrentMetersCalendar: React.FC<DataImageWithCurrentMetersCal
   const groupFiles = calendarFiles.filter(({ group }) => group === activeGroup?.id);
   const activeFile = groupFiles.find(({ period }) => period === selectedPeriod) ?? groupFiles[groupFiles.length - 1];
 
-  const hasNoImage = !isLoading && (isError || !activeFile);
+  // Show whatever loaded: for the Moored Instrument Array one list can fail
+  // while the other still has calendars.
+  const hasNoImage = !isLoading && !activeFile;
 
   useEffect(() => {
     if (hasNoImage) setIsProductImageLoading(false);
