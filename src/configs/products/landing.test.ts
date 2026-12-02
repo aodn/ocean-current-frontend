@@ -26,8 +26,9 @@ describe('buildLandingUrl — products that changed behaviour', () => {
     expect(buildLandingUrl('swotGsla')).toBe('/product/swot-gsla/ssh?region=Au&date=20260427190801');
   });
 
-  it('Tidal Currents → /product figure view with region=Aust and hardcoded date', () => {
-    expect(buildLandingUrl('tidalCurrents')).toBe('/product/tidal-currents/speed?region=Aust&date=20260603');
+  it('Tidal Currents → /product figure view with region=Aust and no date', () => {
+    expect(buildLandingUrl('tidalCurrents')).toBe('/product/tidal-currents/speed?region=Aust');
+    expect(PRODUCT_LANDING.tidalCurrents.noDate).toBe(true);
   });
 
   it('Current Meters → /product figure view with full default params', () => {

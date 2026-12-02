@@ -24,6 +24,7 @@ import { VideoPlayerOutletContext } from '@/types/router';
 import ErrorImage from '@/components/Shared/ErrorImage/ErrorImage';
 import { DateFormat } from '@/types/date';
 import { CurrentMetersSubProductsKey } from '@/constants/currentMeters';
+import { TidalCurrentsRegion } from '@/constants/tidalCurrents';
 import { CurrentMetersDeploymentPlotNames } from '@/types/currentMeters';
 import { RegionScope } from '@/constants/region';
 import useProductStore from '@/stores/product-store/productStore';
@@ -300,10 +301,13 @@ const ProductContent: React.FC = () => {
 
   // Tidal currents
   if (isTidalCurrents) {
-    const isDatedRegionalMap =
-      !hasSelectedParams.point && useRegionCode !== 'Aust' && dayjs(urlParams.date, DateFormat.MINUTE, true).isValid();
+    // Without a requested date, wait for the default one to be written to the URL.
+    const isRegionalMap =
+      !hasSelectedParams.point &&
+      useRegionCode !== TidalCurrentsRegion.Aust &&
+      (!urlParams.date || dayjs(urlParams.date, DateFormat.MINUTE, true).isValid());
 
-    if (isDatedRegionalMap) {
+    if (isRegionalMap) {
       if (!isProductDateListLoading && !dateList.length) {
         return <ErrorImage date={useDate} productId={useProductId} />;
       }

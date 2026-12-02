@@ -30,3 +30,30 @@ it('navigates to Gliders without carrying date or region parameters or fetching 
   expect(router.state.location.search).toBe('');
   expect(fetchQuery).not.toHaveBeenCalled();
 });
+
+it('navigates to the Tidal Currents national map without carrying a date or fetching latest dates', async () => {
+  const user = userEvent.setup();
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const fetchQuery = vi.spyOn(queryClient, 'fetchQuery');
+  const router = createMemoryRouter(
+    [
+      { path: '/product/four-hour-sst/sst', element: <ProductDropdown mainProductKey="fourHourSst" /> },
+      { path: '/product/tidal-currents/speed', element: <p>Tidal Currents</p> },
+      { path: '*', element: <ProductDropdown mainProductKey="fourHourSst" /> },
+    ],
+    { initialEntries: ['/product/four-hour-sst/sst?date=2026102800&region=SE'] },
+  );
+
+  render(
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  );
+
+  await user.click(screen.getByTestId('product-dropdown-toggle'));
+  await user.click(screen.getByRole('menuitem', { name: 'Tidal Currents' }));
+
+  await vi.waitFor(() => expect(router.state.location.search).toBe('?region=Aust'));
+  expect(router.state.location.pathname).toContain('tidal-currents/speed');
+  expect(fetchQuery).not.toHaveBeenCalled();
+});

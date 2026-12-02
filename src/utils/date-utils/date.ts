@@ -43,6 +43,23 @@ const findClosestDateIndex = (dates: string[], targetDateStr: string, searchDire
 };
 
 /**
+ * Find the available date closest to a target, in either direction.
+ * Prefers the earlier date when two are equally close.
+ *
+ * @param dates Sorted array of date strings in the given dateFormat
+ */
+const findClosestDate = (dates: string[], target: Dayjs, dateFormat: DateFormat): string | undefined => {
+  const nextIndex = findClosestDateIndex(dates, target.format(dateFormat), 'next');
+  if (nextIndex === -1) return dates.at(-1);
+  if (nextIndex === 0) return dates[0];
+
+  const previous = dates[nextIndex - 1];
+  const next = dates[nextIndex];
+  const distance = (date: string) => Math.abs(dayjs(date, dateFormat, true).diff(target));
+  return distance(next) < distance(previous) ? next : previous;
+};
+
+/**
  * Find the nearest available date to a target within a search window.
  * Prefers dates at or before the target over future dates.
  * For hourly products, among candidates on the same calendar day as the target,
@@ -285,6 +302,7 @@ function isValidMonthlyMeanDate(dateStr: string): boolean {
 }
 
 export {
+  findClosestDate,
   findClosestDateIndex,
   findNearestDateWithinWindow,
   findMostRecentDateBefore,

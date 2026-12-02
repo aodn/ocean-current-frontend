@@ -10,8 +10,8 @@ import { test, expect } from '../../fixtures/base-test';
 // persistently) show a false "not available" error using the *previous* product's stale
 // date, even though the date picker already displayed the correct resolved date.
 //
-// Both cases below start on Tidal Currents with a real date already in the URL (its own
-// /product landing, per PRODUCT_LANDING.tidalCurrents), to reproduce that transition.
+// Both cases below start on Tidal Currents with a date already in the URL, to reproduce that
+// transition.
 test.describe('Surface Waves Landing — no stale-date error on transition (#522)', () => {
   test.beforeEach(async ({ mockApi }) => {
     await mockApi.useSurfaceWavesMocks();

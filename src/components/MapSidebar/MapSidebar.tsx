@@ -27,6 +27,11 @@ const MapSidebar: React.FC = () => {
       queryToUpdate = { region: null };
     }
 
+    // Another product's date would be treated as an explicit Tidal Currents date
+    if (id === 'tidalCurrents') {
+      queryToUpdate = { region: null, date: null };
+    }
+
     // Relative path — MapSidebar only ever renders under /map/*, so switching products here
     // always stays in the interactive map view (see #522). The "land directly on a figure"
     // landing config only applies to the navbar and the /product page's own dropdown.

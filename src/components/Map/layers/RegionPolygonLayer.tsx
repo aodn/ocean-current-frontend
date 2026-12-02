@@ -18,6 +18,8 @@ import { RegionScope } from '@/constants/region';
 import useProductCheck from '@/stores/product-store/hooks/useProductCheck';
 import { mapAnimation } from '@/configs/map';
 import { isValidMonthlyMeanDate } from '@/utils/date-utils/date';
+import { DateFormat } from '@/types/date';
+import { isTidalCurrents } from '@/types/product';
 import useRegionPolygons from '../hooks/useRegionPolygons';
 import { getPropertyFromMapFeatures, waitForMapAnimationAsync } from '../utils';
 import { shouldDeferToHigherPriorityLayer, hasFeatureAtPoint, shouldBlockRegionHover } from '../utils/layerPriority';
@@ -277,6 +279,14 @@ const RegionPolygonLayer: React.FC<RegionPolygonLayerProps> = ({ isMiniMap, disa
 
               queryObject = { region: regionCode, date: monthlyMeansDate, point: null };
               replaceExistingParams = true;
+            } else if (
+              isTidalCurrents(productId) &&
+              !searchParams.point &&
+              !dayjs(dateFromQuery, DateFormat.MINUTE, true).isValid()
+            ) {
+              // No map timestamp was requested. The API's latest date is the furthest prediction, so
+              // let the destination pick the map closest to now.
+              queryObject = { region: regionCode, date: null, point: null };
             } else {
               const foundRegionLatestDate = regionLatestDates?.regionLatestDates?.find(
                 (item: RegionLatestDate) => item.region === regionCode,
@@ -314,6 +324,7 @@ const RegionPolygonLayer: React.FC<RegionPolygonLayerProps> = ({ isMiniMap, disa
       currentMetersDepth,
       currentMetersProperty,
       searchParams.date,
+      searchParams.point,
       productId,
       regionLatestDates?.regionLatestDates,
       fallbackLatestDate,
