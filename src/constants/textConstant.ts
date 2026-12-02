@@ -20,6 +20,8 @@ export enum ProductSidebarText {
   REGION = 'Region',
   PROPERTY = 'Property',
   DEPLOYMENT_PLOT = 'Deployment Plot',
+  DEPLOYMENT_CALENDAR = 'Show deployment calendar',
+  HIDE_DEPLOYMENT_CALENDAR = 'Hide deployment calendar',
   ARGO_PROFILES = 'Argo Profiles',
   WMO = 'WMO',
   QUARTER = 'Quarter',

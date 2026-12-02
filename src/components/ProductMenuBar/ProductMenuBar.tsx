@@ -99,7 +99,10 @@ const ProductMenuBar: React.FC<ProductMenuBarProps> = ({
   const handleReset = () => {
     if (isCurrentMeters) {
       resetCurrentMetersStore();
-      return updateQueryParamsAndNavigate(`current-meters/${defaultCurrentMetersSubProduct}`, initialState);
+      return updateQueryParamsAndNavigate(`current-meters/${defaultCurrentMetersSubProduct}`, {
+        ...initialState,
+        view: null,
+      });
     }
 
     const latestDate = dateList?.[dateList.length - 1]?.date;

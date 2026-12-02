@@ -22,6 +22,7 @@ import {
   CurrentMetersProperty,
   CurrentMetersRegion,
   CurrentMetersSubProductsKey,
+  CURRENT_METERS_CALENDAR_VIEW,
 } from '@/constants/currentMeters';
 import { SubProduct } from '@/types/product';
 import { getDeploymentPlotsBySubProduct } from '@/components/Map/utils/mapUtils';
@@ -47,6 +48,10 @@ const FilterSection: React.FC<FilterSectionProps> = ({ title, children }) => (
 const CurrentMetersFilters: React.FC<CurrentMetersFiltersProp> = ({ subProduct }) => {
   const { property, depth, region, date, deploymentPlot } = useCurrentMetersStore();
   const [searchParams, setSearchParams] = useSearchParams();
+  // The calendar view lives only in the URL. Handlers that rebuild the params
+  // without `view` (region or deployment plot change) leave the calendar.
+  const viewParam = searchParams.get('view') === CURRENT_METERS_CALENDAR_VIEW ? CURRENT_METERS_CALENDAR_VIEW : null;
+  const isCalendarView = viewParam !== null;
   const [deploymentPlotOptions, setDeploymentPlotOptions] = useState<CurrentMetersDeploymentPlotsOptions[]>(
     mooredInstrumentArrayDeploymentPlotsData,
   );
@@ -74,7 +79,7 @@ const CurrentMetersFilters: React.FC<CurrentMetersFiltersProp> = ({ subProduct }
 
     if (justSwitchedToMooredInstrumentArray) {
       setDeploymentPlot('');
-      setSearchParams(omitEmptyParams({ depth, property, region, date }), { replace: true });
+      setSearchParams(omitEmptyParams({ depth, property, region, date, view: viewParam }), { replace: true });
       return;
     }
 
@@ -86,12 +91,13 @@ const CurrentMetersFilters: React.FC<CurrentMetersFiltersProp> = ({ subProduct }
 
     if (!isMooredInstrumentArraySubProduct) {
       setDeploymentPlot(plotsList[0].id);
-      setSearchParams(omitEmptyParams({ depth, property, region, date, deploymentPlot: plotsList[0].id }), {
-        replace: true,
-      });
+      setSearchParams(
+        omitEmptyParams({ depth, property, region, date, deploymentPlot: plotsList[0].id, view: viewParam }),
+        { replace: true },
+      );
     } else {
       setDeploymentPlot('');
-      setSearchParams(omitEmptyParams({ depth, property, region, date }), { replace: true });
+      setSearchParams(omitEmptyParams({ depth, property, region, date, view: viewParam }), { replace: true });
     }
   }, [
     deploymentPlot,
@@ -102,6 +108,7 @@ const CurrentMetersFilters: React.FC<CurrentMetersFiltersProp> = ({ subProduct }
     region,
     date,
     subProductKey,
+    viewParam,
   ]);
 
   // update store based on params
@@ -187,6 +194,11 @@ const CurrentMetersFilters: React.FC<CurrentMetersFiltersProp> = ({ subProduct }
     setSearchParams(omitEmptyParams({ depth, property: id, region, date, deploymentPlot }));
   };
 
+  const handleCalendarToggle = () => {
+    const view = isCalendarView ? null : CURRENT_METERS_CALENDAR_VIEW;
+    setSearchParams(omitEmptyParams({ depth, property, region, date, deploymentPlot, view }));
+  };
+
   return (
     <div className="text-imos-dark-grey *:border-imos-light-blue text-base *:border-b-1 *:px-4 *:pb-4 [&>*:last-child]:border-b-0">
       <FilterSection title={ProductSidebarText.REGION}>
@@ -207,16 +219,31 @@ const CurrentMetersFilters: React.FC<CurrentMetersFiltersProp> = ({ subProduct }
         />
       </FilterSection>
 
-      <FilterSection title={ProductSidebarText.DEPTH_LAYER}>
-        <Dropdown
-          elements={depthOptions}
-          selectedId={depth}
-          onChange={(elem) => handleDepthChange(elem.id)}
-          smallDropdown
-        />
-      </FilterSection>
+      <div className="pt-4">
+        <Button
+          size="full"
+          borderRadius="small"
+          type={isCalendarView ? 'primary' : 'secondary'}
+          onClick={handleCalendarToggle}
+          aria-pressed={isCalendarView}
+          dataTestId="current-meters-calendar-toggle"
+        >
+          {isCalendarView ? ProductSidebarText.HIDE_DEPLOYMENT_CALENDAR : ProductSidebarText.DEPLOYMENT_CALENDAR}
+        </Button>
+      </div>
 
-      {!deploymentPlot && (
+      {!isCalendarView && (
+        <FilterSection title={ProductSidebarText.DEPTH_LAYER}>
+          <Dropdown
+            elements={depthOptions}
+            selectedId={depth}
+            onChange={(elem) => handleDepthChange(elem.id)}
+            smallDropdown
+          />
+        </FilterSection>
+      )}
+
+      {!deploymentPlot && !isCalendarView && (
         <div>
           <h3 className="ml-3 py-2">{ProductSidebarText.PROPERTY}</h3>
           <div className="mt-2 mb-6 flex flex-wrap justify-between gap-2">

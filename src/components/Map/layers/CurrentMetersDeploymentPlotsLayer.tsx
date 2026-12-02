@@ -91,6 +91,7 @@ const CurrentMetersDeploymentPlotsLayer: React.FC<CurrentMetersDeploymentPlotsLa
             deploymentPlot: title,
             region,
             date: currentMeterSYearOptionsData[0].id, // all time
+            view: null, // a picked deployment leaves the calendar view
           });
         }
       } catch (error) {
