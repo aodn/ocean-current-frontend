@@ -11,6 +11,7 @@ import {
   buildProductVideoUrl,
   buildCurrentMetersMapImageUrl,
   buildCurrentMetersDataImageUrl,
+  buildCurrentMetersCalendarImageUrl,
   buildSSTTimeseriesImageUrl,
   buildTidalCurrentsMapImageUrl,
   buildTidalCurrentsTagFileUrl,
@@ -497,6 +498,14 @@ describe('buildCurrentMetersDataImageUrl', () => {
 
     // Assert
     expect(imageUrl).toBe(`${imageBaseUrl}/timeseries/ANMN_P48/TOTTEN1/xyz/TOTTEN1-WORKHORSE-ADCP-14489_xyz.gif`);
+  });
+});
+
+describe('buildCurrentMetersCalendarImageUrl', () => {
+  it('should return the calendar image url keeping the file name as is', () => {
+    expect(buildCurrentMetersCalendarImageUrl('/timeseries/ANMN_P54', 'SW+S_2025-28.gif')).toBe(
+      `${imageBaseUrl}/timeseries/ANMN_P54/SW+S_2025-28.gif`,
+    );
   });
 });
 

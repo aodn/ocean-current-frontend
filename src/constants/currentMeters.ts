@@ -64,6 +64,42 @@ export enum CurrentMetersPlotPath {
   DEPTH_TIME = 'zt',
 }
 
+export const CURRENT_METERS_CALENDAR_VIEW = 'calendar';
+
+export type CurrentMetersCalendarGroup = {
+  id: string;
+  label: string;
+  apiProductId: string;
+};
+
+// Calendar GIFs are named `<group>_<period>.gif` (e.g. `SW+S_2025-28.gif`) in the legacy
+// ANMN folders: ANMN_P54 for the Shelf Array + NRS, ANMN_P48 for the deep water moorings.
+const shelf = (id: string, label: string) => ({ id, label, apiProductId: 'currentMetersCalendar-54' });
+const deep = (id: string, label: string) => ({ id, label, apiProductId: 'currentMetersCalendar-48' });
+
+const SHELF_GROUPS = [
+  shelf('NW', 'North West'),
+  shelf('SW+S', 'South West + South'),
+  shelf('East', 'East'),
+  shelf('NRS', 'National Reference Stations'),
+];
+const DEEP_ADCP_GROUPS = [deep('EACADCP', 'EAC ADCP'), deep('ITFADCP', 'ITF ADCP')];
+const DEEP_ADV_GROUPS = [deep('EACADV', 'EAC ADV'), deep('ITFADV', 'ITF ADV')];
+const SOUTHERN_OCEAN_GROUPS = [deep('SO', 'Southern Ocean')];
+
+export const CURRENT_METERS_CALENDARS: Record<CurrentMetersSubProductsKeyType, CurrentMetersCalendarGroup[]> = {
+  [CurrentMetersSubProductsKey.MOORED_INSTRUMENT_ARRAY]: [
+    ...SHELF_GROUPS,
+    ...DEEP_ADCP_GROUPS,
+    ...DEEP_ADV_GROUPS,
+    ...SOUTHERN_OCEAN_GROUPS,
+  ],
+  [CurrentMetersSubProductsKey.SHELF]: SHELF_GROUPS,
+  [CurrentMetersSubProductsKey.DEEP_ADCP]: DEEP_ADCP_GROUPS,
+  [CurrentMetersSubProductsKey.DEEP_ADV]: DEEP_ADV_GROUPS,
+  [CurrentMetersSubProductsKey.SOUTHERN_OCEAN]: SOUTHERN_OCEAN_GROUPS,
+};
+
 export enum CurrentMetersPlotTitle {
   VELOCITY_VECTOR_PLOTS = 'Layer-average velocity vector scatter plots',
   DEPTH_TIME_PLOTS = 'Depth-time plots',
