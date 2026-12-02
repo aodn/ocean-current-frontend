@@ -18,6 +18,7 @@ export class ProductPage extends BasePage {
   readonly dateNextButton: Locator;
   readonly resetDateButton: Locator;
   readonly productImage: Locator;
+  readonly buoyMapImage: Locator;
   readonly productNotAvailableError: Locator;
   readonly readMoreButton: Locator;
   readonly regionLabel: Locator;
@@ -41,6 +42,7 @@ export class ProductPage extends BasePage {
     this.dateNextButton = page.getByTestId('date-next-button');
     this.resetDateButton = page.getByTestId('date-reset-button');
     this.productImage = page.locator('img[alt="product"]').first();
+    this.buoyMapImage = page.locator('img[usemap="#buoy-tag-map"]');
     this.productNotAvailableError = page.locator('text=is not available for this product');
     this.readMoreButton = this.getByText('Read more', true);
     this.regionLabel = this.getByText('Region', true);
@@ -64,6 +66,12 @@ export class ProductPage extends BasePage {
 
   async waitForImageMap(): Promise<void> {
     await this.imageMap.waitForAreas();
+  }
+
+  async clickBuoy(name: string): Promise<void> {
+    const buoy = this.page.getByAltText(`${name} buoy`, { exact: true });
+    const [x, y] = (await buoy.getAttribute('coords'))!.split(',').map(Number);
+    await this.buoyMapImage.click({ position: { x, y }, force: true });
   }
 
   async getSelectedDateValue(): Promise<string | null> {
