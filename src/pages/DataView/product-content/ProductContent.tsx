@@ -23,7 +23,11 @@ import { sharedQueryConfig } from '@/configs/query';
 import { VideoPlayerOutletContext } from '@/types/router';
 import ErrorImage from '@/components/Shared/ErrorImage/ErrorImage';
 import { DateFormat } from '@/types/date';
-import { CurrentMetersSubProductsKey } from '@/constants/currentMeters';
+import {
+  CURRENT_METERS_CALENDAR_VIEW,
+  CurrentMetersSubProductsKey,
+  CurrentMetersSubProductsKeyType,
+} from '@/constants/currentMeters';
 import { CurrentMetersDeploymentPlotNames } from '@/types/currentMeters';
 import { RegionScope } from '@/constants/region';
 import useProductStore from '@/stores/product-store/productStore';
@@ -32,6 +36,7 @@ import DataImageWithArgoMap from '../data-image/DataImageWithArgoMap';
 import DataImageWithCurrentMetersMap from '../data-image/DataImageWithCurrentMetersMap';
 import DataImageWithFishSoopMap from '../data-image/DataImageWithFishSoopMap';
 import DataImageWithCurrentMetersPlots from '../data-image/DataImageWithCurrentMetersPlots';
+import DataImageWithCurrentMetersCalendar from '../data-image/DataImageWithCurrentMetersCalendar';
 import DataImageWithTidalCurrentsMap from '../data-image/DataImageWithTidalCurrentsMap';
 import DataImageWithSealCtdGraphs from '../data-image/DataImageWithSealCtdGraphs';
 import DataImageWithArgoAndSealCTDMap from '../data-image/DataImageWithArgoAndSealCTDMap';
@@ -365,6 +370,9 @@ const ProductContent: React.FC = () => {
 
   // Use the store (not the URL) as source of truth — a stale URL deploymentPlot
   // would otherwise route to the plot view with an empty store value.
+  if (isCurrentMeters && urlParams.view === CURRENT_METERS_CALENDAR_VIEW && subProduct) {
+    return <DataImageWithCurrentMetersCalendar subProductKey={subProduct.key as CurrentMetersSubProductsKeyType} />;
+  }
   if (isCurrentMeters) {
     if (
       subProduct?.key === CurrentMetersSubProductsKey.MOORED_INSTRUMENT_ARRAY &&
