@@ -28,6 +28,7 @@ import {
   CurrentMetersSubProductsKey,
   CurrentMetersSubProductsKeyType,
 } from '@/constants/currentMeters';
+import { TidalCurrentsRegion } from '@/constants/tidalCurrents';
 import { CurrentMetersDeploymentPlotNames } from '@/types/currentMeters';
 import { RegionScope } from '@/constants/region';
 import useProductStore from '@/stores/product-store/productStore';
@@ -305,16 +306,21 @@ const ProductContent: React.FC = () => {
 
   // Tidal currents
   if (isTidalCurrents) {
-    const isDatedRegionalMap =
-      !hasSelectedParams.point && useRegionCode !== 'Aust' && dayjs(urlParams.date, DateFormat.MINUTE, true).isValid();
+    // Without a requested date, wait for the default one to be written to the URL.
+    const isRegionalMap =
+      !hasSelectedParams.point &&
+      useRegionCode !== TidalCurrentsRegion.Aust &&
+      (!urlParams.date || dayjs(urlParams.date, DateFormat.MINUTE, true).isValid());
 
-    if (isDatedRegionalMap) {
+    // Wait for the date to resolve against its own list. A station only depends on its monthplots, not on the map.
+    if (isRegionalMap || hasSelectedParams.point) {
+      const tidalDateFormat = hasSelectedParams.point ? DateFormat.MONTH : DateFormat.MINUTE;
       if (!isProductDateListLoading && !dateList.length) {
         return <ErrorImage date={useDate} productId={useProductId} />;
       }
       const isDateReady =
         !isProductDateListLoading &&
-        useDate.format(DateFormat.MINUTE) === urlParams.date &&
+        useDate.format(tidalDateFormat) === urlParams.date &&
         dateList.some(({ date }) => date === urlParams.date);
       if (!isDateReady) return <Loading />;
     }

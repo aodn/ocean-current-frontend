@@ -2,6 +2,7 @@ import dayjs, { Dayjs } from 'dayjs';
 import { RegionScope } from '@/constants/region';
 import { imageUrlConfig } from '@/configs/image';
 import { CurrentMetersDepth, CurrentMetersProperty, CurrentMetersRegion } from '@/constants/currentMeters';
+import { TidalCurrentsRegion } from '@/constants/tidalCurrents';
 import { ArgoDepths } from '@/constants/argo';
 import { DateFormat, OceanColourDateItem } from '@/types/date';
 import { AnyProductID, ProductID, RootProductID } from '@/types/product';
@@ -300,7 +301,7 @@ const buildTidalCurrentsMapImageUrl = (
   date: Dayjs,
   tidalCurrentsImageData?: ImageListResponse[],
 ): string => {
-  if (region === 'Aust') return `${imageUrlConfig.imageBaseUrl}/tides/tidemapindex.gif`;
+  if (region === TidalCurrentsRegion.Aust) return `${imageUrlConfig.imageBaseUrl}/tides/tidemapindex.gif`;
   const folderPath = getTidalCurrentsFolderPath(region, subProduct, date, tidalCurrentsImageData);
   return `${imageUrlConfig.imageBaseUrl}/${folderPath}/${date.format(DateFormat.MINUTE)}.gif`;
 };

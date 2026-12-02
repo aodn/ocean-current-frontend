@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
-import { useSearchParams } from 'react-router';
+import { useLocation, useSearchParams } from 'react-router';
 import dayjs, { Dayjs } from 'dayjs';
 import { DateFormat, DateItem } from '@/types/date';
 import { ProductID, isTidalCurrents } from '@/types/product';
 import { useArgoStore } from '@/stores/argo-store/argoStore';
 import { isHourlyFormat, findFirstDateTimeForSelectedDay } from '@/utils/date-utils/hourly';
-import { findClosestDateIndex, findNearestDateWithinWindow } from '@/utils/date-utils/date';
+import { findClosestDate, findClosestDateIndex, findNearestDateWithinWindow } from '@/utils/date-utils/date';
 import { NEAREST_DATE_SEARCH_CONFIG } from '@/constants/product';
 import { isCurrentYearOptionId } from '@/data/current-meter/sidebarOptions';
 import { setIsDateResolving, setIsProductImageLoading } from '@/stores/product-store/productStore';
@@ -14,6 +14,9 @@ type NavigationMode = 'dateList' | 'dateRange';
 
 const isTidalMap = (productId: ProductID | undefined, format: DateFormat) =>
   !!productId && isTidalCurrents(productId) && format === DateFormat.MINUTE;
+
+const isTidalStation = (productId: ProductID | undefined, format: DateFormat) =>
+  !!productId && isTidalCurrents(productId) && format === DateFormat.MONTH;
 
 interface UseDateListNavigationProps {
   dateFormat: DateFormat;
@@ -90,6 +93,14 @@ const parseDateParamForList = (
   dates: string[],
   productId?: ProductID,
 ): { date: Dayjs | null; resolvedDateParam: string | null } => {
+  // Station plots are monthly. Compare on the month only, as a link can carry a map timestamp,
+  // and fall back to the station's newest month when it has no plot for the requested one.
+  if (isTidalStation(productId, dateFormat) && dates.length) {
+    const requested = dateParam.slice(0, DateFormat.MONTH.length);
+    const month = dates.includes(requested) ? requested : dates[dates.length - 1];
+    return { date: dayjs(month, dateFormat), resolvedDateParam: month === dateParam ? null : month };
+  }
+
   const date = parseBasicDate(dateParam, dateFormat);
 
   if (!date) {
@@ -207,6 +218,10 @@ export const useDateListNavigation = ({
   isDateListLoading = false,
 }: UseDateListNavigationProps) => {
   const [searchParams, setSearchParams] = useSearchParams();
+  const { pathname } = useLocation();
+  // The URL changes before the product store does. When switching to Tidal Currents, the list
+  // still belongs to the previous product, so its dates must not be written to the new URL.
+  const isSwitchingToTidal = pathname.includes('/tidal-currents/') && !!productId && !isTidalCurrents(productId);
   // The `availableDates` array must be sorted by the backend API to ensure correct functionality.
   // A runtime assertion is added to verify this requirement during development and testing.
   if (process.env.NODE_ENV !== 'production') {
@@ -216,7 +231,8 @@ export const useDateListNavigation = ({
     }
   }
 
-  const availableDatesKey = isTidalMap(productId, dateFormat)
+  const isTidal = isTidalMap(productId, dateFormat) || isTidalStation(productId, dateFormat);
+  const availableDatesKey = isTidal
     ? availableDates.map((item) => item.date).join(',')
     : `${availableDates.length}-${availableDates[0]?.date}-${availableDates[availableDates.length - 1]?.date}`;
 
@@ -237,7 +253,7 @@ export const useDateListNavigation = ({
 
     const dateParam = searchParams.get('date');
 
-    // No date parameter, use latest available date or today.
+    // No date parameter, use the default available date or today.
     if (!dateParam || dateParam === '0000') {
       // Argo: a cycle uniquely identifies a profile, so resolve its date from the fetched
       // profiles instead of falling back to "latest". This is what makes `date` optional in
@@ -256,17 +272,21 @@ export const useDateListNavigation = ({
         return { currentDate: dayjs(), resolvedDateParam: null as string | null };
       }
 
-      const latest = dates.at(-1);
+      // Tidal Currents maps are predictions that run months ahead, so the default is the map
+      // closest to now rather than the latest one.
+      const defaultDate = isTidalMap(productId, dateFormat)
+        ? findClosestDate(dates, dayjs(), dateFormat)
+        : dates.at(-1);
       // Any product's latest file may predate "today" (SWOT, Non-Tidal SLA, etc.),
       // so the resolved date must be written to the URL — otherwise the global date store
       // (which drives the rendered image) defaults to today and 404s. Defer the sync
       // until the real list has loaded so we never persist a synthetic fallback date.
       // Side effect: every product that loads without a ?date= param will trigger a
       // setSearchParams call once the list resolves, making the URL canonical.
-      const shouldSyncLatestToUrl = !isDateListLoading && !!latest;
+      const shouldSyncDefaultToUrl = !isDateListLoading && !isSwitchingToTidal && !!defaultDate;
       return {
-        currentDate: latest ? dayjs(latest, dateFormat) : dayjs(),
-        resolvedDateParam: (shouldSyncLatestToUrl ? latest : null) as string | null,
+        currentDate: defaultDate ? dayjs(defaultDate, dateFormat) : dayjs(),
+        resolvedDateParam: (shouldSyncDefaultToUrl ? defaultDate : null) as string | null,
       };
     }
 
@@ -288,7 +308,7 @@ export const useDateListNavigation = ({
       currentDate: dates.length > 0 ? dayjs(dates[0], dateFormat) : dayjs(),
       resolvedDateParam: null as string | null,
     };
-  }, [initialDate, searchParams, dates, dateFormat, productId, isDateListLoading, argoProfiles]);
+  }, [initialDate, searchParams, dates, dateFormat, productId, isDateListLoading, isSwitchingToTidal, argoProfiles]);
 
   // Sync the resolved date to the URL after render to avoid setState-during-render warnings
   const resolvedDateRef = useRef<string | null>(null);
@@ -581,8 +601,9 @@ export const useDateNavigation = ({
     dateRange: dateRange || { startDate: new Date(), endDate: new Date() },
   });
 
+  const isTidal = isTidalMap(productId, dateFormat) || isTidalStation(productId, dateFormat);
   const navigationMode: NavigationMode =
-    (availableDates.length > 0 || isTidalMap(productId, dateFormat)) && !dateRange ? 'dateList' : 'dateRange';
+    (availableDates.length > 0 || isTidal) && !dateRange ? 'dateList' : 'dateRange';
 
   return useMemo(() => {
     return {

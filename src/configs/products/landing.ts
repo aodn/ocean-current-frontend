@@ -1,5 +1,6 @@
 import { RootProductID } from '@/types/product';
 import { CurrentMetersRegion, CurrentMetersProperty, CurrentMetersDepth } from '@/constants/currentMeters';
+import { TidalCurrentsRegion } from '@/constants/tidalCurrents';
 
 // Products that don't appear in the sidebar nav and have no internal landing page.
 // Excluded from PRODUCT_LANDING to keep the config exhaustive for the sidebar products.
@@ -25,6 +26,8 @@ export interface ProductLanding {
    * range/format has no meaningful correspondence to other products, e.g. Surface Waves.
    */
   resetDate?: boolean;
+  /** When true, land without a date and don't carry the previous product's date across navigation. */
+  noDate?: boolean;
 }
 
 /**
@@ -34,7 +37,7 @@ export interface ProductLanding {
  *   from /map into /product for products with a dedicated figure landing below) and `query`
  *   for the default params.
  * - LHS product switcher inside a /product page (`ProductDropdown.tsx`): always stays under
- *   /product (computes its own relative path) but still sources `query`/`resetDate` from here
+ *   /product (computes its own relative path) but still sources `query`/`resetDate`/`noDate` from here
  *   for the default region/date.
  * - LHS map sidebar (`MapSidebar.tsx`): does NOT use this config at all — switching products
  *   there always stays under /map with its own minimal region-only defaults, regardless of
@@ -83,9 +86,10 @@ export const PRODUCT_LANDING: Record<SidebarProductID, ProductLanding> = {
     path: '/map/argo',
   },
   tidalCurrents: {
-    // TODO: date should be updated to latest available once the API supports it
+    // The national map is a static index map. The date is resolved once a real region is selected.
     path: '/product/tidal-currents/speed',
-    query: { region: 'Aust', date: '20260603' },
+    query: { region: TidalCurrentsRegion.Aust },
+    noDate: true,
   },
   currentMeters: {
     // Values mirror currentMetersInitialState in src/stores/current-meters-store/currentMeters.ts

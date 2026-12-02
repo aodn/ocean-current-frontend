@@ -32,10 +32,17 @@ const extractDateFromFilename = (filename: string): string => {
   return filename.split('.')[0];
 };
 
-const extractDateFromTidalCurrentsPointFilename = (filename: string): string => {
-  const datePart = filename.split('.')[0];
-  const parts = datePart.split('_');
-  return parts.at(-1) || 'invalid date';
+// The monthplots endpoint matches station IDs by substring (`NTC_Stanley` also returns
+// `NTC_Stanley_island` files), so only keep files named exactly `<stationId>_YYYYMM.gif`.
+const processTidalStationDateList = (imageGroups: ImageListResponse[], stationId: string): DateItem[] => {
+  const prefix = `${stationId}_`;
+  const months = imageGroups
+    .flatMap((group) => group.files ?? [])
+    .filter(({ name }) => name.startsWith(prefix))
+    .map(({ name }) => /^(\d{4}(?:0[1-9]|1[0-2]))\.gif$/.exec(name.slice(prefix.length))?.[1])
+    .filter((month): month is string => !!month);
+
+  return [...new Set(months)].sort().map((date) => ({ date }));
 };
 
 // Shared, precompiled regex for SealCTD graph filenames like T_2014_p3.gif or S_2023_2024_p0.gif
@@ -231,6 +238,8 @@ const useDateList = ({ productId, mode = 'list' }: UseDateListOptions) => {
   if (shouldUseApi && data) {
     if (isArgo) {
       dateList = processArgoDateList(data as ArgoProfileCycle[]);
+    } else if (isTidalCurrentsPointSelected) {
+      dateList = processTidalStationDateList(data as ImageListResponse[], selectedPoint!);
     } else {
       // Products whose files sit in year folders arrive as multiple groups and
       // need flattening and re-sorting across groups. Tidal Currents year folders
@@ -240,8 +249,7 @@ const useDateList = ({ productId, mode = 'list' }: UseDateListOptions) => {
       } else {
         /**
          * products comes here:
-         * 1. 4-hour-sst 2.daily-sst 3.adjusted-sea-level 4.surface-wave 5. tidal-currents point month plots
-         * 6. sealCtd 7. eac-mooring
+         * 1. 4-hour-sst 2.daily-sst 3.adjusted-sea-level 4.surface-wave 5. sealCtd 6. eac-mooring
          *
          * NOTICE!!!!!!!
          * For tidal current with region = kingsound, it has data of 2011 which exists in data source (handled by
@@ -252,8 +260,6 @@ const useDateList = ({ productId, mode = 'list' }: UseDateListOptions) => {
 
         if (shouldUseSealCtdProcessor(productId, fileList)) {
           dateList = processSealCtdDateList(fileList);
-        } else if (isTidalCurrentsPointSelected) {
-          dateList = processFilesToDateList(fileList, extractDateFromTidalCurrentsPointFilename);
         } else {
           dateList = processFilesToDateList(fileList, extractDateFromFilename);
         }
@@ -261,7 +267,8 @@ const useDateList = ({ productId, mode = 'list' }: UseDateListOptions) => {
     }
   }
 
-  if (dateList.length === 0 && !isTidalCurrentsMapProduct) {
+  // Never show made-up dates for Tidal Currents: an empty or failed list means there is no data.
+  if (dateList.length === 0 && !isTidalCurrents(productId)) {
     if (!isArgo && !shouldUseApi && productId === 'monthlyMeans-30day') {
       const mockData = (monthlyMeansMockQuery.data as DateItem[] | undefined) || [];
       if (mockData.length > 0) {
