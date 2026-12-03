@@ -55,7 +55,7 @@ const News = () => {
             )}
           >
             <article id="20261202" className="p-2">
-              <div className="bg-imos-cloud-tint flex items-center justify-between rounded-sm p-4">
+              <div className="bg-imos-cloud-tint flex flex-col gap-2 rounded-sm p-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <h3 id="A_strong_El_Nino_is_coming_This_does_not_mean_Australian_waters_are_going_to_be_warm_everywhere">
                     <a
@@ -69,9 +69,7 @@ const News = () => {
                     <em>David Griffin and Gabriela S. Pilo</em>
                   </h5>
                 </div>
-                <div>
-                  <p className="font-bold">2 December, 2026</p>
-                </div>
+                <p className="shrink-0 font-bold whitespace-nowrap">2 December, 2026</p>
               </div>
               <div className="space-y-4 rounded-b bg-white p-4">
                 <p>

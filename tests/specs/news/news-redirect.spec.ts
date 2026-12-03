@@ -32,9 +32,10 @@ test('opens the December El Nino article from the home page and shows the figure
   const article = newsPage.page
     .getByRole('article')
     .filter({ has: newsPage.page.getByRole('heading', { name: title }) });
+  const date = article.getByText('2 December, 2026', { exact: true });
   await expect(article).toBeVisible();
   await expect(article.getByText('David Griffin and Gabriela S. Pilo')).toBeVisible();
-  await expect(article.getByText('2 December, 2026')).toBeVisible();
+  await expect(date).toBeVisible();
   await expect(article.getByRole('img')).toHaveAttribute('src', '/resource/news/20261202/20261015.gif');
   await expect(article.getByRole('link', { name: /Figure 1/ })).toHaveAttribute(
     'href',
@@ -52,4 +53,14 @@ test('opens the December El Nino article from the home page and shows the figure
     'href',
     'https://oceancurrent.aodn.org.au/gliders/4day.php?link=TwoRocks20110310_30d/latest.html',
   );
+
+  for (const width of [1166, 390]) {
+    await newsPage.page.setViewportSize({ width, height: 800 });
+    const lineCount = await date.evaluate((element) => {
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      return range.getClientRects().length;
+    });
+    expect(lineCount, `date should fit on one line at ${width}px`).toBe(1);
+  }
 });
