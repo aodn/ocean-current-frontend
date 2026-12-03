@@ -150,6 +150,9 @@ const ProductMenuBar: React.FC<ProductMenuBarProps> = ({
   };
 
   const handleCurrentMetersDateChange = (id: string) => {
+    // The calendar only offers "All time", so there is nothing to change. Rebuilding
+    // the params here would also drop `view` and close the calendar.
+    if (isCurrentMetersCalendarView) return;
     if (id !== currentMetersDate) {
       setIsProductImageLoading(true);
     }

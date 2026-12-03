@@ -1,11 +1,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter, useLocation } from 'react-router';
 import '@/configs/dayjs';
 import { useDateList, useQueryParams, useArgoProductValidQueryParams } from '@/hooks';
 import useProductCheck from '@/stores/product-store/hooks/useProductCheck';
-import useProductStore from '@/stores/product-store/productStore';
+import useProductStore, { setIsProductImageLoading } from '@/stores/product-store/productStore';
 import useCurrentMetersStore from '@/stores/current-meters-store/currentMeters';
 import { useRegionLatestDates } from '@/services/hooks';
 import { useTidalCurrentPoint } from '@/pages/DataView/product-content/hooks/useTidalCurrentPoint';
@@ -68,10 +68,13 @@ const ALL_MONTHS = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', 
   date,
 }));
 
+const LocationSearch = () => <div data-testid="location-search">{useLocation().search}</div>;
+
 const renderComponent = (url = '/') =>
   render(
     <MemoryRouter initialEntries={[url]}>
       <ProductMenuBar setShowVideo={vi.fn()} setShowMap={vi.fn()} />
+      <LocationSearch />
     </MemoryRouter>,
   );
 
@@ -203,6 +206,8 @@ describe('ProductMenuBar', () => {
       >);
     });
 
+    afterEach(() => vi.mocked(setIsProductImageLoading).mockClear());
+
     const mockStoreDate = (date: string) =>
       vi.mocked(useCurrentMetersStore).mockReturnValue({
         date,
@@ -227,6 +232,17 @@ describe('ProductMenuBar', () => {
       mockStoreDate('2024');
       renderComponent('/product/current-meters/moored-instrument-array?view=calendar&date=2024');
       expect(screen.getByRole('button', { name: 'All time' })).toBeInTheDocument();
+    });
+
+    it('keeps the calendar open when "All time" is picked', () => {
+      mockStoreDate('2024');
+      renderComponent('/product/current-meters/moored-instrument-array?view=calendar&date=2024');
+
+      fireEvent.click(screen.getByRole('button', { name: 'All time' }));
+      fireEvent.click(screen.getByRole('menuitem', { name: 'All time' }));
+
+      expect(screen.getByTestId('location-search')).toHaveTextContent('view=calendar');
+      expect(setIsProductImageLoading).not.toHaveBeenCalled();
     });
 
     it('only offers "All time" in the deployment calendar', () => {
