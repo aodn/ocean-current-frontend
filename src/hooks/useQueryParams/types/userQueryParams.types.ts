@@ -18,4 +18,5 @@ export type QueryParams = {
   quarter?: string | null; // FishSOOP
   layer?: string | null; // FishSOOP
   page?: string | null; // FishSOOP
+  view?: string | null; // Current Meters
 };

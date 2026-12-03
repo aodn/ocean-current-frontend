@@ -26,6 +26,10 @@ export class ProductPage extends BasePage {
   readonly mapButton: Locator;
   readonly mooredInstrumentArrayButton: Locator;
   readonly productDropdownToggle: Locator;
+  readonly currentMetersCalendarToggle: Locator;
+  readonly currentMetersCalendarGroup: Locator;
+  readonly currentMetersCalendarPeriod: Locator;
+  readonly currentMetersCalendarImage: Locator;
 
   constructor(page: Page) {
     super(page);
@@ -52,6 +56,10 @@ export class ProductPage extends BasePage {
     // ProductDropdown renders twice (desktop + mobile, toggled via CSS breakpoints), so both
     // instances exist in the DOM at once — scope to the one actually visible at the current viewport.
     this.productDropdownToggle = page.locator('[data-testid="product-dropdown-toggle"]:visible');
+    this.currentMetersCalendarToggle = page.getByTestId('current-meters-calendar-toggle');
+    this.currentMetersCalendarGroup = page.getByTestId('current-meters-calendar-group');
+    this.currentMetersCalendarPeriod = page.getByTestId('current-meters-calendar-period');
+    this.currentMetersCalendarImage = page.locator('img[alt^="Deployment calendar for"]');
   }
 
   /** Opens the LHS product switcher and picks a product by its visible label. Stays under /product. */

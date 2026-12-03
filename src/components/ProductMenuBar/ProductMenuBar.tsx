@@ -15,7 +15,7 @@ import useProductStore, { setIsProductImageLoading } from '@/stores/product-stor
 import useProductDateFormat from '@/stores/product-store/hooks/useProductDateFormat';
 import { DateFormat } from '@/types/date';
 import { currentMeterSYearOptionsData } from '@/data/current-meter/sidebarOptions';
-import { CurrentMetersSubProductsKey } from '@/constants/currentMeters';
+import { CURRENT_METERS_CALENDAR_VIEW, CurrentMetersSubProductsKey } from '@/constants/currentMeters';
 import useArgoStore from '@/stores/argo-store/argoStore';
 import { useRegionLatestDates } from '@/services/hooks';
 import { useShowProductOverMap } from '@/stores/product-store/hooks/useShowProductOverMap';
@@ -39,6 +39,7 @@ const ProductMenuBar: React.FC<ProductMenuBarProps> = ({
 
   const { date: currentMetersDate, property, depth, region, deploymentPlot } = useCurrentMetersStore();
   const [searchParams, setSearchParams] = useSearchParams();
+  const isCurrentMetersCalendarView = searchParams.get('view') === CURRENT_METERS_CALENDAR_VIEW;
   const {
     isArgo,
     isCurrentMeters,
@@ -99,7 +100,10 @@ const ProductMenuBar: React.FC<ProductMenuBarProps> = ({
   const handleReset = () => {
     if (isCurrentMeters) {
       resetCurrentMetersStore();
-      return updateQueryParamsAndNavigate(`current-meters/${defaultCurrentMetersSubProduct}`, initialState);
+      return updateQueryParamsAndNavigate(`current-meters/${defaultCurrentMetersSubProduct}`, {
+        ...initialState,
+        view: null,
+      });
     }
 
     const latestDate = dateList?.[dateList.length - 1]?.date;
@@ -146,6 +150,9 @@ const ProductMenuBar: React.FC<ProductMenuBarProps> = ({
   };
 
   const handleCurrentMetersDateChange = (id: string) => {
+    // The calendar only offers "All time", so there is nothing to change. Rebuilding
+    // the params here would also drop `view` and close the calendar.
+    if (isCurrentMetersCalendarView) return;
     if (id !== currentMetersDate) {
       setIsProductImageLoading(true);
     }
@@ -194,11 +201,14 @@ const ProductMenuBar: React.FC<ProductMenuBarProps> = ({
                   toggleBorder={false}
                   menuShadow
                   elements={
-                    productId === CurrentMetersSubProductsKey.MOORED_INSTRUMENT_ARRAY && !deploymentPlot
+                    // The calendar has no year, like a deployment plot: only "All time".
+                    productId === CurrentMetersSubProductsKey.MOORED_INSTRUMENT_ARRAY &&
+                    !deploymentPlot &&
+                    !isCurrentMetersCalendarView
                       ? currentMeterSYearOptionsData
                       : [currentMeterSYearOptionsData[0]]
                   }
-                  selectedId={currentMetersDate as string}
+                  selectedId={isCurrentMetersCalendarView ? currentMeterSYearOptionsData[0].id : currentMetersDate}
                   onChange={(elem) => handleCurrentMetersDateChange(elem.id)}
                 />
               ) : (

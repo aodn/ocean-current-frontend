@@ -93,4 +93,44 @@ test.describe('Current Meters Tests', () => {
 
     expect(productPage.url()).toContain('deploymentPlot=NWSLYN');
   });
+
+  test.describe('deployment calendar', () => {
+    test.beforeEach(async ({ mockApi }) => {
+      await mockApi.useCurrentMetersCalendarMocks();
+    });
+
+    test('opens the Shelf calendar, changes array and period, and closes it', async ({ productPage }) => {
+      await productPage.goto('/product/current-meters/shelf');
+      await productPage.currentMetersCalendarToggle.click();
+
+      await expect(productPage.page).toHaveURL(/view=calendar/);
+      await expect(productPage.currentMetersCalendarImage).toHaveAttribute('src', /ANMN_P54\/NW_2025-28\.gif$/);
+
+      await productPage.currentMetersCalendarPeriod.click();
+      await productPage.page.getByRole('menuitem', { name: '2022-25' }).click();
+      await expect(productPage.currentMetersCalendarImage).toHaveAttribute('src', /NW_2022-25\.gif$/);
+
+      // East has no 2022-25 page in the mock, so the newest East period is shown.
+      await productPage.currentMetersCalendarGroup.click();
+      await productPage.page.getByRole('menuitem', { name: 'East', exact: true }).click();
+      await expect(productPage.currentMetersCalendarImage).toHaveAttribute('src', /East_2025-28\.gif$/);
+
+      await productPage.currentMetersCalendarImage.click();
+      await expect(productPage.page.getByAltText('Popup')).toHaveAttribute('src', /East_2025-28\.gif$/);
+      await productPage.page.getByAltText('Close').click();
+      await expect(productPage.page.getByAltText('Popup')).toBeHidden();
+
+      await productPage.currentMetersCalendarToggle.click();
+      await expect(productPage.page).not.toHaveURL(/view=calendar/);
+      await expect(productPage.currentMetersCalendarImage).toBeHidden();
+    });
+
+    test('a calendar deep link on Deep (ADCP) shows only the deep ADCP arrays', async ({ productPage }) => {
+      await productPage.goto('/product/current-meters/deep-adcp?view=calendar');
+
+      await expect(productPage.currentMetersCalendarImage).toHaveAttribute('src', /ANMN_P48\/EACADCP_2021-24\.gif$/);
+      await productPage.currentMetersCalendarGroup.click();
+      await expect(productPage.page.getByRole('menuitem')).toHaveText(['EAC ADCP', 'ITF ADCP']);
+    });
+  });
 });

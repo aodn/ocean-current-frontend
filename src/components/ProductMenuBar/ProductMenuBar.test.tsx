@@ -1,10 +1,12 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter, useLocation } from 'react-router';
 import '@/configs/dayjs';
 import { useDateList, useQueryParams, useArgoProductValidQueryParams } from '@/hooks';
 import useProductCheck from '@/stores/product-store/hooks/useProductCheck';
+import useProductStore, { setIsProductImageLoading } from '@/stores/product-store/productStore';
+import useCurrentMetersStore from '@/stores/current-meters-store/currentMeters';
 import { useRegionLatestDates } from '@/services/hooks';
 import { useTidalCurrentPoint } from '@/pages/DataView/product-content/hooks/useTidalCurrentPoint';
 import ProductMenuBar from './ProductMenuBar';
@@ -59,16 +61,20 @@ vi.mock('@/hooks', () => ({
   useDateList: vi.fn(),
   useQueryParams: vi.fn(),
   useArgoProductValidQueryParams: vi.fn(),
+  useOutsideClick: vi.fn(),
 }));
 
 const ALL_MONTHS = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'].map((date) => ({
   date,
 }));
 
-const renderComponent = () =>
+const LocationSearch = () => <div data-testid="location-search">{useLocation().search}</div>;
+
+const renderComponent = (url = '/') =>
   render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[url]}>
       <ProductMenuBar setShowVideo={vi.fn()} setShowMap={vi.fn()} />
+      <LocationSearch />
     </MemoryRouter>,
   );
 
@@ -171,6 +177,78 @@ describe('ProductMenuBar', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Reset to latest date' }));
 
       expect(mockUpdateQueryParams).toHaveBeenCalledWith({ date: '12' });
+    });
+  });
+
+  describe('Current Meters year dropdown', () => {
+    beforeEach(() => {
+      vi.mocked(useProductCheck).mockReturnValue({ isCurrentMeters: true } as ReturnType<typeof useProductCheck>);
+      vi.mocked(useProductStore).mockImplementation(((selector: (state: unknown) => unknown) =>
+        selector({
+          productParams: { productId: 'currentMeters-mooredInstrumentArray' },
+          isProductImageLoading: false,
+        })) as unknown as typeof useProductStore);
+      vi.mocked(useArgoProductValidQueryParams).mockReturnValue({ isArgoValid: false } as ReturnType<
+        typeof useArgoProductValidQueryParams
+      >);
+      vi.mocked(useRegionLatestDates).mockReturnValue({ data: undefined, isLoading: false } as ReturnType<
+        typeof useRegionLatestDates
+      >);
+      vi.mocked(useTidalCurrentPoint).mockReturnValue({ isTidalCurrentsPointSelected: false } as ReturnType<
+        typeof useTidalCurrentPoint
+      >);
+      vi.mocked(useQueryParams).mockReturnValue({
+        updateQueryParams: vi.fn(),
+        updateQueryParamsAndNavigate: vi.fn(),
+      } as unknown as ReturnType<typeof useQueryParams>);
+      vi.mocked(useDateList).mockReturnValue({ isLoading: false, dateList: [] } as unknown as ReturnType<
+        typeof useDateList
+      >);
+    });
+
+    afterEach(() => vi.mocked(setIsProductImageLoading).mockClear());
+
+    const mockStoreDate = (date: string) =>
+      vi.mocked(useCurrentMetersStore).mockReturnValue({
+        date,
+        property: '',
+        depth: '',
+        region: '',
+        deploymentPlot: '',
+      } as unknown as ReturnType<typeof useCurrentMetersStore>);
+
+    const yearOptions = (selectedLabel: string) => {
+      fireEvent.click(screen.getByRole('button', { name: selectedLabel }));
+      return screen.getAllByRole('menuitem').map((item) => item.textContent);
+    };
+
+    it('offers every year on the Moored Instrument Array overview', () => {
+      mockStoreDate('0000');
+      renderComponent('/product/current-meters/moored-instrument-array');
+      expect(yearOptions('All time').length).toBeGreaterThan(1);
+    });
+
+    it('shows "All time" in the calendar even when the link has a year', () => {
+      mockStoreDate('2024');
+      renderComponent('/product/current-meters/moored-instrument-array?view=calendar&date=2024');
+      expect(screen.getByRole('button', { name: 'All time' })).toBeInTheDocument();
+    });
+
+    it('keeps the calendar open when "All time" is picked', () => {
+      mockStoreDate('2024');
+      renderComponent('/product/current-meters/moored-instrument-array?view=calendar&date=2024');
+
+      fireEvent.click(screen.getByRole('button', { name: 'All time' }));
+      fireEvent.click(screen.getByRole('menuitem', { name: 'All time' }));
+
+      expect(screen.getByTestId('location-search')).toHaveTextContent('view=calendar');
+      expect(setIsProductImageLoading).not.toHaveBeenCalled();
+    });
+
+    it('only offers "All time" in the deployment calendar', () => {
+      mockStoreDate('0000');
+      renderComponent('/product/current-meters/moored-instrument-array?view=calendar');
+      expect(yearOptions('All time')).toEqual(['All time']);
     });
   });
 });

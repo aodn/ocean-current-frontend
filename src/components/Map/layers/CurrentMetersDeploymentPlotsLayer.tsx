@@ -8,6 +8,7 @@ import useCurrentMetersStore, { setDeploymentPlot } from '@/stores/current-meter
 import { currentMeterSYearOptionsData } from '@/data/current-meter/sidebarOptions';
 import { SubProduct } from '@/types/product';
 import { DEFAULT_SUB_PRODUCT_ROUTES } from '@/configs/products/default-routes';
+import { CURRENT_METERS_CALENDAR_VIEW } from '@/constants/currentMeters';
 import { getPropertyFromMapFeatures, waitForMapAnimationAsync } from '../utils';
 import { shouldDeferToHigherPriorityLayer, hasFeatureAtPoint } from '../utils/layerPriority';
 import getCurrentMetersDeploymentPlotsGeoJson from '../utils/getCurrentMetersDeploymentPlotsGeoJson';
@@ -33,7 +34,8 @@ const CurrentMetersDeploymentPlotsLayer: React.FC<CurrentMetersDeploymentPlotsLa
   const { current: map } = useMap();
   const navigate = useNavigate();
   const eventAdded = useRef(false);
-  const { updateQueryParams } = useQueryParams();
+  const { searchParams, updateQueryParams } = useQueryParams();
+  const isCalendarView = searchParams.view === CURRENT_METERS_CALENDAR_VIEW;
   const defaultCurrentMetersSubproduct = DEFAULT_SUB_PRODUCT_ROUTES['currentMeters'];
   const currentMetersMapPointsGeoJson = useMemo(() => getCurrentMetersDeploymentPlotsGeoJson(subProduct), [subProduct]);
 
@@ -62,6 +64,12 @@ const CurrentMetersDeploymentPlotsLayer: React.FC<CurrentMetersDeploymentPlotsLa
         setDeploymentPlot(title);
 
         if (selectedDeploymentPlot === title) {
+          // On Shelf, Deep and Southern Ocean a plot is always selected, so its
+          // marker is the only way back from the calendar on that plot. Only
+          // write the URL when the calendar is open, to keep history clean.
+          if (isMiniMap && isCalendarView) {
+            updateQueryParams({ view: null });
+          }
           return;
         }
 
@@ -91,13 +99,22 @@ const CurrentMetersDeploymentPlotsLayer: React.FC<CurrentMetersDeploymentPlotsLa
             deploymentPlot: title,
             region,
             date: currentMeterSYearOptionsData[0].id, // all time
+            view: null, // a picked deployment leaves the calendar view
           });
         }
       } catch (error) {
         console.error(error);
       }
     },
-    [map, selectedDeploymentPlot, isMiniMap, navigate, updateQueryParams, defaultCurrentMetersSubproduct],
+    [
+      map,
+      selectedDeploymentPlot,
+      isMiniMap,
+      isCalendarView,
+      navigate,
+      updateQueryParams,
+      defaultCurrentMetersSubproduct,
+    ],
   );
 
   const handleMouseMove = useCallback(

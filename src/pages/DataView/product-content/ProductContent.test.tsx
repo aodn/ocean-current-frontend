@@ -6,10 +6,12 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import dayjs from 'dayjs';
 import { createTestQueryClient } from '@/configs/query';
 import { fetchArgoProfileCyclesByWmoId } from '@/services/argo';
+import { fetchCurrentMetersCalendarList } from '@/services/imageList';
 import { useProductContentData } from './hooks/useProductContentData';
 import ProductContent from './ProductContent';
 
 vi.mock('@/services/argo');
+vi.mock('@/services/imageList');
 vi.mock('./hooks/useProductContentData');
 
 vi.mock('react-router', async (importOriginal) => ({
@@ -114,5 +116,45 @@ describe('ProductContent — Argo image rendering', () => {
     await waitFor(() => {
       expect(screen.getByAltText('not found icon')).toBeInTheDocument();
     });
+  });
+});
+
+describe('ProductContent — Current Meters calendar view', () => {
+  const currentMetersData = (view: string | null, subProductKey = 'currentMeters-shelf') =>
+    ({
+      ...mockArgoData,
+      productChecks: { ...mockArgoData.productChecks, isArgo: false, isCurrentMeters: true },
+      useProductId: subProductKey,
+      mainProduct: { key: 'currentMeters' },
+      subProduct: { key: subProductKey },
+      currentMetersParams: { region: '01_Aust', date: '0000', property: 'vrms', depth: '1', deploymentPlot: '' },
+      urlParams: { view },
+    }) as unknown as ReturnType<typeof useProductContentData>;
+
+  it('renders the deployment calendar when the view is calendar', async () => {
+    vi.mocked(fetchCurrentMetersCalendarList).mockResolvedValue([
+      {
+        path: '/timeseries/ANMN_P54',
+        productId: 'currentMetersCalendar-54',
+        region: '',
+        files: [{ name: 'NW_2025-28.gif' }],
+      },
+    ]);
+    vi.mocked(useProductContentData).mockReturnValue(currentMetersData('calendar'));
+
+    renderComponent();
+
+    expect(await screen.findByAltText('Deployment calendar for North West 2025-28')).toBeInTheDocument();
+    expect(fetchCurrentMetersCalendarList).toHaveBeenCalledWith('currentMetersCalendar-54');
+  });
+
+  it('keeps the deployment plots view when the calendar is not open', () => {
+    vi.mocked(fetchCurrentMetersCalendarList).mockClear();
+    vi.mocked(useProductContentData).mockReturnValue(currentMetersData(null));
+
+    renderComponent();
+
+    expect(screen.queryByRole('button', { name: 'Enlarge deployment calendar' })).not.toBeInTheDocument();
+    expect(fetchCurrentMetersCalendarList).not.toHaveBeenCalled();
   });
 });

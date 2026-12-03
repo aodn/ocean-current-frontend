@@ -12,6 +12,7 @@ export function useUrlParams() {
       point: searchParams.get('point'),
       sealCtdTag: searchParams.get('sealId'),
       deploymentPlot: searchParams.get('deploymentPlot'),
+      view: searchParams.get('view'), // Current Meters
     }),
     [searchParams],
   );

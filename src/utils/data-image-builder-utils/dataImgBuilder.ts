@@ -245,6 +245,10 @@ const buildCurrentMetersDataImageUrl = (deploymentPlotPath: string, plotId: stri
   return `${imageUrlConfig.imageBaseUrl}${deploymentPlotPath}/${plotId}.gif`;
 };
 
+const buildCurrentMetersCalendarImageUrl = (calendarPath: string, fileName: string) => {
+  return `${imageUrlConfig.imageBaseUrl}${calendarPath}/${fileName}`;
+};
+
 const buildSurfaceWavesImageUrl = (date: Dayjs): string => {
   const formattedDate = date.format(DateFormat.HOUR);
   const year = date.format(DateFormat.YEAR_ONLY);
@@ -474,6 +478,7 @@ export {
   buildProductVideoUrl,
   buildCurrentMetersMapImageUrl,
   buildCurrentMetersDataImageUrl,
+  buildCurrentMetersCalendarImageUrl,
   buildSSTTimeseriesImageUrl,
   buildEACMooringArrayImageUrl,
   buildTidalCurrentsMapImageUrl,
