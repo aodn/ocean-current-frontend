@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router';
 import '@/configs/dayjs';
 import { useDateList, useQueryParams, useArgoProductValidQueryParams } from '@/hooks';
 import useProductCheck from '@/stores/product-store/hooks/useProductCheck';
+import useProductStore from '@/stores/product-store/productStore';
 import { useRegionLatestDates } from '@/services/hooks';
 import { useTidalCurrentPoint } from '@/pages/DataView/product-content/hooks/useTidalCurrentPoint';
 import ProductMenuBar from './ProductMenuBar';
@@ -59,15 +60,16 @@ vi.mock('@/hooks', () => ({
   useDateList: vi.fn(),
   useQueryParams: vi.fn(),
   useArgoProductValidQueryParams: vi.fn(),
+  useOutsideClick: vi.fn(),
 }));
 
 const ALL_MONTHS = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'].map((date) => ({
   date,
 }));
 
-const renderComponent = () =>
+const renderComponent = (url = '/') =>
   render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[url]}>
       <ProductMenuBar setShowVideo={vi.fn()} setShowMap={vi.fn()} />
     </MemoryRouter>,
   );
@@ -171,6 +173,48 @@ describe('ProductMenuBar', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Reset to latest date' }));
 
       expect(mockUpdateQueryParams).toHaveBeenCalledWith({ date: '12' });
+    });
+  });
+
+  describe('Current Meters year dropdown', () => {
+    beforeEach(() => {
+      vi.mocked(useProductCheck).mockReturnValue({ isCurrentMeters: true } as ReturnType<typeof useProductCheck>);
+      vi.mocked(useProductStore).mockImplementation(((selector: (state: unknown) => unknown) =>
+        selector({
+          productParams: { productId: 'currentMeters-mooredInstrumentArray' },
+          isProductImageLoading: false,
+        })) as unknown as typeof useProductStore);
+      vi.mocked(useArgoProductValidQueryParams).mockReturnValue({ isArgoValid: false } as ReturnType<
+        typeof useArgoProductValidQueryParams
+      >);
+      vi.mocked(useRegionLatestDates).mockReturnValue({ data: undefined, isLoading: false } as ReturnType<
+        typeof useRegionLatestDates
+      >);
+      vi.mocked(useTidalCurrentPoint).mockReturnValue({ isTidalCurrentsPointSelected: false } as ReturnType<
+        typeof useTidalCurrentPoint
+      >);
+      vi.mocked(useQueryParams).mockReturnValue({
+        updateQueryParams: vi.fn(),
+        updateQueryParamsAndNavigate: vi.fn(),
+      } as unknown as ReturnType<typeof useQueryParams>);
+      vi.mocked(useDateList).mockReturnValue({ isLoading: false, dateList: [] } as unknown as ReturnType<
+        typeof useDateList
+      >);
+    });
+
+    const yearOptions = () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Select Item' }));
+      return screen.getAllByRole('menuitem').map((item) => item.textContent);
+    };
+
+    it('offers every year on the Moored Instrument Array overview', () => {
+      renderComponent('/product/current-meters/moored-instrument-array');
+      expect(yearOptions().length).toBeGreaterThan(1);
+    });
+
+    it('only offers "All time" in the deployment calendar', () => {
+      renderComponent('/product/current-meters/moored-instrument-array?view=calendar');
+      expect(yearOptions()).toEqual(['All time']);
     });
   });
 });

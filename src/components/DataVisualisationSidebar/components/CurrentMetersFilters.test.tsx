@@ -42,6 +42,15 @@ describe('CurrentMetersFilters — deployment calendar', () => {
     expect(searchParams().get('property')).toBe('vmean');
   });
 
+  it('opens the calendar on "All time", since the calendar has no year', async () => {
+    renderFilters('?depth=1&property=vmean&region=01_Aust&date=2024');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Show deployment calendar' }));
+
+    expect(searchParams().get('view')).toBe('calendar');
+    expect(searchParams().get('date')).toBe('0000');
+  });
+
   it('leaves the calendar when a deployment plot is selected', async () => {
     renderFilters('?depth=1&property=vrms&region=01_Aust&date=0000&view=calendar');
 

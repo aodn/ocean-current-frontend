@@ -194,9 +194,23 @@ const CurrentMetersFilters: React.FC<CurrentMetersFiltersProp> = ({ subProduct }
     setSearchParams(omitEmptyParams({ depth, property: id, region, date, deploymentPlot }));
   };
 
+  // The calendar has no year, so it opens on "All time", like a deployment plot.
   const handleCalendarToggle = () => {
-    const view = isCalendarView ? null : CURRENT_METERS_CALENDAR_VIEW;
-    setSearchParams(omitEmptyParams({ depth, property, region, date, deploymentPlot, view }));
+    if (isCalendarView) {
+      setSearchParams(omitEmptyParams({ depth, property, region, date, deploymentPlot }));
+      return;
+    }
+    setCurrentMetersDate(allTimeOption);
+    setSearchParams(
+      omitEmptyParams({
+        depth,
+        property,
+        region,
+        date: allTimeOption,
+        deploymentPlot,
+        view: CURRENT_METERS_CALENDAR_VIEW,
+      }),
+    );
   };
 
   return (
