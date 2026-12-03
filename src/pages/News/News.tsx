@@ -15,7 +15,9 @@ const News = () => {
   useScrollToHash();
 
   return (
-    <div className="newsComponent [&_img]:max-w-full">
+    // An article's title link points at its <h3>, which sits inside the padded title card. The scroll
+    // margin keeps the whole card below the sticky header, not just the heading text.
+    <div className="newsComponent [&_h3[id]]:scroll-mt-6 [&_img]:max-w-full">
       <div>
         <div className="flex flex-col items-center justify-between gap-y-4 lg:flex-row">
           <h2 className="pl-2" data-testid="news-page-heading">

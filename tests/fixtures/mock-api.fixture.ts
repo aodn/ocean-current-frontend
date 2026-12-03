@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { registerImageMapTooltipMocks, registerSurfaceWavesMocks } from '../mocks';
+import { registerImageMapTooltipMocks, registerNewsImageMocks, registerSurfaceWavesMocks } from '../mocks';
 
 export class MockApi {
   constructor(private readonly page: Page) {}
@@ -14,5 +14,9 @@ export class MockApi {
 
   async useSurfaceWavesMocks(): Promise<void> {
     await registerSurfaceWavesMocks(this.page);
+  }
+
+  async useNewsImageMocks(): Promise<void> {
+    await registerNewsImageMocks(this.page);
   }
 }
