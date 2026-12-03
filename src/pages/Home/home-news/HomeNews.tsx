@@ -1,12 +1,19 @@
 import { News } from '@/constants/textConstant';
+import ElNinoImage from '@/assets/images/El_Nino_October_2026.webp';
 import CapstanVoyageImage from '@/assets/images/CAPSTAN_06_voyage_what_to_expect.webp';
 import GoingToSeaImage from '@/assets/images/IMOS_OceanCurrent_is_going_to_sea.webp';
-import ShowYourStripesImage from '@/assets/images/Show_Your_Stripes.webp';
 import { ArrowWithTailIcon } from '@/components/Shared/Icons';
 import { LinkOrAnchor } from '@/components/Shared';
 import { APP_ROUTES } from '@/routers/routes';
 
 const NEWS_DATA = [
+  {
+    title: 'A strong El Nino is coming. This does not mean Australian waters are going to be warm everywhere.',
+    authors: 'David Griffin and Gabriela S. Pilo',
+    date: '02.12.2026',
+    image: ElNinoImage,
+    link: '/news#A_strong_El_Nino_is_coming_This_does_not_mean_Australian_waters_are_going_to_be_warm_everywhere',
+  },
   {
     title: 'CAPSTAN 06 voyage, from Bundaberg to Fraser Seamount – what to expect.',
     authors: 'Gabriela S. Pilo',
@@ -20,13 +27,6 @@ const NEWS_DATA = [
     date: '24.07.2026',
     image: GoingToSeaImage,
     link: '/news#IMOS_OceanCurrent_is_going_to_sea',
-  },
-  {
-    title: 'Show Your Stripes',
-    authors: 'Gabriela S. Pilo',
-    date: '19.06.2026',
-    image: ShowYourStripesImage,
-    link: '/news#ShowYourStripes',
   },
 ];
 
