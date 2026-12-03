@@ -205,7 +205,7 @@ const ProductMenuBar: React.FC<ProductMenuBarProps> = ({
                       ? currentMeterSYearOptionsData
                       : [currentMeterSYearOptionsData[0]]
                   }
-                  selectedId={currentMetersDate as string}
+                  selectedId={isCurrentMetersCalendarView ? currentMeterSYearOptionsData[0].id : currentMetersDate}
                   onChange={(elem) => handleCurrentMetersDateChange(elem.id)}
                 />
               ) : (

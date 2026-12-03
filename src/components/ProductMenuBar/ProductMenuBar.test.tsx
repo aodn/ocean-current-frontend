@@ -6,6 +6,7 @@ import '@/configs/dayjs';
 import { useDateList, useQueryParams, useArgoProductValidQueryParams } from '@/hooks';
 import useProductCheck from '@/stores/product-store/hooks/useProductCheck';
 import useProductStore from '@/stores/product-store/productStore';
+import useCurrentMetersStore from '@/stores/current-meters-store/currentMeters';
 import { useRegionLatestDates } from '@/services/hooks';
 import { useTidalCurrentPoint } from '@/pages/DataView/product-content/hooks/useTidalCurrentPoint';
 import ProductMenuBar from './ProductMenuBar';
@@ -202,19 +203,36 @@ describe('ProductMenuBar', () => {
       >);
     });
 
-    const yearOptions = () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Select Item' }));
+    const mockStoreDate = (date: string) =>
+      vi.mocked(useCurrentMetersStore).mockReturnValue({
+        date,
+        property: '',
+        depth: '',
+        region: '',
+        deploymentPlot: '',
+      } as unknown as ReturnType<typeof useCurrentMetersStore>);
+
+    const yearOptions = (selectedLabel: string) => {
+      fireEvent.click(screen.getByRole('button', { name: selectedLabel }));
       return screen.getAllByRole('menuitem').map((item) => item.textContent);
     };
 
     it('offers every year on the Moored Instrument Array overview', () => {
+      mockStoreDate('0000');
       renderComponent('/product/current-meters/moored-instrument-array');
-      expect(yearOptions().length).toBeGreaterThan(1);
+      expect(yearOptions('All time').length).toBeGreaterThan(1);
+    });
+
+    it('shows "All time" in the calendar even when the link has a year', () => {
+      mockStoreDate('2024');
+      renderComponent('/product/current-meters/moored-instrument-array?view=calendar&date=2024');
+      expect(screen.getByRole('button', { name: 'All time' })).toBeInTheDocument();
     });
 
     it('only offers "All time" in the deployment calendar', () => {
+      mockStoreDate('0000');
       renderComponent('/product/current-meters/moored-instrument-array?view=calendar');
-      expect(yearOptions()).toEqual(['All time']);
+      expect(yearOptions('All time')).toEqual(['All time']);
     });
   });
 });

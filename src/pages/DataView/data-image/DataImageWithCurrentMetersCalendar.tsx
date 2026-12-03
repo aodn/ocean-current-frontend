@@ -3,6 +3,7 @@ import { useQueries } from '@tanstack/react-query';
 import { Dropdown, Loading, Popup } from '@/components/Shared';
 import { setIsProductImageLoading } from '@/stores/product-store/productStore';
 import { fetchCurrentMetersCalendarList } from '@/services/imageList';
+import { sharedQueryConfig } from '@/configs/query';
 import { buildCurrentMetersCalendarImageUrl } from '@/utils/data-image-builder-utils/dataImgBuilder';
 import { parseCalendarFiles } from '@/utils/current-meters-utils/calendar';
 import { CURRENT_METERS_CALENDARS, CurrentMetersSubProductsKeyType } from '@/constants/currentMeters';
@@ -22,6 +23,7 @@ const DataImageWithCurrentMetersCalendar: React.FC<DataImageWithCurrentMetersCal
     queries: apiProductIds.map((apiProductId) => ({
       queryKey: ['current-meters-calendar', apiProductId],
       queryFn: () => fetchCurrentMetersCalendarList(apiProductId),
+      ...sharedQueryConfig,
     })),
     combine: (results) => ({
       lists: results.flatMap((result) => result.data ?? []),
