@@ -30,9 +30,15 @@ const calendarLists: Record<string, { path: string; productId: string; region: s
         path: '/timeseries/ANMN_P48',
         productId: 'currentMetersCalendar-48',
         region: '',
-        files: ['EACADCP_2018-21.gif', 'EACADCP_2021-24.gif', 'ITFADCP_2011-15.gif', 'EACADV_2021-24.gif'].map(
-          (name) => ({ name }),
-        ),
+        // ANMN_P48 also holds old copies of the Shelf calendars, as on the live server.
+        files: [
+          'EACADCP_2018-21.gif',
+          'EACADCP_2021-24.gif',
+          'ITFADCP_2011-15.gif',
+          'EACADV_2021-24.gif',
+          'NW_2022-25.gif',
+          'East_2007-10.gif',
+        ].map((name) => ({ name })),
       },
     ],
   };
@@ -118,6 +124,23 @@ describe('DataImageWithCurrentMetersCalendar', () => {
       'ITF ADCP',
       'EAC ADV',
     ]);
+  });
+
+  it('lists each Shelf period once on the Moored Instrument Array, from ANMN_P54', async () => {
+    renderCalendar(CurrentMetersSubProductsKey.MOORED_INSTRUMENT_ARRAY);
+    await screen.findByAltText('Deployment calendar for North West 2025-28');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Calendar period' }));
+    const periods = within(screen.getByTestId('dropdown-menu'))
+      .getAllByRole('menuitem')
+      .map((item) => item.textContent);
+    expect(periods).toEqual(['2022-25', '2025-28']);
+
+    await userEvent.click(within(screen.getByTestId('dropdown-menu')).getByText('2022-25'));
+    expect(screen.getByAltText('Deployment calendar for North West 2022-25')).toHaveAttribute(
+      'src',
+      `${imageUrlConfig.imageBaseUrl}/timeseries/ANMN_P54/NW_2022-25.gif`,
+    );
   });
 
   it('shows a message when the calendar list is empty', async () => {

@@ -1,3 +1,4 @@
+import { CurrentMetersCalendarGroup } from '@/constants/currentMeters';
 import { ImageListResponse } from '@/types/imageList';
 
 export type CurrentMetersCalendarFile = {
@@ -12,18 +13,20 @@ const CALENDAR_FILE_REGEX = /^(.+)_(\d{4}-\d{2})\.gif$/;
 
 /**
  * Turns the API image lists of the deployment calendars into `{ group, period }`
- * entries, keeping only the given groups. Names that don't match the calendar
- * pattern are ignored. Sorted by period, oldest first.
+ * entries. A file is kept only when its list is the one configured for its group:
+ * ANMN_P48 also holds old copies of the Shelf calendars, which must not mix with P54.
+ * Names that don't match the calendar pattern are ignored. Sorted by period, oldest first.
  */
 export const parseCalendarFiles = (
-  lists: Pick<ImageListResponse, 'path' | 'files'>[],
-  groupIds: string[],
+  lists: Pick<ImageListResponse, 'path' | 'productId' | 'files'>[],
+  groups: Pick<CurrentMetersCalendarGroup, 'id' | 'apiProductId'>[],
 ): CurrentMetersCalendarFile[] =>
   lists
-    .flatMap(({ path, files }) =>
+    .flatMap(({ path, productId, files }) =>
       files.flatMap(({ name }) => {
         const match = name.match(CALENDAR_FILE_REGEX);
-        if (!match || !groupIds.includes(match[1])) return [];
+        const isConfigured = groups.some(({ id, apiProductId }) => id === match?.[1] && apiProductId === productId);
+        if (!match || !isConfigured) return [];
         return [{ group: match[1], period: match[2], file: name, path }];
       }),
     )

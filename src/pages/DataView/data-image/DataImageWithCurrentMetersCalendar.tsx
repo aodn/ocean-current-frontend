@@ -29,10 +29,7 @@ const DataImageWithCurrentMetersCalendar: React.FC<DataImageWithCurrentMetersCal
     }),
   });
 
-  const calendarFiles = parseCalendarFiles(
-    lists,
-    groups.map(({ id }) => id),
-  );
+  const calendarFiles = parseCalendarFiles(lists, groups);
   const groupElements = groups.filter(({ id }) => calendarFiles.some(({ group }) => group === id));
 
   // Fall back to the first group and its newest period when the selection isn't
