@@ -52,6 +52,113 @@ const News = () => {
               selectedFilter !== null && selectedFilter !== '2023-now' && 'hidden',
             )}
           >
+            <article id="20261202" className="p-2">
+              <div className="bg-imos-cloud-tint flex items-center justify-between rounded-sm p-4">
+                <div>
+                  <h3 id="A_strong_El_Nino_is_coming_This_does_not_mean_Australian_waters_are_going_to_be_warm_everywhere">
+                    <a
+                      href="#A_strong_El_Nino_is_coming_This_does_not_mean_Australian_waters_are_going_to_be_warm_everywhere"
+                      className="anchor"
+                    >
+                      A strong El Nino is coming. This does not mean Australian waters are going to be warm everywhere.
+                    </a>
+                  </h3>
+                  <h5>
+                    <em>David Griffin and Gabriela S. Pilo</em>
+                  </h5>
+                </div>
+                <div>
+                  <p className="font-bold">2 December, 2026</p>
+                </div>
+              </div>
+              <div className="space-y-4 rounded-b bg-white p-4">
+                <p>
+                  Try it at home: put some oil and water in a glass container and shake it gently at various speeds. Go
+                  slow enough and you should see a wave travelling on the interface between the oil and the water. This
+                  is an internal wave. It exists in your container because the oil and water have different density.
+                </p>
+                <p>
+                  In the ocean, internal waves are common because the ocean has layers with different temperature and/or
+                  salinity. Internal waves are larger and slower than surface waves, just like you see in your
+                  experiment. The biggest internal waves in the world are the equatorial waves that are part of how El
+                  Ninos (and La Ninas, which have similar physics, just opposite sign) develop and dissipate. The ocean
+                  side of the ocean-atmosphere feedback loop comprises Rossby waves (that only travel west) and Kelvin
+                  waves (that only travel east).
+                </p>
+                <p>
+                  You've probably heard that a massive El Nino is presently building, with warm surface waters piling up
+                  against central America's west coast, deepening the surface layer by many meters and raising the sea
+                  level. Conversely, the surface layer of the ocean is getting thinner in the western Pacific and the
+                  sea level is falling. Why is surface layer thickness anti-correlated with sea level anomaly? To
+                  equalise the pressure at great depth. The significance of this link is that sea level is easier to
+                  measure than surface layer thickness.
+                </p>
+                <p>
+                  <a href="/product/monthly-means/30-day?region=SLA30d&date=202610" target="_blank" rel="noreferrer">
+                    <img
+                      src="/resource/news/20261202/20261015.gif"
+                      alt="A map showing lower-than-normal sea level in the western equatorial Pacific"
+                      width={813}
+                      height={486}
+                      className="block h-auto"
+                    />
+                    Figure 1. Our October 2026 map of sea level anomaly
+                  </a>{' '}
+                  shows a large blue patch in the western equatorial Pacific, indicating lower-than-normal sea level and
+                  a raised thermocline. The thinned surface layer is also cooler, for several reasons, which means less
+                  evaporation and cloud formation. This can mean drought for some areas but it can also mean a local
+                  respite from ocean warming.
+                </p>
+                <p>
+                  When the El Nino signal reaches the eastern side of the Pacific, some of its energy goes into
+                  generating Coastal Trapped Waves. These are related to Kelvin waves and Rossby waves but instead of
+                  being trapped to the equator they are trapped to the continental margin. In the northern hemisphere
+                  they can only propagate with the land on their right, while in the southern hemisphere they must keep
+                  the land on their left. So when the El Nino signal arrives along the equator off central America, the
+                  physics allows both northward and southward-travelling Coastal Trapped Waves to be generated.
+                </p>
+                <p>
+                  Now for the interesting part: What happens to the El Nino signal arriving at the western side of the
+                  Pacific? It cannot travel south on the east coast of Australia because that's the wrong direction for
+                  Coastal Trapped Wave propagation. Some is 'reflected' eastward as a Kelvin wave but evidently, the
+                  signal spreads throughout the Indonesian archipelago and arrives off NW Australia, showing up in the
+                  records of sea level at Darwin. Having arrived at Darwin, the signal is free to travel down the west
+                  coast of Australia as a Coastal Trapped Wave, where it can be detected as far along the continental
+                  waveguide as Adelaide.
+                </p>
+                <p>
+                  Being a form of internal wave, the impacts in the ocean of an El Nino-driven Coastal Trapped Wave will
+                  include 1) lower than usual sea level, 2) a raised thermocline, 3) a weaker Leeuwin Current, and 4)
+                  cooler waters. The raised thermocline may even break the surface, especially if local meteorological
+                  conditions assist (e.g. northward wind off Perth), making surface water temperatures very low at some
+                  times and places, which is in stark contrast to the widely-publicised association of El Nino with warm
+                  waters, especially in the eastern Pacific.
+                </p>
+                <p>
+                  Have we seen all this during previous El Nino events (see{' '}
+                  <a href="https://oceancurrent.aodn.org.au/elnino.php" target="_blank" rel="noreferrer">
+                    Figure 2, follow El Nino by SLA
+                  </a>
+                  )? Possibly. The cryptic upwelling sampled by a glider off Perth in 2024 (see our 31/05/2025 news
+                  item) may have been due to the weak El Nino of that year. What about the opposite phase of El Nino (La
+                  Nina) when sea level is high in the western Pacific Ocean, the thermocline depressed, and the Leeuwin
+                  Current is stronger and warmer? Yes, see{' '}
+                  <a href="/product/monthly-means/30-day?region=SLA30d&date=201101" target="_blank" rel="noreferrer">
+                    Figure 3, Our January 2011 map of La Nina sea level anomaly
+                  </a>{' '}
+                  and{' '}
+                  <a
+                    href="https://oceancurrent.aodn.org.au/gliders/4day.php?link=TwoRocks20110310_30d/latest.html"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Figure 4, glider data off Two Rocks, WA, 10 March 2011
+                  </a>
+                  .
+                </p>
+                <p>Stay tuned for updates.</p>
+              </div>
+            </article>
             <article id="20260910" className="p-2">
               <div className="bg-imos-cloud-tint flex items-center justify-between rounded-sm p-4">
                 <div>

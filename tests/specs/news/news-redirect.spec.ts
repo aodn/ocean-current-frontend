@@ -17,3 +17,39 @@ test.describe('News PHP redirect', () => {
     expect(newsPage.url()).not.toContain('/news.php');
   });
 });
+
+test('opens the December El Nino article from the home page and shows the figure links', async ({
+  homePage,
+  newsPage,
+}) => {
+  const title = 'A strong El Nino is coming. This does not mean Australian waters are going to be warm everywhere.';
+  const hash = '#A_strong_El_Nino_is_coming_This_does_not_mean_Australian_waters_are_going_to_be_warm_everywhere';
+
+  await homePage.load();
+  await homePage.page.getByRole('link', { name: title, exact: true }).click();
+
+  await expect(newsPage.page).toHaveURL(`/news${hash}`);
+  const article = newsPage.page
+    .getByRole('article')
+    .filter({ has: newsPage.page.getByRole('heading', { name: title }) });
+  await expect(article).toBeVisible();
+  await expect(article.getByText('David Griffin and Gabriela S. Pilo')).toBeVisible();
+  await expect(article.getByText('2 December, 2026')).toBeVisible();
+  await expect(article.getByRole('img')).toHaveAttribute('src', '/resource/news/20261202/20261015.gif');
+  await expect(article.getByRole('link', { name: /Figure 1/ })).toHaveAttribute(
+    'href',
+    '/product/monthly-means/30-day?region=SLA30d&date=202610',
+  );
+  await expect(article.getByRole('link', { name: /Figure 2/ })).toHaveAttribute(
+    'href',
+    'https://oceancurrent.aodn.org.au/elnino.php',
+  );
+  await expect(article.getByRole('link', { name: /Figure 3/ })).toHaveAttribute(
+    'href',
+    '/product/monthly-means/30-day?region=SLA30d&date=201101',
+  );
+  await expect(article.getByRole('link', { name: /Figure 4/ })).toHaveAttribute(
+    'href',
+    'https://oceancurrent.aodn.org.au/gliders/4day.php?link=TwoRocks20110310_30d/latest.html',
+  );
+});
