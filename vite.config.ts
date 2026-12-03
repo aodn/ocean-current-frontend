@@ -100,7 +100,11 @@ const titlePlugin = (mode: string) => {
     development: '[DEV] IMOS-OceanCurrent',
     edge: '[EDGE] IMOS-OceanCurrent',
   };
-  const title = process.env.VITE_APP_TITLE ?? modeTitle[mode] ?? null;
+  // Amplify PR previews build in production mode, so detect them by the variables only Amplify sets.
+  // Real production is built by GitHub Actions (cd_production.yml), where neither is set.
+  const prId = process.env.AWS_APP_ID ? process.env.AWS_PULL_REQUEST_ID : undefined;
+  const previewTitle = prId ? `[PR #${prId}] IMOS-OceanCurrent` : null;
+  const title = process.env.VITE_APP_TITLE ?? previewTitle ?? modeTitle[mode] ?? null;
   return {
     name: 'vite-plugin-title',
     transformIndexHtml(html: string) {
