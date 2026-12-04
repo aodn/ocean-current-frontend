@@ -94,7 +94,12 @@ const News = () => {
                   measure than surface layer thickness.
                 </p>
                 <p>
-                  <a href="/product/monthly-means/30-day?region=SLA30d&date=202610" target="_blank" rel="noreferrer">
+                  <a
+                    href="/product/monthly-means/30-day?region=SLA30d&date=202610"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="block w-fit max-w-full"
+                  >
                     <img
                       src="/resource/news/20261202/20261015.gif"
                       alt="A map showing lower-than-normal sea level in the western equatorial Pacific"
@@ -102,12 +107,11 @@ const News = () => {
                       height={486}
                       className="block h-auto"
                     />
-                    Figure 1. Our October 2026 map of sea level anomaly
-                  </a>{' '}
-                  shows a large blue patch in the western equatorial Pacific, indicating lower-than-normal sea level and
-                  a raised thermocline. The thinned surface layer is also cooler, for several reasons, which means less
-                  evaporation and cloud formation. This can mean drought for some areas but it can also mean a local
-                  respite from ocean warming.
+                  </a>
+                  Figure 1. Our October 2026 map of sea level anomaly shows a large blue patch in the western equatorial
+                  Pacific, indicating lower-than-normal sea level and a raised thermocline. The thinned surface layer is
+                  also cooler, for several reasons, which means less evaporation and cloud formation. This can mean
+                  drought for some areas but it can also mean a local respite from ocean warming.
                 </p>
                 <p>
                   When the El Nino signal reaches the eastern side of the Pacific, some of its energy goes into
@@ -135,16 +139,42 @@ const News = () => {
                   waters, especially in the eastern Pacific.
                 </p>
                 <p>
+                  Measurements from the{' '}
+                  <a href="/product/fish-soop/regional-profiles" target="_blank" rel="noreferrer">
+                    FishSOOP
+                  </a>{' '}
+                  program show early signs of El Nino affecting Australian waters. Near the edge of the continental
+                  shelf off Darwin, several temperature profiles recorded water near the seabed that was{' '}
+                  <strong>almost 7°C cooler</strong> than the climatological average for that location and time of year.
+                  See{' '}
+                  <a
+                    href="/product/fish-soop/regional-profiles?region=Darwin&date=20261106"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Figure 2
+                  </a>{' '}
+                  and browse the other dates. We will look for signs that this signal is moving anticlockwise around
+                  Australia.
+                  <img
+                    src="/resource/news/20261202/20261106.gif"
+                    alt="FishSOOP temperature profiles off Darwin on 6 November 2026"
+                    width={750}
+                    height={410}
+                    className="block h-auto"
+                  />
+                </p>
+                <p>
                   Have we seen all this during previous El Nino events (see{' '}
-                  <a href="https://oceancurrent.aodn.org.au/elnino.php" target="_blank" rel="noreferrer">
-                    Figure 2, follow El Nino by SLA
+                  <a href="/resource/GSLA_ts/SLA_WEqPac.png" target="_blank" rel="noreferrer">
+                    Figure 3, follow El Nino by SLA
                   </a>
                   )? Possibly. The cryptic upwelling sampled by a glider off Perth in 2024 (see our 31/05/2025 news
                   item) may have been due to the weak El Nino of that year. What about the opposite phase of El Nino (La
                   Nina) when sea level is high in the western Pacific Ocean, the thermocline depressed, and the Leeuwin
                   Current is stronger and warmer? Yes, see{' '}
                   <a href="/product/monthly-means/30-day?region=SLA30d&date=201101" target="_blank" rel="noreferrer">
-                    Figure 3, Our January 2011 map of La Nina sea level anomaly
+                    Figure 4, Our January 2011 map of La Nina sea level anomaly
                   </a>{' '}
                   and{' '}
                   <a
@@ -152,7 +182,7 @@ const News = () => {
                     target="_blank"
                     rel="noreferrer"
                   >
-                    Figure 4, glider data off Two Rocks, WA, 10 March 2011
+                    Figure 5, glider data off Two Rocks, WA, 10 March 2011
                   </a>
                   .
                 </p>
