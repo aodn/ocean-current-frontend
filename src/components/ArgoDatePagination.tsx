@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import dayjs from 'dayjs';
 import { useSearchParams } from 'react-router';
 import { DateFormat } from '@/types/date';
@@ -35,6 +35,27 @@ const ArgoDatePagination: React.FC = () => {
 
     return parsed;
   }, [searchParams, endDate]);
+
+  // The map's profiles follow `?date`, so write a date outside the range back as the date shown.
+  // `endDate` exists only once Argo's latest date has loaded, so a guessed date is never written.
+  const dateParam = searchParams.get('date');
+  const isDateParamValid = !!dateParam && dayjs(dateParam, DateFormat.DAY, true).isValid();
+  const correctedDateParam =
+    endDate && isDateParamValid && currentDate.format(DateFormat.DAY) !== dateParam
+      ? currentDate.format(DateFormat.DAY)
+      : null;
+
+  useEffect(() => {
+    if (!correctedDateParam) return;
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.set('date', correctedDateParam);
+        return next;
+      },
+      { replace: true },
+    );
+  }, [correctedDateParam, setSearchParams]);
 
   if (isLoading || !endDate) {
     return (

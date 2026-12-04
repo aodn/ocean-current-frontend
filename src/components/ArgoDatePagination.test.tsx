@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
-import { MemoryRouter } from 'react-router';
+import { createMemoryRouter, MemoryRouter, RouterProvider } from 'react-router';
 import { useRegionLatestDates } from '@/services/hooks';
 import ArgoDatePagination from './ArgoDatePagination';
 
@@ -74,6 +74,58 @@ describe('ArgoDatePagination', () => {
     renderWithRouter('/?date=20260215');
     fireEvent.click(screen.getByTestId('date-previous-button'));
     expect(screen.getByText(/14 Feb 2026/i)).toBeInTheDocument();
+  });
+
+  describe('a ?date param Argo has no profiles for', () => {
+    const renderAt = (url: string) => {
+      const router = createMemoryRouter([{ path: '*', element: <ArgoDatePagination /> }], { initialEntries: [url] });
+      render(<RouterProvider router={router} />);
+      return router;
+    };
+    const getUrlDate = (router: ReturnType<typeof renderAt>) =>
+      new URLSearchParams(router.state.location.search).get('date');
+    const flushEffects = () => new Promise((resolve) => setTimeout(resolve, 50));
+
+    it('writes a date after the latest date to the URL as the latest date, replacing the history entry', async () => {
+      const router = renderAt('/map/argo?date=20260304');
+
+      await waitFor(() => expect(getUrlDate(router)).toBe(LATEST_DATE));
+      expect(router.state.historyAction).toBe('REPLACE');
+      expect(screen.getByText(/01 Mar 2026/i)).toBeInTheDocument();
+    });
+
+    it('writes a date before the start of the range to the URL as the latest date', async () => {
+      const router = renderAt('/map/argo?date=20091231');
+
+      await waitFor(() => expect(getUrlDate(router)).toBe(LATEST_DATE));
+    });
+
+    it('keeps a date inside the range', async () => {
+      const router = renderAt('/map/argo?date=20260201');
+
+      await flushEffects();
+      expect(getUrlDate(router)).toBe('20260201');
+      expect(router.state.historyAction).toBe('POP');
+    });
+
+    it('leaves a URL with no date without one', async () => {
+      const router = renderAt('/map/argo');
+
+      await flushEffects();
+      expect(getUrlDate(router)).toBeNull();
+    });
+
+    it('writes nothing until the latest date has loaded', async () => {
+      vi.mocked(useRegionLatestDates).mockReturnValue({
+        data: undefined,
+        isLoading: false,
+        isError: true,
+      } as ReturnType<typeof useRegionLatestDates>);
+      const router = renderAt('/map/argo?date=20260304');
+
+      await flushEffects();
+      expect(getUrlDate(router)).toBe('20260304');
+    });
   });
 
   it('navigates to the next day when the next button is clicked', () => {
