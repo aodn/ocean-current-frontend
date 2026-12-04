@@ -19,8 +19,15 @@ import { DateFormat } from '@/types/date';
 import { PRODUCT_LANDING, SidebarProductID } from '@/configs/products/landing';
 import { ProductDropdownProps } from '../types';
 
+// Some products, such as Argo, have a single latest date that isn't tied to a region
+const getLatestDateForRegion = (regionLatestDates: RegionLatestDate[] = [], regionCode: string): string | null => {
+  const regionLatestDate = regionLatestDates.find((item) => item.region === regionCode)?.latestDate;
+  if (regionLatestDate) return regionLatestDate;
+  return regionLatestDates.length === 1 && regionLatestDates[0].region === '' ? regionLatestDates[0].latestDate : null;
+};
+
 const ProductDropdown: React.FC<ProductDropdownProps> = ({ mainProductKey }) => {
-  const { updateQueryParamsAndNavigate } = useQueryParams();
+  const { updateQueryParamsAndNavigate, getQueryParamsByKey } = useQueryParams();
   const [isLoading, setIsLoading] = useState(false);
   const [loadingProductId, setLoadingProductId] = useState<RootProductID | null>(null);
   const queryClient = useQueryClient();
@@ -115,8 +122,10 @@ const ProductDropdown: React.FC<ProductDropdownProps> = ({ mainProductKey }) => 
         return;
       }
 
-      // No hardcoded date — carry/convert the current date (SST family, etc.)
-      const convertedDate = convertDateToTargetFormat(id);
+      // No hardcoded date — carry/convert the current date (SST family, etc.). Carry it only when
+      // the URL has one: on a page with no date (e.g. the national Tidal map) the store still holds
+      // its starting date, which the user never chose. The next product then opens on its latest date.
+      const convertedDate = getQueryParamsByKey('date') ? convertDateToTargetFormat(id) : null;
 
       let queryToUpdate: QueryParams = {
         date: convertedDate,
@@ -149,13 +158,12 @@ const ProductDropdown: React.FC<ProductDropdownProps> = ({ mainProductKey }) => 
 
           const regionLatestDate =
             currentRegionCode && latestDatesData
-              ? latestDatesData.regionLatestDates?.find((item: RegionLatestDate) => item.region === currentRegionCode)
-                  ?.latestDate
+              ? getLatestDateForRegion(latestDatesData.regionLatestDates, currentRegionCode)
               : null;
 
           const isDateInPast = regionLatestDate ? dayjs(regionLatestDate).isBefore(currentDate, 'day') : false;
 
-          const dateToUse = isDateInPast ? regionLatestDate : convertedDate;
+          const dateToUse = !convertedDate || isDateInPast ? regionLatestDate : convertedDate;
 
           queryToUpdate = {
             ...queryToUpdate,

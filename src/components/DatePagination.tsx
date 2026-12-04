@@ -33,7 +33,7 @@ const DatePagination: React.FC<DatePaginationProps> = ({
   showVideo,
   isImageLoading,
 }) => {
-  const { isLoading, dateList, dateRange } = useDateList({ productId, mode });
+  const { isLoading, dateList, dateRange, isDateRangeEndFallback } = useDateList({ productId, mode });
   const [searchParams] = useSearchParams();
   const { isTidalCurrentsPointSelected } = useTidalCurrentPoint(productId);
 
@@ -44,6 +44,7 @@ const DatePagination: React.FC<DatePaginationProps> = ({
     dateFormat: effectiveDateFormat,
     initialDate,
     dateRange,
+    isDateRangeEndFallback,
     productId,
     isDateListLoading: isLoading,
   });
