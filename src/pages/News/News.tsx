@@ -556,7 +556,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20260319" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Coastal_currents_estimated_from_tide_gauges">
@@ -629,7 +629,7 @@ const News = () => {
                 />
               </div>
             </article>
-            <article className="p-2">
+            <article id="20251222" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Sydney_to_Hobart_outlook">
@@ -701,7 +701,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20251217" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="FishSOOP_taking_the_temperature_of_the_coastal_ocean_from_fishing_vessels">
@@ -838,7 +838,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20251003" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Adjusting_the_lenses_in_the_ocean">
@@ -1059,7 +1059,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20250901" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="An_eddy_amp_float_combo_in_the_Great_Australian_Bight">
@@ -1171,7 +1171,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20250531" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Cryptic_upwelling_off_Western_Australia">
@@ -1278,7 +1278,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20250331" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="TC_Alfred_rsquo_s_imprint_in_the_deep_ocean">
@@ -1425,7 +1425,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20250130" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Marine_Heatwave_off_WA">
@@ -1519,7 +1519,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20241220" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Sydney_to_Hobart_outlook">
@@ -1637,7 +1637,7 @@ const News = () => {
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20240917" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Rogue_waves_battering_Southern_Australia">
@@ -1742,7 +1742,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20240828" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Is_wide_swath_altimetry_useful_for_coastal_applications">
@@ -1993,7 +1993,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20240715" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Swimmer_saved_by_smart_watch">
@@ -2049,7 +2049,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20240708" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="_Monster_high_engulfing_the_nation">
@@ -2129,7 +2129,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20240529" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="The_impact_of_geomagnetic_storms_on_ocean_measurements">
@@ -2238,7 +2238,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20240301" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Maps_of_sea_level_and_surface_currents_like_you_ve_never_seen_before">
@@ -2322,7 +2322,7 @@ const News = () => {
                 </div>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20240202" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="A_Bonney_Bloom">
@@ -2378,7 +2378,7 @@ const News = () => {
                 <div>&nbsp;</div>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20231222" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Sydney_to_Hobart_race_conditions_exceptional_currents">
@@ -2440,7 +2440,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20231211" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="An_early_Bonney_upwelling">
@@ -2508,7 +2508,7 @@ const News = () => {
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20231013" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="How_strong_is_the_East_Australian_Current_The_science_is_finally_in">
@@ -2583,7 +2583,7 @@ const News = () => {
                 <div>&nbsp;</div>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20230902" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="When_is_slack_tide">
@@ -2629,7 +2629,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20230630" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="OceanCurrent_goes_to_the_Gold_Coast">
@@ -2679,7 +2679,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20230429" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="West_coast_vs_east_coast_eddies_what_s_the_difference">
@@ -2737,7 +2737,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20230402" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="The_East_Australian_Current_summer_2023">
@@ -2810,7 +2810,7 @@ const News = () => {
               selectedFilter !== null && selectedFilter !== '2020-2023' && 'hidden',
             )}
           >
-            <article className="p-2">
+            <article id="20230228" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="The_plume_and_the_bloom_ocean_colour_off_South_Australia_rsquo_s_coast">
@@ -2912,7 +2912,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20221223" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Sydney_to_Hobart_race_conditions">
@@ -2965,7 +2965,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20221220" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="SWOT_A_new_type_of_satellite_altimeter_now_in_orbit">
@@ -3024,7 +3024,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20221102" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="MyOceanCurrent">
@@ -3061,7 +3061,7 @@ const News = () => {
                 </div>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20221005" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Following_La_Ni_ntilde_a">
@@ -3153,7 +3153,7 @@ const News = () => {
                 </div>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20220608" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Profiling_the_waters_around_the_Kerguelen_Plateau_hard_working_seals_and_drifting_Argo_floats">
@@ -3222,7 +3222,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20220412" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Monthly_Mean_SST_Anomalies_ndash_Time_Series_Product_The_Great_Barrier_Reef_and_New_Zealand">
@@ -3305,7 +3305,7 @@ const News = () => {
                 </div>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20220321" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Surface_waves_product_added_to_IMOS_OceanCurrent">
@@ -3398,7 +3398,7 @@ const News = () => {
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20211215" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Sydney_to_Hobart_Outlook">
@@ -3491,7 +3491,7 @@ const News = () => {
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20211124" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="How_anomalous_is_this_anomaly">
@@ -3539,7 +3539,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20210907" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Sea_level_and_storms_the_inverted_barometer_effect">
@@ -3600,7 +3600,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20210727" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Argo_float_deployments_around_New_Caledonia">
@@ -3780,7 +3780,7 @@ const News = () => {
                 </div>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20210528" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Contrasting_East_Australian_Current_eddy_interactions">
@@ -3901,7 +3901,7 @@ const News = () => {
                 </div>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20210517" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="New_regional_areas_added_to_the_6_day_Sea_Surface_Temperature_product">
@@ -4019,7 +4019,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20210419" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="When_cyclones_collide">
@@ -4092,7 +4092,7 @@ const News = () => {
                 </div>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20210314" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="TC_Niran_rsquo_s_cold_core_eddy_heading_for_Lizard_Island">
@@ -4177,7 +4177,7 @@ const News = () => {
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20210222" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Drifting_to_shore">
@@ -4310,7 +4310,7 @@ const News = () => {
                 </div>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20210203" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="The_January_2021_lsquo_Marine_Heatwave_rsquo_off_Southern_NSW">
@@ -4419,7 +4419,7 @@ const News = () => {
                 </div>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20201224" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Launceston_to_Hobart_Currents">
@@ -4549,7 +4549,7 @@ const News = () => {
                 </div>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20201218" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Sydney_to_Hobart_Outlook">
@@ -4677,7 +4677,7 @@ const News = () => {
                 </div>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20201105" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Chlorophyll_imagery_from_MODIS_is_updating_again">
@@ -4709,7 +4709,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20200901" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Great_Barrier_Reef_Bleaching_2020">
@@ -4832,7 +4832,7 @@ const News = () => {
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20200826" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="MODIS_Ocean_Colour_Outage">
@@ -4868,7 +4868,7 @@ const News = () => {
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20200528" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="40h_adrift_in_the_EAC_a_survival_story">
@@ -4904,7 +4904,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20200416" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Glider_reveals_extreme_heating_to_40m_depth_on_the_Southern_GBR">
@@ -5021,7 +5021,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20200328" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Bonney_Coast_Upwelling_2020">
@@ -5133,7 +5133,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20200312" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Port_to_Pub_2020">
@@ -5200,7 +5200,7 @@ const News = () => {
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20200303" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="The_Great_Barrier_Reef_Cools_A_Little">
@@ -5305,7 +5305,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20200224" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Heating_on_the_Great_Barrier_Reef_A_Brief_Reprieve">
@@ -5356,7 +5356,7 @@ const News = () => {
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20200221" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Rapid_warming_on_the_Great_Barrier_Reef">
@@ -5426,7 +5426,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20200219" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Tropical_cyclones_and_upwelling_winds_cool_North_West_Shelf_waters">
@@ -5535,7 +5535,7 @@ const News = () => {
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20200117" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Strong_Upwelling_Again_for_the_West_Coast_of_New_Zealand">
@@ -5629,7 +5629,7 @@ const News = () => {
               selectedFilter !== null && selectedFilter !== 'older_than_2020' && 'hidden',
             )}
           >
-            <article className="p-2">
+            <article id="20191224" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Sydney_to_Hobart_update">
@@ -5682,7 +5682,7 @@ const News = () => {
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20191223" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="A_marine_heatwave_off_Western_Australia">
@@ -5773,7 +5773,7 @@ const News = () => {
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20191220" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Sydney_Hobart_briefing">
@@ -5875,7 +5875,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20191215" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Early_summer_heating_and_cooling_extremes">
@@ -5989,7 +5989,7 @@ const News = () => {
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20191122" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Cold_Start_to_Summer_for_Tasmanian_Coastal_Waters">
@@ -6054,7 +6054,7 @@ const News = () => {
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20191028" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Harnessing_oceanographic_data_to_explain_spatial_variation_in_fish_condition">
@@ -6128,7 +6128,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20190924" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Frontal_eddies_and_the_EAC_array">
@@ -6187,7 +6187,7 @@ const News = () => {
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20190919" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Cold_core_eddy_diverts_EAC_waters_offshore_replacing_it_with_cold_water">
@@ -6266,7 +6266,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20190911" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Tidal_current_predictions_go_ahead_and_use_them_conditions_apply">
@@ -6366,7 +6366,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20190813" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Reversal_of_the_usual_flow_along_the_Great_Barrier_Reef">
@@ -6444,7 +6444,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20190801" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Marine_heatwaves_ndash_looking_under_the_surface">
@@ -6542,7 +6542,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20190729" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Tropical_Cyclone_Oma_a_lasting_ocean_impact">
@@ -6608,7 +6608,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20190527" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Persistent_Cold_Water_off_Western_Australia">
@@ -6699,7 +6699,7 @@ const News = () => {
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20190521" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="IMOS_in_the_wake_of_HMAS_Diamantina">
@@ -6782,7 +6782,7 @@ const News = () => {
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20190409" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Ocean_glider_reveals_the_impact_of_a_break_in_the_clouds">
@@ -6875,7 +6875,7 @@ const News = () => {
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20190327" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Great_Barrier_Reef_gets_a_reprieve_from_the_heat_this_year">
@@ -6949,7 +6949,7 @@ const News = () => {
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20190313" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Port_to_Pub_Swim_Strong_Northward_Currents_Forecast">
@@ -6994,7 +6994,7 @@ const News = () => {
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20190228" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Upwelling_keeps_South_Island_cool_this_summer">
@@ -7089,7 +7089,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20190220" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Weak_Northward_Currents_Forecast_for_Rottnest_Swim">
@@ -7158,7 +7158,7 @@ const News = () => {
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20190215" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="The_2019_Rottnest_Swim_could_be_a_cold_one">
@@ -7220,7 +7220,7 @@ const News = () => {
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20190111" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Bluebottles_Upwelling_and_Tasman_Sea_Warming_ndash_that_Blocking_High_is_Back">
@@ -7300,7 +7300,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20181222" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Sydney_Hobart_briefing">
@@ -7351,7 +7351,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20181023" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="How_did_Ella_s_message_in_a_bottle_get_to_Queensland_from_Tasmania">
@@ -7437,7 +7437,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20181012" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Sea_Level_Rising_Faster_as_the_Ice_Sheets_Melt">
@@ -7552,7 +7552,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20180906" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Argo_Observed_Bass_Strait_Water_Off_Central_New_South_Wales">
@@ -7646,7 +7646,7 @@ const News = () => {
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20180904" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Four_Hour_SST_and_a_New_Navigator">
@@ -7719,7 +7719,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20180612" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Frontal_systems_on_the_Australian_north_west_shelf">
@@ -7797,7 +7797,7 @@ const News = () => {
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20180329" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Severe_Tropical_Cyclone_Marcus">
@@ -7832,7 +7832,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20180315" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Bass_Strait_Glider_Reveals_the_Ancient_Bassian_Lake">
@@ -7911,7 +7911,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20180314" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="The_Port_to_Pub_swim_could_be_a_tough_one_this_year_Updated">
@@ -7962,7 +7962,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20180307" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Newcastle_radar_monitoring_the_EAC_separation_point">
@@ -7994,7 +7994,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20180222" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Rottnest_Swim_Update_The_Forecast_is_Changing">
@@ -8036,7 +8036,7 @@ const News = () => {
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20180221" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="The_Rottnest_Swim_Forecast_Is_In">
@@ -8084,7 +8084,7 @@ const News = () => {
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20171220" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Sea_Surface_Temperatures_around_Tasmania_reached_extremes_this_November_but_how_deep_did_the_heating_go">
@@ -8171,7 +8171,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20171219" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Sydney_Hobart_briefing">
@@ -8224,7 +8224,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20171204" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="NSW_beaches_have_felt_the_cold_this_November">
@@ -8312,7 +8312,7 @@ const News = () => {
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20170907" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="New_SST_images_with_Himawari_8_ndash_coming_soon">
@@ -8364,7 +8364,7 @@ const News = () => {
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20170728" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Jason_2_begins_a_new_phase_The_king_is_dead_long_live_the_king">
@@ -8445,7 +8445,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20170518" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Oceanographer_seals">
@@ -8490,7 +8490,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20170427" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Fish_Die_Off_Continues_Now_on_Tasmanian_Beaches">
@@ -8566,7 +8566,7 @@ const News = () => {
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20170404" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Mass_Fish_Die_Off_at_Mallacoota_Upwelling_and_the_EAC">
@@ -8661,7 +8661,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20170324" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Final_Port_to_Pub_Ocean_Forecast">
@@ -8706,7 +8706,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20170321" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="The_Port_to_Pub_Ocean_Forecast">
@@ -8749,7 +8749,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20170222" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Rottnest_Swim_Forecast">
@@ -8802,7 +8802,7 @@ const News = () => {
                 </div>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20161222" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Sydney_Hobart_ocean_currents">
@@ -8875,7 +8875,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20161207" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="SealCTDs_Temperature_and_Salinity_Profiles_from_Ocean_Mammals">
@@ -8954,7 +8954,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20160825" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="EAC_Eddies_are_coming_to_Tasmania">
@@ -9067,7 +9067,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20160704" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Is_La_Ni_ntilde_a_coming">
@@ -9132,7 +9132,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20160608" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="June_6_East_Coast_Low_Epic_Waves">
@@ -9184,7 +9184,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20160524" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Slocum_gliders_track_sub_surface_warming_in_the_Great_Barrier_Reef">
@@ -9290,7 +9290,7 @@ const News = () => {
                 </div>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20160428" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Tracking_EAC_warm_core_eddies">
@@ -9375,7 +9375,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20160331" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="The_EAC_Array_Revealing_the_Boundary_Current">
@@ -9436,7 +9436,7 @@ const News = () => {
                 </video>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20160317" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Port_to_Pub_Swim_Ocean_Forecast">
@@ -9486,7 +9486,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20160226" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Rottnest_Channel_Swim_Forecast_Update">
@@ -9543,7 +9543,7 @@ const News = () => {
                 </div>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20160225" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Rottnest_Channel_Swim_The_Forecast_Is_In">
@@ -9594,7 +9594,7 @@ const News = () => {
                 </div>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20160217" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="The_Bonney_Coast_Upwelling_biological_hotspot_sampled_by_an_IMOS_glider">
@@ -9668,7 +9668,7 @@ const News = () => {
                 </div>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20151224" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Sydney_Hobart_ocean_currents">
@@ -9702,7 +9702,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20151221" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="A_record_of_record_sea_surface_temperatures">
@@ -9756,7 +9756,7 @@ const News = () => {
                 </div>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20151113" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="MH370_Are_they_searching_in_the_right_place">
@@ -9817,7 +9817,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20150715" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Sea_level_in_the_western_equatorial_Pacific_drops_dramatically">
@@ -9881,7 +9881,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20150617" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Extraordinary_eddies_of_the_East_Australian_Current_probed_by_RV_Investigator">
@@ -9957,7 +9957,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20150605" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Slocum_glider_missions_reveal_pools_of_dense_shelf_water_the_winter_cascade">
@@ -10015,7 +10015,7 @@ const News = () => {
                 </div>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20150507" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="What_does_a_warm_North_Pacific_mean_for_us">
@@ -10071,7 +10071,7 @@ const News = () => {
                 </div>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20150501" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="NSW_floodwaters_seen_from_space_and_by_an_IMOS_glider">
@@ -10142,7 +10142,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20150424" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="El_Nino_Brewing">
@@ -10189,7 +10189,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20150416" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Shelf_edge_fronts_and_boundary_currents">
@@ -10242,7 +10242,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20150226" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Summer_sea_surface_temperature_summary">
@@ -10313,7 +10313,7 @@ const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20150225" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Northward_Currents_predicted_and_observed_for_the_Rottnest_Channel_Swim">
@@ -10364,7 +10364,7 @@ const News = () => {
                 </div>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20150220" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Northward_Currents_predicted_for_the_Rottnest_Channel_Swim">
@@ -10412,7 +10412,7 @@ const News = () => {
                 </div>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20150213" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Rottnest_Channel_Swim_pre_race_briefing">
