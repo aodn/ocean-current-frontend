@@ -36,20 +36,32 @@ test('opens the December El Nino article from the home page and shows the figure
   await expect(article).toBeVisible();
   await expect(article.getByText('David Griffin and Gabriela S. Pilo')).toBeVisible();
   await expect(date).toBeVisible();
-  await expect(article.getByRole('img')).toHaveAttribute('src', '/resource/news/20261202/20261015.gif');
-  await expect(article.getByRole('link', { name: /Figure 1/ })).toHaveAttribute(
+  const figureOne = 'A map showing lower-than-normal sea level in the western equatorial Pacific';
+  await expect(article.getByRole('img', { name: figureOne })).toHaveAttribute(
+    'src',
+    '/resource/news/20261202/20261015.gif',
+  );
+  await expect(article.getByRole('link', { name: figureOne })).toHaveAttribute(
     'href',
     '/product/monthly-means/30-day?region=SLA30d&date=202610',
   );
+  await expect(article.getByRole('link', { name: 'FishSOOP', exact: true })).toHaveAttribute(
+    'href',
+    '/product/fish-soop/regional-profiles',
+  );
   await expect(article.getByRole('link', { name: /Figure 2/ })).toHaveAttribute(
     'href',
-    'https://oceancurrent.aodn.org.au/elnino.php',
+    '/product/fish-soop/regional-profiles?region=Darwin&date=20261106',
   );
   await expect(article.getByRole('link', { name: /Figure 3/ })).toHaveAttribute(
     'href',
-    '/product/monthly-means/30-day?region=SLA30d&date=201101',
+    '/resource/GSLA_ts/SLA_WEqPac.png',
   );
   await expect(article.getByRole('link', { name: /Figure 4/ })).toHaveAttribute(
+    'href',
+    '/product/monthly-means/30-day?region=SLA30d&date=201101',
+  );
+  await expect(article.getByRole('link', { name: /Figure 5/ })).toHaveAttribute(
     'href',
     'https://oceancurrent.aodn.org.au/gliders/4day.php?link=TwoRocks20110310_30d/latest.html',
   );
