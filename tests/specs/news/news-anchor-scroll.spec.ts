@@ -8,6 +8,8 @@ import { test, expect } from '../../fixtures/base-test';
 
 const ARTICLE = 'Coastal_currents_estimated_from_tide_gauges';
 const OTHER_ARTICLE = 'FishSOOP_taking_the_temperature_of_the_coastal_ocean_from_fishing_vessels';
+// The legacy site's date anchor for the FishSOOP article.
+const DATE_ARTICLE = '20251217';
 
 // Desktop and mobile show different headers, of different heights.
 const VIEWPORTS = [
@@ -85,6 +87,16 @@ for (const { name, width, height } of VIEWPORTS) {
 
       await expect(newsPage.page).toHaveURL(new RegExp(`#${OTHER_ARTICLE}$`));
       await expectTitleJustBelowHeader(newsPage.page, OTHER_ARTICLE);
+    });
+
+    // Older articles keep the legacy site's date anchor too, so saved links still work (aodn/backlog#490).
+    test('opening a date link shows the article below the header', async ({ newsPage }) => {
+      await newsPage.page.goto('about:blank');
+      await newsPage.goto(`/news#${DATE_ARTICLE}`);
+      await expect(newsPage.page.locator(`[id="${DATE_ARTICLE}"]`)).toBeAttached();
+
+      await expectTitleJustBelowHeader(newsPage.page, DATE_ARTICLE);
+      await expect(newsPage.page.locator(`[id="${DATE_ARTICLE}"] h3`)).toHaveId(OTHER_ARTICLE);
     });
   });
 }
