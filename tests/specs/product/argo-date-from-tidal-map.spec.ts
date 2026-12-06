@@ -1,4 +1,3 @@
-import type { Page } from '@playwright/test';
 import { expect, test } from '../../fixtures/base-test';
 
 const argoLatest = '20261130';
@@ -19,18 +18,6 @@ test.beforeEach(async ({ page, mockApi }) => {
   );
 });
 
-/** Records every date the Argo URL has, including ones that are replaced straight away. */
-const watchArgoDates = (page: Page) =>
-  page.evaluate(() => {
-    const dates: (string | null)[] = [];
-    Object.assign(window, { argoDates: dates });
-    new MutationObserver(() => {
-      if (!location.pathname.includes('/argo')) return;
-      const date = new URLSearchParams(location.search).get('date');
-      if (dates.at(-1) !== date || !dates.length) dates.push(date);
-    }).observe(document.body, { childList: true, subtree: true, attributes: true, characterData: true });
-  });
-
 test("switching from the national Tidal map opens Argo on its latest date, not the store's starting date", async ({
   page,
   productPage,
@@ -38,7 +25,12 @@ test("switching from the national Tidal map opens Argo on its latest date, not t
   await productPage.goto('/product/tidal-currents/speed?region=Aust');
   await expect(page.getByAltText('tidalCurrents-spd data')).toHaveAttribute('src', new RegExp(`${nationalMap}$`));
   await expect(productPage.selectedDate).toHaveText('2026');
-  await watchArgoDates(page);
+  const argoDates: (string | null)[] = [];
+  page.on('framenavigated', (frame) => {
+    if (frame !== page.mainFrame()) return;
+    const url = new URL(frame.url());
+    if (url.pathname === '/product/argo') argoDates.push(url.searchParams.get('date'));
+  });
   const profilesForLatest = page.waitForRequest((request) => request.url().endsWith(`/profiles/map/${argoLatest}`));
 
   await productPage.switchProductViaDropdown('Argo');
@@ -47,8 +39,7 @@ test("switching from the national Tidal map opens Argo on its latest date, not t
   await expect.poll(() => productPage.getSearchParamFromURL('date')).toBe(argoLatest);
   expect(new URL(productPage.url()).pathname).toBe('/product/argo');
   await profilesForLatest;
-  const argoDates = await page.evaluate(() => (window as unknown as { argoDates: (string | null)[] }).argoDates);
-  expect(argoDates).not.toContain(yesterday);
+  expect(argoDates[0]).toBe(argoLatest);
 });
 
 test("corrects an Argo product link with a date after Argo's latest date", async ({ page, productPage }) => {

@@ -3,6 +3,7 @@ import dayjs from 'dayjs';
 import { useSearchParams } from 'react-router';
 import { DateFormat } from '@/types/date';
 import { useRegionLatestDates } from '@/services/hooks';
+import { useProductIdFromUrl } from '@/hooks/useProductIdFromUrl/useProductIdFromUrl';
 import { Loading } from '@/components/Shared';
 import OceanCurrentDatePicker from './DatePicker/OceanCurrentDatePicker';
 
@@ -15,6 +16,7 @@ const START_DATE = dayjs('2010-01-01').toDate();
  * Avoids useDateList / useDateNavigation to keep map-view date selection self-contained.
  */
 const ArgoDatePagination: React.FC = () => {
+  const isArgoMap = useProductIdFromUrl('map')?.mainProduct === 'argo';
   const [searchParams, setSearchParams] = useSearchParams();
   const { data: latestDatesData, isLoading } = useRegionLatestDates('argo', true);
   const latestDateString = latestDatesData?.regionLatestDates[0]?.latestDate;
@@ -46,7 +48,7 @@ const ArgoDatePagination: React.FC = () => {
       : null;
 
   useEffect(() => {
-    if (!correctedDateParam) return;
+    if (!isArgoMap || !correctedDateParam) return;
     setSearchParams(
       (prev) => {
         const next = new URLSearchParams(prev);
@@ -55,7 +57,7 @@ const ArgoDatePagination: React.FC = () => {
       },
       { replace: true },
     );
-  }, [correctedDateParam, setSearchParams]);
+  }, [isArgoMap, correctedDateParam, setSearchParams]);
 
   if (isLoading || !endDate) {
     return (

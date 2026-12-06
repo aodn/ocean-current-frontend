@@ -7,7 +7,7 @@ import { RootProductID } from '@/types/product';
 import { DateFormat } from '@/types/date';
 import { LatestRegionDatesResponse } from '@/types/imageList';
 import { regionLatestDatesKeys } from '@/services/hooks/useRegionLatestDates';
-import { setProductId, setRegionCode } from '@/stores/product-store/productStore';
+import useProductStore, { setProductId, setRegionCode } from '@/stores/product-store/productStore';
 import { resetDateStore, setDate } from '@/stores/date-store/dateStore';
 import ProductDropdown from './ProductDropdown';
 
@@ -117,6 +117,17 @@ describe('switching to Argo', () => {
 
     await vi.waitFor(() => expect(router.state.location.pathname).toBe('/product/argo'));
     expect(new URLSearchParams(router.state.location.search).get('date')).toBe(ARGO_LATEST);
+  });
+
+  it('resolves the latest date from a fresh SST page without a date or region', async () => {
+    useProductStore.setState(useProductStore.getInitialState());
+    const { router } = renderDropdown('/product/six-day-sst/sst', 'sixDaySst', argoLatestDates);
+
+    await switchTo('Argo');
+
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/product/argo'));
+    expect(new URLSearchParams(router.state.location.search).get('date')).toBe(ARGO_LATEST);
+    expect(new URLSearchParams(router.state.location.search).has('region')).toBe(false);
   });
 
   it('carries a current date that Argo has', async () => {

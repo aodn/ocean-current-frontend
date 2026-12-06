@@ -100,6 +100,13 @@ describe('ArgoDatePagination', () => {
       await waitFor(() => expect(getUrlDate(router)).toBe(LATEST_DATE));
     });
 
+    it('preserves the destination date if the Argo picker is still mounted on another map', () => {
+      const router = renderAt('/map/six-day-sst/sst?date=20260304');
+
+      expect(getUrlDate(router)).toBe('20260304');
+      expect(router.state.historyAction).toBe('POP');
+    });
+
     it('keeps a date inside the range', async () => {
       const router = renderAt('/map/argo?date=20260201');
 

@@ -20,7 +20,10 @@ import { PRODUCT_LANDING, SidebarProductID } from '@/configs/products/landing';
 import { ProductDropdownProps } from '../types';
 
 // Some products, such as Argo, have a single latest date that isn't tied to a region
-const getLatestDateForRegion = (regionLatestDates: RegionLatestDate[] = [], regionCode: string): string | null => {
+const getLatestDateForRegion = (
+  regionLatestDates: RegionLatestDate[] = [],
+  regionCode: string | null,
+): string | null => {
   const regionLatestDate = regionLatestDates.find((item) => item.region === regionCode)?.latestDate;
   if (regionLatestDate) return regionLatestDate;
   return regionLatestDates.length === 1 && regionLatestDates[0].region === '' ? regionLatestDates[0].latestDate : null;
@@ -143,7 +146,9 @@ const ProductDropdown: React.FC<ProductDropdownProps> = ({ mainProductKey }) => 
           ...queryToUpdate,
           region: null,
         };
-      } else {
+      }
+
+      if (id === 'argo' || (!landingQuery?.region && isProductAvailableInRegion)) {
         try {
           const targetProductId = getTargetProductIdAfterRouting(id);
 
@@ -156,10 +161,7 @@ const ProductDropdown: React.FC<ProductDropdownProps> = ({ mainProductKey }) => 
             latestDatesData = await queryClient.fetchQuery<LatestRegionDatesResponse>(queryOptions);
           }
 
-          const regionLatestDate =
-            currentRegionCode && latestDatesData
-              ? getLatestDateForRegion(latestDatesData.regionLatestDates, currentRegionCode)
-              : null;
+          const regionLatestDate = getLatestDateForRegion(latestDatesData?.regionLatestDates, currentRegionCode);
 
           const isDateInPast = regionLatestDate ? dayjs(regionLatestDate).isBefore(currentDate, 'day') : false;
 
