@@ -12,7 +12,7 @@ import { type Page } from '@playwright/test';
 export function logApiRequests(page: Page) {
   page.on('requestfinished', async (req) => {
     if (!/\/api\/v1\//.test(req.url())) return;
-    const res = await req.response();
+    const res = await req.response().catch(() => null);
     const t = req.timing();
     const ms = (t.responseEnd - t.requestStart).toFixed(0);
     console.log(`[API] ${res?.status() ?? '?'} ${req.url()} (${ms}ms)`);

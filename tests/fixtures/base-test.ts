@@ -19,7 +19,7 @@ type TestFixtures = {
 
 export const test = base.extend<TestFixtures>({
   page: async ({ page }, use) => {
-    if (process.env.E2E_API_LOG) logApiRequests(page);
+    if (process.env.E2E_API_LOG === 'true') logApiRequests(page);
     await use(page);
   },
   homePage: async ({ page }, use) => {
