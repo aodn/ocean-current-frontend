@@ -10,7 +10,7 @@ const nationBigRegion: NationBigRegion[] = [{ code: 'ht', title: 'Australia', co
   (region) => ({ ...region, scope: RegionScope.Ht }) as NationBigRegion,
 );
 
-const stateRegions: StateRegion[] = [
+const baseStateRegions: StateRegion[] = [
   { code: 'SE', title: 'South East', coords: [145, 162.5, -45, -24.5] },
   { code: 'SW', title: 'South West', coords: [101, 125, -40, -20] },
   { code: 'NE', title: 'North East', coords: [142, 160, -27, -7] },
@@ -20,8 +20,17 @@ const stateRegions: StateRegion[] = [
   { code: 'NZ', title: 'New Zealand', coords: [160, 180, -50, -30] },
 ].map((region) => ({ ...region, scope: RegionScope.State }) as StateRegion);
 
+// Coral Sea regions (legacy product.php), data from 2023-01-01. CoralEast crosses the antimeridian (east edge 181).
+const coralSeaRegions: StateRegion[] = [
+  { code: 'CoralWest', title: 'Coral Sea West', coords: [147, 171, -30, -16] },
+  { code: 'CoralEast', title: 'Coral Sea East', coords: [165, 181, -27, -14] },
+].map((region) => ({ ...region, scope: RegionScope.State }) as StateRegion);
+
+const stateRegions: StateRegion[] = [...baseStateRegions, ...coralSeaRegions];
+
+// Monthly means have no Coral Sea maps, so derive them from the base state regions only
 const stateMonthlyMeansRegions: StateRegion[] = [
-  ...stateRegions.map((region) => ({
+  ...baseStateRegions.map((region) => ({
     code: `${region.code}_mm`,
     title: `${region.title} MM`,
     coords: region.coords,

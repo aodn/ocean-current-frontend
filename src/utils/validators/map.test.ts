@@ -18,24 +18,38 @@ describe('validateCoords', () => {
     expect(() => validateCoords(invalidCoords)).toThrow('Invalid coordinates, all coordinates must be numbers.');
   });
 
-  it('should throw an error if longitude is out of range', () => {
+  it('should throw an error if west longitude is out of range', () => {
     const westTooLow: BoundingBox = [-181, 0, 0, 1];
     const westTooHigh: BoundingBox = [181, 0, 182, 1];
-    const eastTooLow: BoundingBox = [-10, 0, -181, 1];
-    const eastTooHigh: BoundingBox = [-10, 0, 181, 1];
 
     expect(() => validateCoords(westTooLow)).toThrow(
-      'Invalid coordinates, longitude must be between -180 and 180 degrees.',
+      'Invalid coordinates, west longitude must be between -180 and 180 degrees.',
     );
     expect(() => validateCoords(westTooHigh)).toThrow(
-      'Invalid coordinates, longitude must be between -180 and 180 degrees.',
+      'Invalid coordinates, west longitude must be between -180 and 180 degrees.',
     );
+  });
+
+  it('should throw an error if east longitude is out of range', () => {
+    const eastTooLow: BoundingBox = [-10, 0, -181, 1];
+    const eastTooHigh: BoundingBox = [0, 0, 361, 1];
+
     expect(() => validateCoords(eastTooLow)).toThrow(
-      'Invalid coordinates, longitude must be between -180 and 180 degrees.',
+      'Invalid coordinates, east longitude must be between -180 and 360 degrees.',
     );
     expect(() => validateCoords(eastTooHigh)).toThrow(
-      'Invalid coordinates, longitude must be between -180 and 180 degrees.',
+      'Invalid coordinates, east longitude must be between -180 and 360 degrees.',
     );
+  });
+
+  it('should accept a box whose east edge crosses the antimeridian', () => {
+    const coralSeaEast: BoundingBox = [165, -27, 181, -14];
+    expect(validateCoords(coralSeaEast)).toBe(true);
+  });
+
+  it('should throw an error if the longitude span exceeds 360 degrees', () => {
+    const tooWide: BoundingBox = [-180, 0, 181, 1];
+    expect(() => validateCoords(tooWide)).toThrow('Invalid coordinates, longitude span must not exceed 360 degrees.');
   });
 
   it('should throw an error if latitude is out of range', () => {
