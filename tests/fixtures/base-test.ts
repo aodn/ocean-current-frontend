@@ -5,6 +5,7 @@ import { MapPage } from '../pages/MapPage';
 import { ProductPage } from '../pages/ProductPage';
 import { AboutPage } from '../pages/AboutPage';
 import { NewsPage } from '../pages/NewsPage';
+import { logApiRequests } from '../utils/debug';
 import { MockApi } from './mock-api.fixture';
 
 type TestFixtures = {
@@ -17,6 +18,10 @@ type TestFixtures = {
 };
 
 export const test = base.extend<TestFixtures>({
+  page: async ({ page }, use) => {
+    if (process.env.E2E_API_LOG === 'true') logApiRequests(page);
+    await use(page);
+  },
   homePage: async ({ page }, use) => {
     await use(new HomePage(page));
   },

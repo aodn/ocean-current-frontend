@@ -30,6 +30,7 @@ Requires Node 24+ (`.nvmrc`) and Yarn 4 via Corepack (`corepack enable`). Copy `
 - `yarn test:e2e:ui` / `yarn test:e2e:headed` / `yarn test:e2e:report`
 - `yarn test:e2e:production` — smoke run against production
 - Page Object Model: page objects in `tests/pages/`, fixtures in `tests/fixtures/`, API route mocks in `tests/mocks/`, specs in `tests/specs/**/*.spec.ts`. Reuse existing fixtures and page objects rather than duplicating selectors. See `tests/README.md`.
+- Debug logging is off by default: `E2E_API_LOG=true` logs each `/api/v1` request's status and duration (mocked ones too), and `VITE_PROXY_LOG=true` shows the web server output with proxied requests. Use them for flaky or CI-only failures.
 
 ## Architecture
 
