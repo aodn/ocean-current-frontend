@@ -12,15 +12,18 @@ describe('Coral Sea state regions', () => {
     expect(getRegionByRegionCode(code)).toEqual({ code, title, coords, scope: RegionScope.State });
   });
 
-  it.each<ProductID>(['sixDaySst-sst', 'oceanColour-chlA', 'adjustedSeaLevelAnomaly-sla'])(
-    'is available for %s',
-    (productId) => {
-      expect(isProductAvailableInRegion(productId, 'CoralWest')).toBe(true);
-      expect(isProductAvailableInRegion(productId, 'CoralEast')).toBe(true);
-    },
-  );
+  it.each<ProductID>([
+    'sixDaySst-sst',
+    'sixDaySst-sstAnomaly',
+    'sixDaySst-centiles',
+    'oceanColour-chlA',
+    'adjustedSeaLevelAnomaly-sla',
+  ])('is available for %s', (productId) => {
+    expect(isProductAvailableInRegion(productId, 'CoralWest')).toBe(true);
+    expect(isProductAvailableInRegion(productId, 'CoralEast')).toBe(true);
+  });
 
-  it.each<ProductID>(['sixDaySst-sstAnomaly', 'sixDaySst-centiles', 'oceanColour-chlAAge', 'monthlyMeans-30day'])(
+  it.each<ProductID>(['oceanColour-chlAAge', 'adjustedSeaLevelAnomaly-centiles', 'monthlyMeans-30day'])(
     'is not available for %s',
     (productId) => {
       expect(isProductAvailableInRegion(productId, 'CoralWest')).toBe(false);
