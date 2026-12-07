@@ -11,6 +11,9 @@ const PORT = process.env.VITE_PORT || '5173';
 const PREVIEW_PORT = '4173';
 const BASE_URL = process.env.PLAYWRIGHT_TEST_BASE_URL || `http://localhost:${process.env.CI ? PREVIEW_PORT : PORT}`;
 const MAPBOX_ACCESS_TOKEN = process.env.VITE_MAPBOX_ACCESS_TOKEN || 'pk.dummy-token-for-testing';
+/* Show the web server's output (including Vite proxy logs) only when VITE_PROXY_LOG is set.
+   Playwright passes process.env through to the web server, so the flag reaches Vite as-is. */
+const WEB_SERVER_STDOUT = process.env.VITE_PROXY_LOG ? 'pipe' : 'ignore';
 
 export default defineConfig({
   testDir: './tests',
@@ -54,11 +57,10 @@ export default defineConfig({
           command: `yarn build && yarn preview --port ${PREVIEW_PORT}`,
           url: `http://localhost:${PREVIEW_PORT}`,
           timeout: 120 * 1000,
-          stdout: 'pipe',
+          stdout: WEB_SERVER_STDOUT,
           env: {
             VITE_MAPBOX_ACCESS_TOKEN: MAPBOX_ACCESS_TOKEN,
             VITE_ENABLE_GLIDERS: 'true',
-            ...(process.env.VITE_PROXY_LOG && { VITE_PROXY_LOG: process.env.VITE_PROXY_LOG }),
           },
         }
       : {
@@ -66,7 +68,7 @@ export default defineConfig({
           url: `http://localhost:${PORT}`,
           reuseExistingServer: true,
           timeout: 120 * 1000,
-          stdout: 'pipe',
+          stdout: WEB_SERVER_STDOUT,
           env: {
             VITE_PORT: PORT,
             VITE_MAPBOX_ACCESS_TOKEN: MAPBOX_ACCESS_TOKEN,

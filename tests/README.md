@@ -25,7 +25,7 @@ tests/
 │   ├── product/     # Specs for /product/* routes
 │   └── ...          # Top-level specs (e.g., home-page, error-pages)
 └── utils/           # Helper scripts and global test constants
-    ├── debug.ts     # Logs /api/v1 request status and timing (wired into base-test)
+    ├── debug.ts     # Logs /api/v1 request status and timing (opt-in via E2E_API_LOG)
     └── constants/   # Shared configurations (e.g., viewports, regexes)
 ```
 
@@ -162,6 +162,19 @@ Global configurations and patterns (e.g., standard viewport widths, URL regexes)
 - Check the uploaded Playwright report artifact in GitHub Actions
 - Review screenshots and traces in the report
 - Verify that the build step completed successfully
+
+### Debug logging
+
+Both logs are off by default. Turn them on with environment variables, locally or in the CI job's `env`:
+
+| Variable              | What it shows                                                                                                                                                                                                              |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `E2E_API_LOG=true`    | One line for each `/api/v1` request the page makes: status, URL and duration (`[API] 200 … (75ms)`), or `[API FAIL]` when it fails. Requests answered by mocks are logged too.                                             |
+| `VITE_PROXY_LOG=true` | The web server's output, including each request the Vite proxy forwards (`[proxy] GET … -> …`). In CI this includes the `yarn build` output. It has no effect when the server was already running (`reuseExistingServer`). |
+
+```bash
+E2E_API_LOG=true VITE_PROXY_LOG=true yarn test:e2e tests/specs/product
+```
 
 ## Adding New Tests
 

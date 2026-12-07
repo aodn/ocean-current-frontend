@@ -6,7 +6,8 @@ import { type Page } from '@playwright/test';
  * Helps distinguish slow-network failures (high ms) from API errors (non-200)
  * or outright network failures (requestfailed).
  *
- * Usage: call in beforeEach or at the top of a test before page.goto().
+ * Wired into the `page` fixture in fixtures/base-test.ts and enabled with E2E_API_LOG=true.
+ * Requests answered by `page.route()` mocks are logged too, so their timings are not real API timings.
  */
 export function logApiRequests(page: Page) {
   page.on('requestfinished', async (req) => {
