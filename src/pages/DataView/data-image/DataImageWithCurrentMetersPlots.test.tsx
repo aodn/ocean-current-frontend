@@ -32,11 +32,14 @@ const plotsResponse = (station: string) => ({
   ],
 });
 
-const renderPlots = (deploymentPlot: string) => {
+const renderPlots = (deploymentPlot: string, deployment?: string) => {
   const queryClient = createTestQueryClient();
   const tree = (plot: string) => (
     <QueryClientProvider client={queryClient}>
-      <DataImageWithCurrentMetersPlots deploymentPlot={plot as CurrentMetersDeploymentPlotNames} />
+      <DataImageWithCurrentMetersPlots
+        deploymentPlot={plot as CurrentMetersDeploymentPlotNames}
+        deployment={deployment}
+      />
     </QueryClientProvider>
   );
   const { rerender } = render(tree(deploymentPlot));
@@ -56,6 +59,33 @@ describe('DataImageWithCurrentMetersPlots', () => {
 
   it('opens each plot type on its newest deployment and never on latest.gif', async () => {
     renderPlots('BMP120');
+
+    expect(await velocityImage('BMP120')).toHaveAttribute(
+      'src',
+      `${imageUrlConfig.imageBaseUrl}/timeseries/ANMN_P54/BMP120/xyz/BMP120-2602-ADCP_xyz.gif`,
+    );
+    expect(await depthTimeImage('BMP120')).toHaveAttribute(
+      'src',
+      `${imageUrlConfig.imageBaseUrl}/timeseries/ANMN_P54/BMP120/zt/BMP120-2507-ADCP_zt.gif`,
+    );
+  });
+
+  it('opens the requested deployment for both plot types', async () => {
+    renderPlots('BMP120', 'BMP120-1411-ADCP');
+
+    expect(await velocityImage('BMP120')).toHaveAttribute(
+      'src',
+      `${imageUrlConfig.imageBaseUrl}/timeseries/ANMN_P54/BMP120/xyz/BMP120-1411-ADCP_xyz.gif`,
+    );
+    expect(await depthTimeImage('BMP120')).toHaveAttribute(
+      'src',
+      `${imageUrlConfig.imageBaseUrl}/timeseries/ANMN_P54/BMP120/zt/BMP120-1411-ADCP_zt.gif`,
+    );
+  });
+
+  it('falls back to the newest plot of a type without the requested deployment', async () => {
+    // The zt folder has no 2602 plot in the mock.
+    renderPlots('BMP120', 'BMP120-2602-ADCP');
 
     expect(await velocityImage('BMP120')).toHaveAttribute(
       'src',

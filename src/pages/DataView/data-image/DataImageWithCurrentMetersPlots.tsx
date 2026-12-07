@@ -20,9 +20,14 @@ const filterLatestAndRemoveFileExtension = (files: string[] | undefined): Dropdo
 
 type DataImageWithCurrentMetersPlotsProps = {
   deploymentPlot: CurrentMetersDeploymentPlotNames;
+  /** Deployment to open, e.g. from a calendar click: the plot name without `_xyz`/`_zt`. */
+  deployment?: string | null;
 };
 
-const DataImageWithCurrentMetersPlots: React.FC<DataImageWithCurrentMetersPlotsProps> = ({ deploymentPlot }) => {
+const DataImageWithCurrentMetersPlots: React.FC<DataImageWithCurrentMetersPlotsProps> = ({
+  deploymentPlot,
+  deployment,
+}) => {
   const imgRef = useRef<HTMLImageElement | null>(null);
   const [selectedVelocityId, setSelectedVelocityId] = useState<string | null>(null);
   const [selectedDepthTimeId, setSelectedDepthTimeId] = useState<string | null>(null);
@@ -42,15 +47,18 @@ const DataImageWithCurrentMetersPlots: React.FC<DataImageWithCurrentMetersPlotsP
   const depthTimeElements = useMemo(() => filterLatestAndRemoveFileExtension(depthTimeList?.files), [depthTimeList]);
 
   useEffect(() => {
-    // The API sorts files by name, so the last one is the newest deployment.
-    // This matches the `latest.gif` symlink in each folder on the legacy server.
-    if (velocityElements && velocityElements.length > 0) {
-      setSelectedVelocityId(velocityElements[velocityElements.length - 1].id);
+    // Open the requested deployment when it has this plot type. Otherwise open the newest:
+    // the API sorts files by name, so the last one matches the legacy `latest.gif` symlink.
+    const pick = (elements: DropdownElement<string>[], type: CurrentMetersPlotPath) =>
+      elements.find(({ id }) => id === `${deployment}_${type}`)?.id ?? elements[elements.length - 1]?.id;
+
+    if (velocityElements.length > 0) {
+      setSelectedVelocityId(pick(velocityElements, CurrentMetersPlotPath.VELOCITY_VECTOR));
     }
-    if (depthTimeElements && depthTimeElements.length > 0) {
-      setSelectedDepthTimeId(depthTimeElements[depthTimeElements.length - 1].id);
+    if (depthTimeElements.length > 0) {
+      setSelectedDepthTimeId(pick(depthTimeElements, CurrentMetersPlotPath.DEPTH_TIME));
     }
-  }, [depthTimeElements, velocityElements]);
+  }, [depthTimeElements, velocityElements, deployment]);
 
   useEffect(() => {
     setVelocityImageLoaded(false);

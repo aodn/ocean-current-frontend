@@ -70,12 +70,24 @@ export type CurrentMetersCalendarGroup = {
   id: string;
   label: string;
   apiProductId: string;
+  /** Legacy HTML page, in the same folder as the GIFs, whose `<map>` tags hold the clickable areas. */
+  page: string;
 };
 
 // Calendar GIFs are named `<group>_<period>.gif` (e.g. `SW+S_2025-28.gif`) in the legacy
 // ANMN folders: ANMN_P54 for the Shelf Array + NRS, ANMN_P48 for the deep water moorings.
-const shelf = (id: string, label: string) => ({ id, label, apiProductId: 'currentMetersCalendar-54' });
-const deep = (id: string, label: string) => ({ id, label, apiProductId: 'currentMetersCalendar-48' });
+const shelf = (id: string, label: string) => ({
+  id,
+  label,
+  apiProductId: 'currentMetersCalendar-54',
+  page: 'ANMNcalendar.html',
+});
+const deep = (id: string, label: string, page: string) => ({
+  id,
+  label,
+  apiProductId: 'currentMetersCalendar-48',
+  page,
+});
 
 const SHELF_GROUPS = [
   shelf('NW', 'North West'),
@@ -83,9 +95,15 @@ const SHELF_GROUPS = [
   shelf('East', 'East'),
   shelf('NRS', 'National Reference Stations'),
 ];
-const DEEP_ADCP_GROUPS = [deep('EACADCP', 'EAC ADCP'), deep('ITFADCP', 'ITF ADCP')];
-const DEEP_ADV_GROUPS = [deep('EACADV', 'EAC ADV'), deep('ITFADV', 'ITF ADV')];
-const SOUTHERN_OCEAN_GROUPS = [deep('SO', 'Southern Ocean')];
+const DEEP_ADCP_GROUPS = [
+  deep('EACADCP', 'EAC ADCP', 'DWMADCPcalendar.html'),
+  deep('ITFADCP', 'ITF ADCP', 'DWMADCPcalendar.html'),
+];
+const DEEP_ADV_GROUPS = [
+  deep('EACADV', 'EAC ADV', 'DWMADVcalendar.html'),
+  deep('ITFADV', 'ITF ADV', 'DWMADVcalendar.html'),
+];
+const SOUTHERN_OCEAN_GROUPS = [deep('SO', 'Southern Ocean', 'DWMSOcalendar.html')];
 
 export const CURRENT_METERS_CALENDARS: Record<CurrentMetersSubProductsKeyType, CurrentMetersCalendarGroup[]> = {
   [CurrentMetersSubProductsKey.MOORED_INSTRUMENT_ARRAY]: [

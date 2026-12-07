@@ -83,22 +83,11 @@ const CurrentMetersFilters: React.FC<CurrentMetersFiltersProp> = ({ subProduct }
       return;
     }
 
-    const isPlotValid = isMooredInstrumentArraySubProduct
-      ? deploymentPlot === '' || plotsList.some((plot) => plot.id === deploymentPlot)
-      : plotsList.some((plot) => plot.id === deploymentPlot);
+    // No plot shows the sub-product's map. A plot from another sub-product is dropped.
+    if (deploymentPlot === '' || plotsList.some((plot) => plot.id === deploymentPlot)) return;
 
-    if (isPlotValid) return;
-
-    if (!isMooredInstrumentArraySubProduct) {
-      setDeploymentPlot(plotsList[0].id);
-      setSearchParams(
-        omitEmptyParams({ depth, property, region, date, deploymentPlot: plotsList[0].id, view: viewParam }),
-        { replace: true },
-      );
-    } else {
-      setDeploymentPlot('');
-      setSearchParams(omitEmptyParams({ depth, property, region, date, view: viewParam }), { replace: true });
-    }
+    setDeploymentPlot('');
+    setSearchParams(omitEmptyParams({ depth, property, region, date, view: viewParam }), { replace: true });
   }, [
     deploymentPlot,
     isMooredInstrumentArraySubProduct,

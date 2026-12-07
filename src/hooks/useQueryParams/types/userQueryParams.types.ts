@@ -11,6 +11,7 @@ export type QueryParams = {
   region?: string | null;
   property?: string | null; // Current Meters
   deploymentPlot?: string | null; // Current Meters
+  deployment?: string | null; // Current Meters: plot name without `_xyz`/`_zt`
   depth?: string | null; // Current Meters, Argo
   wmoid?: string | null; // Argo
   cycle?: string | null; // Argo
