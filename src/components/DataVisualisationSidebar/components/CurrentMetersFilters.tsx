@@ -52,6 +52,8 @@ const CurrentMetersFilters: React.FC<CurrentMetersFiltersProp> = ({ subProduct }
   // without `view` (region or deployment plot change) leave the calendar.
   const viewParam = searchParams.get('view') === CURRENT_METERS_CALENDAR_VIEW ? CURRENT_METERS_CALENDAR_VIEW : null;
   const isCalendarView = viewParam !== null;
+  // Only a deployment clicked on a calendar sets `deployment`.
+  const urlDeployment = searchParams.get('deployment');
   const [deploymentPlotOptions, setDeploymentPlotOptions] = useState<CurrentMetersDeploymentPlotsOptions[]>(
     mooredInstrumentArrayDeploymentPlotsData,
   );
@@ -70,11 +72,13 @@ const CurrentMetersFilters: React.FC<CurrentMetersFiltersProp> = ({ subProduct }
     // MIA's plot list aggregates every sub-product's plots, so a Shelf plot
     // carried over in the URL still passes `plotsList.some(...)`. Detect the
     // sub-product transition explicitly and force the overview state. Skip on
-    // the first run where prev is undefined to preserve MIA deeplinks.
+    // the first run where prev is undefined to preserve MIA deeplinks, and when a
+    // Shelf, Deep or Southern Ocean calendar opens a deployment under MIA.
     const justSwitchedToMooredInstrumentArray =
       isMooredInstrumentArraySubProduct &&
       prevSubProductKeyRef.current !== undefined &&
-      prevSubProductKeyRef.current !== subProductKey;
+      prevSubProductKeyRef.current !== subProductKey &&
+      !urlDeployment;
     prevSubProductKeyRef.current = subProductKey;
 
     if (justSwitchedToMooredInstrumentArray) {
@@ -109,6 +113,7 @@ const CurrentMetersFilters: React.FC<CurrentMetersFiltersProp> = ({ subProduct }
     date,
     subProductKey,
     viewParam,
+    urlDeployment,
   ]);
 
   // update store based on params

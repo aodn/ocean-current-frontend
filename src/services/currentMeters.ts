@@ -2,6 +2,7 @@ import { ec2ProxyClient } from '@/services/httpClient';
 import { ContentType } from '@/constants/request';
 import { CurrentMetersPlotPath, CurrentMetersSubProductsKeyType } from '@/constants/currentMeters';
 import { CurrentMetersDeploymentPlotNames } from '@/types/currentMeters';
+import { parseCalendarAreas } from '@/utils/current-meters-utils/calendar';
 
 const getCurrentMetersPlotsList = async (
   subProductKey: CurrentMetersSubProductsKeyType,
@@ -41,4 +42,14 @@ const getCurrentMetersPlotsList = async (
   }
 };
 
-export { getCurrentMetersPlotsList };
+// `pagePath` is a legacy calendar page, e.g. `/timeseries/ANMN_P54/ANMNcalendar.html`.
+const getCurrentMetersCalendarAreas = async (pagePath: string) => {
+  const { data } = await ec2ProxyClient.get<string>(pagePath, {
+    headers: {
+      'Content-Type': ContentType.TEXT,
+    },
+  });
+  return parseCalendarAreas(data);
+};
+
+export { getCurrentMetersPlotsList, getCurrentMetersCalendarAreas };

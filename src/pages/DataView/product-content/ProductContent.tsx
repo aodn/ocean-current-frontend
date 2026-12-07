@@ -397,6 +397,7 @@ const ProductContent: React.FC = () => {
     return (
       <DataImageWithCurrentMetersPlots
         deploymentPlot={currentMetersParams.deploymentPlot as CurrentMetersDeploymentPlotNames}
+        deployment={urlParams.deployment}
       />
     );
   }

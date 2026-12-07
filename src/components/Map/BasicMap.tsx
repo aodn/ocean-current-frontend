@@ -71,7 +71,10 @@ const BasicMap: React.FC<BasicMapProps> = ({
   useResizeObserver((mapWrapperRef as React.RefObject<HTMLDivElement>) || null, handleMapResize);
 
   useEffect(() => {
-    if (isMiniMap) return;
+    // Keep a deployment opened from a calendar: going from a Shelf, Deep or Southern Ocean
+    // calendar to the Moored Instrument Array briefly mounts this map after the sidebar
+    // has copied the URL into the store.
+    if (isMiniMap || new URLSearchParams(window.location.search).has('deployment')) return;
     resetCurrentMetersStore();
   }, [isMiniMap]);
 

@@ -1,4 +1,4 @@
-import { parseCalendarFiles } from './calendar';
+import { parseCalendarAreas, parseCalendarFiles } from './calendar';
 
 const P54 = 'currentMetersCalendar-54';
 const P48 = 'currentMetersCalendar-48';
@@ -62,5 +62,68 @@ describe('parseCalendarFiles', () => {
       '/timeseries/ANMN_P48/EACADCP_2021-24.gif',
       '/timeseries/ANMN_P54/NW_2022-25.gif',
     ]);
+  });
+});
+
+describe('parseCalendarAreas', () => {
+  // Trimmed from the legacy ANMN_P54/ANMNcalendar.html, including its unquoted attributes.
+  const html = `
+    <a href=#NW_2007-10><img src=NW_2007-10.gif width=360 title=NW_2007-10 ></a>
+    <a name="NW_2007-10"></a> <map name="NW_2007-10">
+    <area shape="rect" coords="1737   313  1782   299" href="TAN100/xyz/TAN100-1007-Sentinel-or-Monitor-Workhorse-ADCP-103_xyz.html" title="t">
+    <area shape="rect" coords="1684   468  1782   454" href="./ITFTIS/zt/ITFTIS-1006-Long-Ranger-Workhorse-ADCP-456p8_zt.html" title="t">
+    </map> <img src="NW_2007-10.gif" usemap="#NW_2007-10" align="top"> <br>
+    <a name="SW+S_2010-13"></a> <map name="SW+S_2010-13">
+    <area shape=rect coords="54,313,162,299" href="SYD100/xyz/SYD100-1009-ADCP_xyz.html">
+    </map>
+    <map name="ITFADCP_2018-21">
+    </map>`;
+
+  beforeEach(() => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('groups the areas by map name and normalises the reversed legacy y coords', () => {
+    expect(parseCalendarAreas(html)).toEqual({
+      'NW_2007-10': [
+        {
+          rect: [1737, 299, 1782, 313],
+          station: 'TAN100',
+          plotType: 'xyz',
+          deployment: 'TAN100-1007-Sentinel-or-Monitor-Workhorse-ADCP-103',
+        },
+        {
+          rect: [1684, 454, 1782, 468],
+          station: 'ITFTIS',
+          plotType: 'zt',
+          deployment: 'ITFTIS-1006-Long-Ranger-Workhorse-ADCP-456p8',
+        },
+      ],
+      'SW+S_2010-13': [
+        { rect: [54, 299, 162, 313], station: 'SYD100', plotType: 'xyz', deployment: 'SYD100-1009-ADCP' },
+      ],
+      'ITFADCP_2018-21': [],
+    });
+    expect(console.warn).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['an empty rectangle', 'rect', '54 257 54 263', 'EAC4800/xyz/EAC4800-2021-AQD-51_xyz.html'],
+    ['three coordinates', 'rect', '1 2 3', 'ST01/zt/ST01_zt.html'],
+    ['a non-numeric coordinate', 'rect', 'x 2 3 4', 'ST01/zt/ST01_zt.html'],
+    ['a negative coordinate', 'rect', '-1 2 3 4', 'ST01/zt/ST01_zt.html'],
+    ['a circle', 'circle', '10 10 5', 'ST01/zt/ST01_zt.html'],
+    ['a plot type that does not match the file', 'rect', '1 2 3 4', 'ST01/zt/ST01_xyz.html'],
+    ['an external link', 'rect', '1 2 3 4', 'https://example.org/ST01/zt/ST01_zt.html'],
+    ['no link', 'rect', '1 2 3 4', ''],
+  ])('skips %s with a warning', (_, shape, coords, href) => {
+    const areas = parseCalendarAreas(`<map name="m"><area shape="${shape}" coords="${coords}" href="${href}"></map>`);
+
+    expect(areas).toEqual({ m: [] });
+    expect(console.warn).toHaveBeenCalledTimes(1);
   });
 });
