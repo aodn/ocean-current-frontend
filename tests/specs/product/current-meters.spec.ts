@@ -60,13 +60,10 @@ test.describe('Current Meters Tests', () => {
   });
 
   test('switching from shelf to moored-instrument-array drops the stale deploymentPlot', async ({ productPage }) => {
-    // Shelf's fix-up effect auto-populates the first Shelf plot in the URL.
-    // When the user switches back to moored-instrument-array, the stale plot
-    // must be cleared so the overview map is shown instead of the plot view.
-    await productPage.goto('/product/current-meters/shelf');
-    // Wait for the Shelf fix-up to write a deploymentPlot into the URL.
-    await productPage.page.waitForURL(/deploymentPlot=/, { timeout: 5000 });
-    expect(productPage.url()).toContain('deploymentPlot=');
+    // When the user switches from a Shelf plot back to moored-instrument-array,
+    // the stale plot must be cleared so the overview map is shown instead of the plot view.
+    await productPage.goto('/product/current-meters/shelf?deploymentPlot=GBRLSL');
+    await expect(productPage.page.getByAltText('Depth-time plots for deployment plot GBRLSL')).toBeVisible();
 
     // Click the "Moored Instrument Array" sub-product button.
     await expect(productPage.mooredInstrumentArrayButton).toBeVisible();
@@ -77,6 +74,24 @@ test.describe('Current Meters Tests', () => {
       { timeout: 5000 },
     );
     expect(productPage.url()).not.toContain('deploymentPlot=');
+  });
+
+  test('Shelf shows its map until a plot is picked, then the plots', async ({ productPage }) => {
+    await productPage.goto('/product/current-meters/shelf');
+    await expect(productPage.regionLabel).toBeVisible();
+    await productPage.page.waitForTimeout(500);
+    expect(productPage.url()).not.toContain('deploymentPlot=');
+
+    await productPage.goto('/product/current-meters/shelf?deploymentPlot=NWSROW');
+    await expect(productPage.page.getByAltText('Depth-time plots for deployment plot NWSROW')).toBeVisible();
+    expect(productPage.url()).toContain('/shelf?');
+    expect(productPage.url()).toContain('deploymentPlot=NWSROW');
+  });
+
+  test('a plot not in Deep (ADCP) is dropped and its map is shown', async ({ productPage }) => {
+    await productPage.goto('/product/current-meters/deep-adcp?deploymentPlot=NWSROW');
+    await productPage.page.waitForURL((url) => !url.search.includes('deploymentPlot='), { timeout: 5000 });
+    await expect(productPage.page.getByAltText(/plots for deployment plot/)).toHaveCount(0);
   });
 
   test('direct URL to moored-instrument-array with deploymentPlot preserves the plot', async ({ productPage }) => {
@@ -115,7 +130,7 @@ test.describe('Current Meters Tests', () => {
       await productPage.page.getByRole('menuitem', { name: 'East', exact: true }).click();
       await expect(productPage.currentMetersCalendarImage).toHaveAttribute('src', /East_2025-28\.gif$/);
 
-      await productPage.currentMetersCalendarImage.click();
+      await productPage.page.getByRole('button', { name: 'Enlarge deployment calendar' }).click();
       await expect(productPage.page.getByAltText('Popup')).toHaveAttribute('src', /East_2025-28\.gif$/);
       await productPage.page.getByAltText('Close').click();
       await expect(productPage.page.getByAltText('Popup')).toBeHidden();
@@ -123,6 +138,44 @@ test.describe('Current Meters Tests', () => {
       await productPage.currentMetersCalendarToggle.click();
       await expect(productPage.page).not.toHaveURL(/view=calendar/);
       await expect(productPage.currentMetersCalendarImage).toBeHidden();
+    });
+
+    for (const subProduct of ['shelf', 'moored-instrument-array']) {
+      test(`clicking a deployment on the ${subProduct} calendar opens its plots`, async ({ productPage }) => {
+        await productPage.goto(`/product/current-meters/${subProduct}?view=calendar`);
+        await expect(productPage.currentMetersCalendarImage).toHaveAttribute('src', /ANMN_P54\/NW_2025-28\.gif$/);
+
+        await productPage.page.getByRole('button', { name: 'Open TAN100-2507-ADCP-103 depth-time plot' }).click();
+
+        await expect(productPage.page).not.toHaveURL(/view=calendar/);
+        await expect(productPage.page).toHaveURL(
+          new RegExp(`/product/current-meters/${subProduct}[?]deploymentPlot=TAN100&`),
+        );
+        await expect(productPage.page).toHaveURL(/deploymentPlot=TAN100/);
+        await expect(productPage.page).toHaveURL(/deployment=TAN100-2507-ADCP-103/);
+        // The older deployment opens, not the newest one.
+        await expect(productPage.page.getByAltText('Depth-time plots for deployment plot TAN100')).toHaveAttribute(
+          'src',
+          /TAN100\/zt\/TAN100-2507-ADCP-103_zt\.gif$/,
+        );
+        await expect(
+          productPage.page.getByAltText('Layer-average velocity vector scatter plots for deployment plot TAN100'),
+        ).toHaveAttribute('src', /TAN100\/xyz\/TAN100-2507-ADCP-103_xyz\.gif$/);
+      });
+    }
+
+    test('clicking a deployment on the enlarged calendar opens its plots', async ({ productPage }) => {
+      await productPage.goto('/product/current-meters/shelf?view=calendar');
+      await productPage.page.getByRole('button', { name: 'Enlarge deployment calendar' }).click();
+
+      const popup = productPage.page.getByAltText('Popup').locator('..');
+      await popup.getByRole('button', { name: 'Open TAN100-2507-ADCP-103 velocity vector plot' }).click();
+
+      await expect(productPage.page).toHaveURL(/deployment=TAN100-2507-ADCP-103/);
+      await expect(productPage.page.getByAltText('Popup')).toBeHidden();
+      await expect(
+        productPage.page.getByAltText('Layer-average velocity vector scatter plots for deployment plot TAN100'),
+      ).toHaveAttribute('src', /TAN100\/xyz\/TAN100-2507-ADCP-103_xyz\.gif$/);
     });
 
     test('a calendar deep link on Deep (ADCP) shows only the deep ADCP arrays', async ({ productPage }) => {
