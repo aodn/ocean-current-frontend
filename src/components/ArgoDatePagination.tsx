@@ -1,8 +1,9 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import dayjs from 'dayjs';
 import { useSearchParams } from 'react-router';
 import { DateFormat } from '@/types/date';
 import { useRegionLatestDates } from '@/services/hooks';
+import { useProductIdFromUrl } from '@/hooks/useProductIdFromUrl/useProductIdFromUrl';
 import { Loading } from '@/components/Shared';
 import OceanCurrentDatePicker from './DatePicker/OceanCurrentDatePicker';
 
@@ -15,6 +16,7 @@ const START_DATE = dayjs('2010-01-01').toDate();
  * Avoids useDateList / useDateNavigation to keep map-view date selection self-contained.
  */
 const ArgoDatePagination: React.FC = () => {
+  const isArgoMap = useProductIdFromUrl('map')?.mainProduct === 'argo';
   const [searchParams, setSearchParams] = useSearchParams();
   const { data: latestDatesData, isLoading } = useRegionLatestDates('argo', true);
   const latestDateString = latestDatesData?.regionLatestDates[0]?.latestDate;
@@ -35,6 +37,27 @@ const ArgoDatePagination: React.FC = () => {
 
     return parsed;
   }, [searchParams, endDate]);
+
+  // The map's profiles follow `?date`, so write a date outside the range back as the date shown.
+  // `endDate` exists only once Argo's latest date has loaded, so a guessed date is never written.
+  const dateParam = searchParams.get('date');
+  const isDateParamValid = !!dateParam && dayjs(dateParam, DateFormat.DAY, true).isValid();
+  const correctedDateParam =
+    endDate && isDateParamValid && currentDate.format(DateFormat.DAY) !== dateParam
+      ? currentDate.format(DateFormat.DAY)
+      : null;
+
+  useEffect(() => {
+    if (!isArgoMap || !correctedDateParam) return;
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.set('date', correctedDateParam);
+        return next;
+      },
+      { replace: true },
+    );
+  }, [isArgoMap, correctedDateParam, setSearchParams]);
 
   if (isLoading || !endDate) {
     return (

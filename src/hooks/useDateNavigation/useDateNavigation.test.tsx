@@ -2,10 +2,11 @@ import '@/configs/dayjs';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, renderHook, screen, waitFor } from '@testing-library/react';
 import dayjs from 'dayjs';
-import { MemoryRouter, useSearchParams } from 'react-router';
+import { createMemoryRouter, MemoryRouter, RouterProvider, useSearchParams } from 'react-router';
 import { DateFormat, DateItem } from '@/types/date';
 import { ProductID } from '@/types/product';
 import { ArgoProfileCycle } from '@/types/argo';
+import { FISHSOOP_FINDER_START_DATE } from '@/constants/fishSoop';
 import { useDateListNavigation, useDateNavigation } from './useDateNavigation';
 
 let mockArgoProfiles: ArgoProfileCycle[] = [];
@@ -268,5 +269,145 @@ describe('useDateListNavigation — Tidal Currents default map date', () => {
     renderAtUrl('/product/tidal-currents/speed?region=Aust', DATES, 'sixDaySst-sst');
 
     expect(getUrlDate()).toHaveTextContent('none');
+  });
+});
+
+describe('useDateNavigation — date range correction', () => {
+  type DateRange = { startDate: Date; endDate: Date };
+
+  interface RangeHarnessProps {
+    dateRange?: DateRange;
+    productId: ProductID;
+    isDateRangeEndFallback?: boolean;
+  }
+
+  const RangeHarness: React.FC<RangeHarnessProps> = ({ dateRange, productId, isDateRangeEndFallback }) => {
+    const { dateRangeNavigation } = useDateNavigation({
+      dateFormat: DateFormat.DAY,
+      dateRange,
+      productId,
+      isDateRangeEndFallback,
+    });
+    resolvedCurrentDate = dateRangeNavigation.currentDate.format(DateFormat.DAY);
+    return <UrlDate />;
+  };
+
+  const renderRange = (url: string, props: RangeHarnessProps) => {
+    const router = createMemoryRouter([{ path: '*', element: <RangeHarness {...props} /> }], {
+      initialEntries: [url],
+    });
+    render(<RouterProvider router={router} />);
+    return router;
+  };
+
+  const toDate = (date: string) => dayjs(date, DateFormat.DAY).toDate();
+  const ARGO_RANGE: DateRange = { startDate: toDate('20100101'), endDate: toDate('20261130') };
+  // Every other product's range ends now
+  const openRange = (start = '20100101'): DateRange => ({ startDate: toDate(start), endDate: new Date() });
+  const getUrlDate = () => screen.getByTestId('url-date');
+  const flushEffects = () => new Promise((resolve) => setTimeout(resolve, 50));
+
+  beforeEach(() => {
+    resolvedCurrentDate = '';
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 4, 10, 0) });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("writes a date after Argo's latest date to the URL as the latest date, replacing the history entry", async () => {
+    const router = renderRange('/product/argo?region=Aust&date=20261203', { dateRange: ARGO_RANGE, productId: 'argo' });
+
+    await waitFor(() => expect(getUrlDate()).toHaveTextContent('20261130'));
+    expect(resolvedCurrentDate).toBe('20261130');
+    expect(router.state.historyAction).toBe('REPLACE');
+    expect(router.state.location.search).toBe('?region=Aust&date=20261130');
+  });
+
+  it('writes a date before the start of the range to the URL as the end date', async () => {
+    renderRange('/product/argo?date=20091231', { dateRange: ARGO_RANGE, productId: 'argo' });
+
+    await waitFor(() => expect(getUrlDate()).toHaveTextContent('20261130'));
+  });
+
+  it('keeps a date inside the range', async () => {
+    const router = renderRange('/product/argo?date=20261001', { dateRange: ARGO_RANGE, productId: 'argo' });
+
+    await flushEffects();
+    expect(getUrlDate()).toHaveTextContent('20261001');
+    expect(resolvedCurrentDate).toBe('20261001');
+    expect(router.state.historyAction).toBe('POP');
+  });
+
+  it('leaves a URL with no date without one', async () => {
+    renderRange('/product/argo?region=Aust', { dateRange: ARGO_RANGE, productId: 'argo' });
+
+    await flushEffects();
+    expect(getUrlDate()).toHaveTextContent('none');
+    expect(resolvedCurrentDate).toBe('20261130');
+  });
+
+  it("writes nothing while Argo's latest date is loading", async () => {
+    renderRange('/product/argo?date=20261203', { dateRange: undefined, productId: 'argo' });
+
+    await flushEffects();
+    expect(getUrlDate()).toHaveTextContent('20261203');
+  });
+
+  it("does not write the fallback end date when Argo's latest date is unknown", async () => {
+    renderRange('/product/argo?date=20261204', {
+      dateRange: { startDate: toDate('20100101'), endDate: toDate('20261203') },
+      productId: 'argo',
+      isDateRangeEndFallback: true,
+    });
+
+    await flushEffects();
+    expect(getUrlDate()).toHaveTextContent('20261204');
+    expect(resolvedCurrentDate).toBe('20261203');
+  });
+
+  it("does not write Argo's range to another product's URL while the product store catches up", async () => {
+    renderRange('/product/six-day-sst/sst?region=SE&date=20261203', { dateRange: ARGO_RANGE, productId: 'argo' });
+
+    await flushEffects();
+    expect(getUrlDate()).toHaveTextContent('20261203');
+  });
+
+  it('keeps a valid date on a product map', async () => {
+    renderRange('/product/six-day-sst/sst?date=20261120', { dateRange: openRange(), productId: 'sixDaySst-sst' });
+
+    await flushEffects();
+    expect(getUrlDate()).toHaveTextContent('20261120');
+  });
+
+  it("keeps today's date on a product map", async () => {
+    renderRange('/product/six-day-sst/sst?date=20261204', { dateRange: openRange(), productId: 'sixDaySst-sst' });
+
+    await flushEffects();
+    expect(getUrlDate()).toHaveTextContent('20261204');
+  });
+
+  it('keeps a date in another format, such as an hourly date carried to a product map', async () => {
+    renderRange('/product/four-hour-sst/sst?date=2026120306', { dateRange: openRange(), productId: 'fourHourSst-sst' });
+
+    await flushEffects();
+    expect(getUrlDate()).toHaveTextContent('2026120306');
+  });
+
+  it('writes a future date on a product map to the URL as today', async () => {
+    renderRange('/product/six-day-sst/sst?date=20261210', { dateRange: openRange(), productId: 'sixDaySst-sst' });
+
+    await waitFor(() => expect(getUrlDate()).toHaveTextContent('20261204'));
+  });
+
+  it('keeps a valid date on the FishSOOP finder', async () => {
+    renderRange('/product/fish-soop/regional-profiles?date=20251001', {
+      dateRange: openRange(FISHSOOP_FINDER_START_DATE),
+      productId: 'fishSOOP-profiles',
+    });
+
+    await flushEffects();
+    expect(getUrlDate()).toHaveTextContent('20251001');
   });
 });

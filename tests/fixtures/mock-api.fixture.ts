@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import {
+  registerArgoMocks,
   registerCurrentMetersCalendarMocks,
   registerImageMapTooltipMocks,
   registerNewsImageMocks,
@@ -23,6 +24,10 @@ export class MockApi {
 
   async useCurrentMetersCalendarMocks(): Promise<void> {
     await registerCurrentMetersCalendarMocks(this.page);
+  }
+
+  async useArgoMocks(latestDate: string): Promise<void> {
+    await registerArgoMocks(this.page, latestDate);
   }
 
   async useNewsImageMocks(): Promise<void> {
