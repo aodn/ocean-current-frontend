@@ -17,13 +17,14 @@ describe('Coral Sea state regions', () => {
     'sixDaySst-sstAnomaly',
     'sixDaySst-centiles',
     'oceanColour-chlA',
+    'oceanColour-chlAAge',
     'adjustedSeaLevelAnomaly-sla',
   ])('is available for %s', (productId) => {
     expect(isProductAvailableInRegion(productId, 'CoralWest')).toBe(true);
     expect(isProductAvailableInRegion(productId, 'CoralEast')).toBe(true);
   });
 
-  it.each<ProductID>(['oceanColour-chlAAge', 'adjustedSeaLevelAnomaly-centiles', 'monthlyMeans-30day'])(
+  it.each<ProductID>(['fourHourSst-sst', 'adjustedSeaLevelAnomaly-centiles', 'monthlyMeans-30day'])(
     'is not available for %s',
     (productId) => {
       expect(isProductAvailableInRegion(productId, 'CoralWest')).toBe(false);

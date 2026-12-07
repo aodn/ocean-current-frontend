@@ -4,7 +4,7 @@ export const fullNationList = ['Au'] as const;
 
 const baseStateList = ['GAB', 'NE', 'NW', 'NZ', 'SE', 'SO', 'SW', 'POLAR'] as const;
 
-// Coral Sea regions only exist for the 6-day SST (SST, anomaly, centiles), Chl-A and SLA maps (no monthly means).
+// Coral Sea regions only exist for the 6-day SST, ocean colour and SLA maps (no monthly means).
 export const fullStateList = [...baseStateList, 'CoralWest', 'CoralEast'] as const;
 
 export const fullStateMonthlyMeansList = [...baseStateList.map((state) => `${state}_mm`), 'SLA30d', 'SST30d'] as const;
@@ -578,7 +578,7 @@ export const productRegionMap: ProductRegionMap = {
     ],
   },
   'oceanColour-chlAAge': {
-    state: ['Au', 'GAB', 'NE', 'NW', 'NZ', 'SE', 'SO', 'SW'],
+    state: ['Au', 'GAB', 'NE', 'NW', 'NZ', 'SE', 'SO', 'SW', 'CoralWest', 'CoralEast'],
     local: [],
   },
   'adjustedSeaLevelAnomaly-sla': {
