@@ -52,8 +52,6 @@ const CurrentMetersFilters: React.FC<CurrentMetersFiltersProp> = ({ subProduct }
   // without `view` (region or deployment plot change) leave the calendar.
   const viewParam = searchParams.get('view') === CURRENT_METERS_CALENDAR_VIEW ? CURRENT_METERS_CALENDAR_VIEW : null;
   const isCalendarView = viewParam !== null;
-  // Only a deployment clicked on a calendar sets `deployment`.
-  const urlDeployment = searchParams.get('deployment');
   const [deploymentPlotOptions, setDeploymentPlotOptions] = useState<CurrentMetersDeploymentPlotsOptions[]>(
     mooredInstrumentArrayDeploymentPlotsData,
   );
@@ -72,13 +70,11 @@ const CurrentMetersFilters: React.FC<CurrentMetersFiltersProp> = ({ subProduct }
     // MIA's plot list aggregates every sub-product's plots, so a Shelf plot
     // carried over in the URL still passes `plotsList.some(...)`. Detect the
     // sub-product transition explicitly and force the overview state. Skip on
-    // the first run where prev is undefined to preserve MIA deeplinks, and when a
-    // Shelf, Deep or Southern Ocean calendar opens a deployment under MIA.
+    // the first run where prev is undefined to preserve MIA deeplinks.
     const justSwitchedToMooredInstrumentArray =
       isMooredInstrumentArraySubProduct &&
       prevSubProductKeyRef.current !== undefined &&
-      prevSubProductKeyRef.current !== subProductKey &&
-      !urlDeployment;
+      prevSubProductKeyRef.current !== subProductKey;
     prevSubProductKeyRef.current = subProductKey;
 
     if (justSwitchedToMooredInstrumentArray) {
@@ -87,22 +83,11 @@ const CurrentMetersFilters: React.FC<CurrentMetersFiltersProp> = ({ subProduct }
       return;
     }
 
-    const isPlotValid = isMooredInstrumentArraySubProduct
-      ? deploymentPlot === '' || plotsList.some((plot) => plot.id === deploymentPlot)
-      : plotsList.some((plot) => plot.id === deploymentPlot);
+    // No plot shows the sub-product's map. A plot from another sub-product is dropped.
+    if (deploymentPlot === '' || plotsList.some((plot) => plot.id === deploymentPlot)) return;
 
-    if (isPlotValid) return;
-
-    if (!isMooredInstrumentArraySubProduct) {
-      setDeploymentPlot(plotsList[0].id);
-      setSearchParams(
-        omitEmptyParams({ depth, property, region, date, deploymentPlot: plotsList[0].id, view: viewParam }),
-        { replace: true },
-      );
-    } else {
-      setDeploymentPlot('');
-      setSearchParams(omitEmptyParams({ depth, property, region, date, view: viewParam }), { replace: true });
-    }
+    setDeploymentPlot('');
+    setSearchParams(omitEmptyParams({ depth, property, region, date, view: viewParam }), { replace: true });
   }, [
     deploymentPlot,
     isMooredInstrumentArraySubProduct,
@@ -113,7 +98,6 @@ const CurrentMetersFilters: React.FC<CurrentMetersFiltersProp> = ({ subProduct }
     date,
     subProductKey,
     viewParam,
-    urlDeployment,
   ]);
 
   // update store based on params

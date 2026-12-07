@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router';
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { Dropdown, Loading, Popup } from '@/components/Shared';
 import { setIsProductImageLoading } from '@/stores/product-store/productStore';
@@ -11,6 +10,7 @@ import {
   CURRENT_METERS_CALENDARS,
   CurrentMetersPlotPath,
   CurrentMetersRegion,
+  CurrentMetersSubProductsKey,
   CurrentMetersSubProductsKeyType,
 } from '@/constants/currentMeters';
 import { getCurrentMetersCalendarAreas } from '@/services/currentMeters';
@@ -18,7 +18,7 @@ import { setDeploymentPlot } from '@/stores/current-meters-store/currentMeters';
 import { currentMetersMapDataPointsFlat } from '@/data/current-meter/mapDataPoints';
 import { currentMeterSYearOptionsData } from '@/data/current-meter/sidebarOptions';
 import { CurrentMetersDeploymentPlotNames } from '@/types/currentMeters';
-import { DEFAULT_SUB_PRODUCT_ROUTES } from '@/configs/products/default-routes';
+import useQueryParams from '@/hooks/useQueryParams/useQueryParams';
 
 type DataImageWithCurrentMetersCalendarProps = {
   subProductKey: CurrentMetersSubProductsKeyType;
@@ -31,7 +31,7 @@ const DataImageWithCurrentMetersCalendar: React.FC<DataImageWithCurrentMetersCal
   const [selectedPeriod, setSelectedPeriod] = useState<string | null>(null);
   const [isEnlarged, setIsEnlarged] = useState(false);
   const [loadedImage, setLoadedImage] = useState<{ src: string; width: number; height: number }>();
-  const navigate = useNavigate();
+  const { updateQueryParams } = useQueryParams();
 
   const { lists, isLoading } = useQueries({
     queries: apiProductIds.map((apiProductId) => ({
@@ -85,16 +85,19 @@ const DataImageWithCurrentMetersCalendar: React.FC<DataImageWithCurrentMetersCal
   const size = loadedImage?.src === imageUrl ? loadedImage : undefined;
   const areas = pageAreas?.[activeFile.file.replace(/\.gif$/, '')] ?? [];
 
-  // Like a station click on the big map: the plots only open under the Moored Instrument Array.
   const openDeployment = ({ station, deployment }: CurrentMetersCalendarArea) => {
     setDeploymentPlot(station as CurrentMetersDeploymentPlotNames);
-    const query = new URLSearchParams({
+    updateQueryParams({
       deploymentPlot: station,
-      region: currentMetersMapDataPointsFlat.find(({ name }) => name === station)?.region ?? CurrentMetersRegion.Aust,
+      // Only the Moored Instrument Array has regions besides Australia.
+      region:
+        subProductKey === CurrentMetersSubProductsKey.MOORED_INSTRUMENT_ARRAY
+          ? (currentMetersMapDataPointsFlat.find(({ name }) => name === station)?.region ?? CurrentMetersRegion.Aust)
+          : CurrentMetersRegion.Aust,
       date: currentMeterSYearOptionsData[0].id, // all time
+      view: null,
       deployment,
     });
-    navigate(`/product/current-meters/${DEFAULT_SUB_PRODUCT_ROUTES.currentMeters}?${query}`);
   };
 
   const areaButtons =

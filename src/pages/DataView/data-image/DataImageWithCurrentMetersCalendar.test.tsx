@@ -157,27 +157,26 @@ describe('DataImageWithCurrentMetersCalendar', () => {
     expect(getCurrentMetersCalendarAreas).toHaveBeenCalledWith('/timeseries/ANMN_P48/DWMADCPcalendar.html');
   });
 
-  it.each([CurrentMetersSubProductsKey.SHELF, CurrentMetersSubProductsKey.MOORED_INSTRUMENT_ARRAY])(
-    'opens the clicked deployment under the Moored Instrument Array from %s',
-    async (subProductKey) => {
-      renderCalendar(subProductKey);
-      loadImage(await screen.findByAltText('Deployment calendar for North West 2025-28'));
+  it.each([
+    // Only the Moored Instrument Array has regions besides Australia.
+    [CurrentMetersSubProductsKey.SHELF, CurrentMetersRegion.Aust],
+    [CurrentMetersSubProductsKey.MOORED_INSTRUMENT_ARRAY, CurrentMetersRegion.Ning],
+  ])('opens the clicked deployment in %s and leaves the calendar', async (subProductKey, region) => {
+    renderCalendar(subProductKey);
+    loadImage(await screen.findByAltText('Deployment calendar for North West 2025-28'));
 
-      await userEvent.click(await screen.findByRole('button', { name: 'Open TAN100-2507-ADCP-103 depth-time plot' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Open TAN100-2507-ADCP-103 depth-time plot' }));
 
-      expect(screen.getByTestId('location-pathname')).toHaveTextContent(
-        '/product/current-meters/moored-instrument-array',
-      );
-      const params = new URLSearchParams(screen.getByTestId('location-search').textContent!);
-      expect(Object.fromEntries(params)).toEqual({
-        deploymentPlot: 'TAN100',
-        region: CurrentMetersRegion.Ning,
-        date: currentMeterSYearOptionsData[0].id, // all time
-        deployment: 'TAN100-2507-ADCP-103',
-      });
-      expect(useCurrentMetersStore.getState().deploymentPlot).toBe('TAN100');
-    },
-  );
+    expect(screen.getByTestId('location-pathname')).toHaveTextContent('/product/current-meters/shelf');
+    const params = new URLSearchParams(screen.getByTestId('location-search').textContent!);
+    expect(Object.fromEntries(params)).toEqual({
+      deploymentPlot: 'TAN100',
+      region,
+      date: currentMeterSYearOptionsData[0].id, // all time
+      deployment: 'TAN100-2507-ADCP-103',
+    });
+    expect(useCurrentMetersStore.getState().deploymentPlot).toBe('TAN100');
+  });
 
   it('keeps the deployments clickable in the enlarged calendar', async () => {
     renderCalendar(CurrentMetersSubProductsKey.SHELF);

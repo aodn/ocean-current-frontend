@@ -27,9 +27,12 @@ export const useShowProductOverMap = (): boolean => {
     return isArgoValid;
   }
 
-  // Every Current Meters sub-product has a deployment calendar, including the
-  // map-only ones (Shelf, Deep, Southern Ocean) that have no region list.
-  if (isCurrentMeters && getQueryParamsByKey('view') === CURRENT_METERS_CALENDAR_VIEW) {
+  // Every Current Meters sub-product has a deployment calendar and deployment plots,
+  // including Shelf, Deep and Southern Ocean, which have no region list.
+  if (
+    isCurrentMeters &&
+    (getQueryParamsByKey('view') === CURRENT_METERS_CALENDAR_VIEW || getQueryParamsByKey('deploymentPlot'))
+  ) {
     return true;
   }
 
