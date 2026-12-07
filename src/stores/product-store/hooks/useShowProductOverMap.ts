@@ -1,11 +1,18 @@
 import { useArgoProductValidQueryParams, useQueryParams } from '@/hooks';
 import { isProductAvailableInRegion } from '@/utils/region-utils/region';
+import { CURRENT_METERS_CALENDAR_VIEW } from '@/constants/currentMeters';
 import useProductStore from '../productStore';
 import useProductCheck from './useProductCheck';
 
 export const useShowProductOverMap = (): boolean => {
-  const { isArgo, isSurfaceWavesBuoyTimeseries, isFishSoopProfiles, isFishSoopAnomaly, isFishSoopAverageAnomalies } =
-    useProductCheck();
+  const {
+    isArgo,
+    isCurrentMeters,
+    isSurfaceWavesBuoyTimeseries,
+    isFishSoopProfiles,
+    isFishSoopAnomaly,
+    isFishSoopAverageAnomalies,
+  } = useProductCheck();
   const { isArgoValid } = useArgoProductValidQueryParams();
 
   const { getQueryParamsByKey } = useQueryParams();
@@ -18,6 +25,12 @@ export const useShowProductOverMap = (): boolean => {
 
   if (isArgo) {
     return isArgoValid;
+  }
+
+  // Every Current Meters sub-product has a deployment calendar, including the
+  // map-only ones (Shelf, Deep, Southern Ocean) that have no region list.
+  if (isCurrentMeters && getQueryParamsByKey('view') === CURRENT_METERS_CALENDAR_VIEW) {
+    return true;
   }
 
   // FishSOOP anomaly image-list requests are region-less; region/quarter/layer

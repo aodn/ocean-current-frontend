@@ -1,6 +1,5 @@
 import { DateFormat, DateItem } from '@/types/date';
 import { ProductID } from '@/types/product';
-import { ProductMenubarText } from '@/constants/textConstant';
 
 export interface OceanCurrentDatePickerProps {
   productId: ProductID;
@@ -13,7 +12,7 @@ export interface OceanCurrentDatePickerProps {
   dateFormat: DateFormat;
   onChange: (date: Date) => void;
   isDatePickerDisabled?: boolean;
-  displayText?: ProductMenubarText;
+  displayText?: string;
   startDate?: Date;
   endDate?: Date;
 }

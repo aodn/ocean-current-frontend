@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
+import dayjs from 'dayjs';
 import { useOutletContext } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -21,13 +22,22 @@ import { fetchArgoProfileCyclesByWmoId } from '@/services/argo';
 import { sharedQueryConfig } from '@/configs/query';
 import { VideoPlayerOutletContext } from '@/types/router';
 import ErrorImage from '@/components/Shared/ErrorImage/ErrorImage';
-import { CurrentMetersSubProductsKey } from '@/constants/currentMeters';
+import { DateFormat } from '@/types/date';
+import {
+  CURRENT_METERS_CALENDAR_VIEW,
+  CurrentMetersSubProductsKey,
+  CurrentMetersSubProductsKeyType,
+} from '@/constants/currentMeters';
+import { TidalCurrentsRegion } from '@/constants/tidalCurrents';
 import { CurrentMetersDeploymentPlotNames } from '@/types/currentMeters';
 import { RegionScope } from '@/constants/region';
+import useProductStore from '@/stores/product-store/productStore';
+import { useDateList } from '@/hooks';
 import DataImageWithArgoMap from '../data-image/DataImageWithArgoMap';
 import DataImageWithCurrentMetersMap from '../data-image/DataImageWithCurrentMetersMap';
 import DataImageWithFishSoopMap from '../data-image/DataImageWithFishSoopMap';
 import DataImageWithCurrentMetersPlots from '../data-image/DataImageWithCurrentMetersPlots';
+import DataImageWithCurrentMetersCalendar from '../data-image/DataImageWithCurrentMetersCalendar';
 import DataImageWithTidalCurrentsMap from '../data-image/DataImageWithTidalCurrentsMap';
 import DataImageWithSealCtdGraphs from '../data-image/DataImageWithSealCtdGraphs';
 import DataImageWithArgoAndSealCTDMap from '../data-image/DataImageWithArgoAndSealCTDMap';
@@ -77,6 +87,13 @@ const ProductContent: React.FC = () => {
     isFishSoopAverageAnomalies,
   } = productChecks;
 
+  const isDateResolving = useProductStore((state) => state.isDateResolving);
+  // Mirrors the loading gate already used by DataImageWithArgoMap: while the date list for
+  // the current product is still loading, `useDate` may still hold a stale/default date
+  // (e.g. the previous product's, if we landed here without a `date` param), so a resulting
+  // image 404 shouldn't yet be treated as a genuine "not available" error.
+  const { isLoading: isProductDateListLoading, dateList } = useDateList({ productId: useProductId, mode: 'list' });
+
   // Determine if we should render with argo tags
   const shouldRenderDataImageWithArgoTags = useMemo(
     () => !isArgo && checkArgoTagsAvailability(useProductId, regionData.scope),
@@ -125,7 +142,7 @@ const ProductContent: React.FC = () => {
             currentMetersParams.depth,
           );
         case isTidalCurrents && !hasSelectedParams.point:
-          return buildTidalCurrentsMapImageUrl(useRegionCode ?? 'Au', useDate, tidalCurrentsImageData);
+          return buildTidalCurrentsMapImageUrl(useRegionCode ?? 'Au', useProductId, useDate, tidalCurrentsImageData);
         case isTidalCurrents && hasSelectedParams.point && !!urlParams.point:
           return buildTidalCurrentsDataImageUrl(urlParams.point!, useDate);
         case isSealCtd && useProductId !== 'sealCtd-sealTracks':
@@ -225,12 +242,18 @@ const ProductContent: React.FC = () => {
     return <ErrorImage date={useDate} productId="surfaceWaves-buoyTimeseries" />;
   }
 
-  if (imgLoadError) {
-    return <ErrorImage date={useDate} productId={mainProduct!.key} />;
-  }
-
   if (!mainProduct || !useProductId) {
     return <Loading />;
+  }
+
+  if (imgLoadError) {
+    // The date list may still be resolving the actual latest date for this product (e.g. we
+    // landed here without a `date` param and `useDate` still holds a stale value) — a 404
+    // caused by that isn't a genuine error, so show a loading state instead until it settles.
+    if (isDateResolving || isProductDateListLoading) {
+      return <Loading />;
+    }
+    return <ErrorImage date={useDate} productId={mainProduct.key} />;
   }
 
   const isHasSubProduct = checkProductHasSubProduct(mainProduct?.key);
@@ -283,6 +306,25 @@ const ProductContent: React.FC = () => {
 
   // Tidal currents
   if (isTidalCurrents) {
+    // Without a requested date, wait for the default one to be written to the URL.
+    const isRegionalMap =
+      !hasSelectedParams.point &&
+      useRegionCode !== TidalCurrentsRegion.Aust &&
+      (!urlParams.date || dayjs(urlParams.date, DateFormat.MINUTE, true).isValid());
+
+    // Wait for the date to resolve against its own list. A station only depends on its monthplots, not on the map.
+    if (isRegionalMap || hasSelectedParams.point) {
+      const tidalDateFormat = hasSelectedParams.point ? DateFormat.MONTH : DateFormat.MINUTE;
+      if (!isProductDateListLoading && !dateList.length) {
+        return <ErrorImage date={useDate} productId={useProductId} />;
+      }
+      const isDateReady =
+        !isProductDateListLoading &&
+        useDate.format(tidalDateFormat) === urlParams.date &&
+        dateList.some(({ date }) => date === urlParams.date);
+      if (!isDateReady) return <Loading />;
+    }
+
     return (
       <DataImageWithTidalCurrentsMap
         mainProduct={mainProduct}
@@ -290,6 +332,7 @@ const ProductContent: React.FC = () => {
         date={useDate}
         productId={useProductId}
         region={useRegionCode ?? 'Au'}
+        tidalCurrentsImageData={tidalCurrentsImageData}
       />
     );
   }
@@ -331,6 +374,10 @@ const ProductContent: React.FC = () => {
     return <DataImageWithFishSoopMap src={chooseImg()!} date={useDate} />;
   }
 
+  // The calendar view lives only in the URL (`?view=calendar`).
+  if (isCurrentMeters && urlParams.view === CURRENT_METERS_CALENDAR_VIEW && subProduct) {
+    return <DataImageWithCurrentMetersCalendar subProductKey={subProduct.key as CurrentMetersSubProductsKeyType} />;
+  }
   // Use the store (not the URL) as source of truth — a stale URL deploymentPlot
   // would otherwise route to the plot view with an empty store value.
   if (isCurrentMeters) {

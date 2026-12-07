@@ -15,7 +15,7 @@ import useProductStore, { setIsProductImageLoading } from '@/stores/product-stor
 import useProductDateFormat from '@/stores/product-store/hooks/useProductDateFormat';
 import { DateFormat } from '@/types/date';
 import { currentMeterSYearOptionsData } from '@/data/current-meter/sidebarOptions';
-import { CurrentMetersSubProductsKey } from '@/constants/currentMeters';
+import { CURRENT_METERS_CALENDAR_VIEW, CurrentMetersSubProductsKey } from '@/constants/currentMeters';
 import useArgoStore from '@/stores/argo-store/argoStore';
 import { useRegionLatestDates } from '@/services/hooks';
 import { useShowProductOverMap } from '@/stores/product-store/hooks/useShowProductOverMap';
@@ -23,7 +23,8 @@ import { DEFAULT_SUB_PRODUCT_ROUTES } from '@/configs/products/default-routes';
 import { useTidalCurrentPoint } from '@/pages/DataView/product-content/hooks/useTidalCurrentPoint';
 import { toYYYYMM } from '@/utils/date-utils/date';
 import DatePagination from '../DatePagination';
-import { VideoIcon, ResetIcon, MapIcon } from '../Shared/Icons/ui';
+import { ResetIcon, MapIcon } from '../Shared/Icons/ui';
+import VideoToggleButton from './components/VideoToggleButton';
 import { ProductMenuBarProps } from './types/ProductMenuBar.types';
 
 const ProductMenuBar: React.FC<ProductMenuBarProps> = ({
@@ -38,6 +39,7 @@ const ProductMenuBar: React.FC<ProductMenuBarProps> = ({
 
   const { date: currentMetersDate, property, depth, region, deploymentPlot } = useCurrentMetersStore();
   const [searchParams, setSearchParams] = useSearchParams();
+  const isCurrentMetersCalendarView = searchParams.get('view') === CURRENT_METERS_CALENDAR_VIEW;
   const {
     isArgo,
     isCurrentMeters,
@@ -98,7 +100,10 @@ const ProductMenuBar: React.FC<ProductMenuBarProps> = ({
   const handleReset = () => {
     if (isCurrentMeters) {
       resetCurrentMetersStore();
-      return updateQueryParamsAndNavigate(`current-meters/${defaultCurrentMetersSubProduct}`, initialState);
+      return updateQueryParamsAndNavigate(`current-meters/${defaultCurrentMetersSubProduct}`, {
+        ...initialState,
+        view: null,
+      });
     }
 
     const latestDate = dateList?.[dateList.length - 1]?.date;
@@ -145,6 +150,9 @@ const ProductMenuBar: React.FC<ProductMenuBarProps> = ({
   };
 
   const handleCurrentMetersDateChange = (id: string) => {
+    // The calendar only offers "All time", so there is nothing to change. Rebuilding
+    // the params here would also drop `view` and close the calendar.
+    if (isCurrentMetersCalendarView) return;
     if (id !== currentMetersDate) {
       setIsProductImageLoading(true);
     }
@@ -193,11 +201,14 @@ const ProductMenuBar: React.FC<ProductMenuBarProps> = ({
                   toggleBorder={false}
                   menuShadow
                   elements={
-                    productId === CurrentMetersSubProductsKey.MOORED_INSTRUMENT_ARRAY && !deploymentPlot
+                    // The calendar has no year, like a deployment plot: only "All time".
+                    productId === CurrentMetersSubProductsKey.MOORED_INSTRUMENT_ARRAY &&
+                    !deploymentPlot &&
+                    !isCurrentMetersCalendarView
                       ? currentMeterSYearOptionsData
                       : [currentMeterSYearOptionsData[0]]
                   }
-                  selectedId={currentMetersDate as string}
+                  selectedId={isCurrentMetersCalendarView ? currentMeterSYearOptionsData[0].id : currentMetersDate}
                   onChange={(elem) => handleCurrentMetersDateChange(elem.id)}
                 />
               ) : (
@@ -212,7 +223,7 @@ const ProductMenuBar: React.FC<ProductMenuBarProps> = ({
             </div>
 
             <Button
-              data-testid="date-reset-button"
+              dataTestId="date-reset-button"
               onClick={handleReset}
               className="flex-center border-imos-calypso-blue/50 h-11 w-12 shrink-0 rounded-md bg-white p-3! md:border-none md:p-4!"
               aria-label="Reset to latest date"
@@ -224,23 +235,7 @@ const ProductMenuBar: React.FC<ProductMenuBarProps> = ({
           </>
         )}
         <div className="order-1 box-border h-11 flex-1 rounded-md border-none md:order-0 md:flex-initial md:grow">
-          <Button
-            onClick={handleToggleVideo}
-            disabled={shouldDisableOption}
-            borderRadius="extraSmall"
-            className={`flex-center h-full w-full border-none px-2! md:p-3 md:px-5 ${showVideo ? '' : 'bg-white'}`}
-            aria-label="Toggle video"
-          >
-            <VideoIcon color="imos-deep-blue" size="xl" className="shrink-0" />
-            <p
-              className={`ml-2 text-sm md:ml-3 md:w-20 md:text-base ${showVideo ? 'text-imos-blue' : 'text-imos-deep-blue md:text-imos-dark-grey'}`}
-            >
-              <span className="md:hidden">{ProductMenubarText.VIDEO}</span>
-              <span className="hidden md:inline">
-                {showVideo ? ProductMenubarText.EXIT_VIDEO : ProductMenubarText.VIDEO}
-              </span>
-            </p>
-          </Button>
+          <VideoToggleButton active={showVideo} disabled={shouldDisableOption} onClick={handleToggleVideo} />
         </div>
 
         <div className="order-2 box-border h-11 flex-1 rounded-md border-none px-1 md:order-0 md:flex-initial md:grow">

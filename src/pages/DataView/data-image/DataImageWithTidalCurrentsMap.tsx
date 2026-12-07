@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import dayjs, { Dayjs } from 'dayjs';
 import { useSearchParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
@@ -6,9 +6,12 @@ import ErrorImage from '@/components/Shared/ErrorImage/ErrorImage';
 import { scaleImageMapAreas } from '@/utils/general-utils/general';
 import { Product, ProductID } from '@/types/product';
 import regionArr from '@/data/tidalCurrents';
+import { TidalCurrentsRegion } from '@/constants/tidalCurrents';
 import { MapImageAreas } from '@/types/dataImage';
 import { DateFormat } from '@/types/date';
 import { getTidalCurrentsTagsData } from '@/services/tidalCurrents';
+import { buildTidalCurrentsTagFileUrl } from '@/utils/data-image-builder-utils/dataImgBuilder';
+import { ImageListResponse } from '@/types/imageList';
 import { useResizeObserver } from '@/hooks';
 import { sharedQueryConfig } from '@/configs/query';
 import useProductStore, { setIsProductImageLoading } from '@/stores/product-store/productStore';
@@ -22,7 +25,12 @@ type DataImageWithTidalCurrentsMapProps = {
   productId: ProductID;
   date: Dayjs;
   region: string;
+  tidalCurrentsImageData?: ImageListResponse[];
 };
+
+// Stable fallback: a new `[]` on every render (while the TAG query is pending, disabled or
+// failed) changes `tagData`, re-runs the effect below and loops via setAreas.
+const NO_TAGS: Record<string, string | number[]>[] = [];
 
 const DataImageWithTidalCurrentsMap: React.FC<DataImageWithTidalCurrentsMapProps> = ({
   mainProduct,
@@ -30,8 +38,9 @@ const DataImageWithTidalCurrentsMap: React.FC<DataImageWithTidalCurrentsMapProps
   productId,
   date,
   region,
+  tidalCurrentsImageData,
 }) => {
-  const [_, setSearchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const imgRef = useRef<HTMLImageElement | null>(null);
   const [imgErrorSrc, setImgErrorSrc] = useState<string | null>(null);
   const imgLoadError = imgErrorSrc === src;
@@ -39,17 +48,29 @@ const DataImageWithTidalCurrentsMap: React.FC<DataImageWithTidalCurrentsMapProps
   const { isTidalCurrentsPointSelected } = useTidalCurrentPoint(productId);
   const isProductImageLoading = useProductStore((state) => state.isProductImageLoading);
   const renderedSrc = useRef('');
+  const tagFileUrl = useMemo(
+    () => buildTidalCurrentsTagFileUrl(region, productId, date, tidalCurrentsImageData),
+    [region, productId, date, tidalCurrentsImageData],
+  );
 
-  const { data: apiTagData = [] } = useQuery({
-    queryKey: ['tidalCurrentsTags', date.format(DateFormat.MINUTE), productId, region],
+  const { data: apiTagData = NO_TAGS } = useQuery({
+    queryKey: ['tidalCurrentsTags', tagFileUrl],
     queryFn: async () => {
-      return await getTidalCurrentsTagsData(date, productId, region);
+      return await getTidalCurrentsTagsData(tagFileUrl);
     },
-    enabled: !!date && !!productId && !!region && !isTidalCurrentsPointSelected,
+    // Wait for the image list so the TAG file comes from the same folder as the image.
+    // The national map uses the static regionArr areas instead.
+    enabled:
+      !!date &&
+      !!productId &&
+      !!region &&
+      region !== TidalCurrentsRegion.Aust &&
+      !!tidalCurrentsImageData &&
+      !isTidalCurrentsPointSelected,
     ...sharedQueryConfig,
   });
 
-  const tagData = region === 'Aust' ? regionArr : apiTagData;
+  const tagData = region === TidalCurrentsRegion.Aust ? regionArr : apiTagData;
 
   const handleImageLoad = useCallback(async (tagData: MapImageAreas[] | Record<string, string | number[]>[]) => {
     if (!imgRef.current) return;
@@ -78,9 +99,12 @@ const DataImageWithTidalCurrentsMap: React.FC<DataImageWithTidalCurrentsMapProps
     const { type, href } = area;
 
     if (type === 'region') {
+      // The national map has no date of its own, so only carry one that was requested.
+      const requestedDate = searchParams.get('date');
+      const hasRequestedDate = dayjs(requestedDate, DateFormat.MINUTE, true).isValid();
       setSearchParams({
         region: area.name,
-        date: date.format(DateFormat.MINUTE),
+        ...(requestedDate && hasRequestedDate && { date: requestedDate }),
       });
     }
 
@@ -110,7 +134,7 @@ const DataImageWithTidalCurrentsMap: React.FC<DataImageWithTidalCurrentsMapProps
   return (
     <div className="relative inline-block h-full w-full bg-white">
       {isProductImageLoading ? (
-        <LinearProgress className="absolute left-0 right-0 top-0" />
+        <LinearProgress className="absolute top-0 right-0 left-0" />
       ) : (
         <div className="h-1 w-full" />
       )}
@@ -120,7 +144,7 @@ const DataImageWithTidalCurrentsMap: React.FC<DataImageWithTidalCurrentsMapProps
           src={src}
           alt={`${productId} data`}
           useMap="#tidal-currents-map"
-          className="max-h-[80vh] select-none object-contain"
+          className="max-h-[80vh] object-contain select-none"
           onLoad={() => {
             if (!isTidalCurrentsPointSelected) handleImageLoad(tagData);
             renderedSrc.current = src;

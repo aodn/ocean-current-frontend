@@ -1,11 +1,15 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { Footer, Navbar, NavbarMobile } from '@/components';
 import BetaBanner from '@/components/BetaBanner/BetaBanner';
+import { useHeaderScrollPadding } from '@/hooks/useHeaderScrollPadding/useHeaderScrollPadding';
 
 const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const headerRef = useRef<HTMLDivElement>(null);
+  useHeaderScrollPadding(headerRef);
+
   return (
-    <div className="flex min-h-screen w-full flex-col bg-imos-light-blue font-open-sans md:px-0">
-      <div id="app-header" className="sticky top-0 z-50">
+    <div className="bg-imos-light-blue font-open-sans flex min-h-screen w-full flex-col md:px-0">
+      <div id="app-header" ref={headerRef} className="sticky top-0 z-50">
         <BetaBanner />
         <NavbarMobile className="md:hidden" />
         <Navbar className="mx-auto hidden w-full md:block" />

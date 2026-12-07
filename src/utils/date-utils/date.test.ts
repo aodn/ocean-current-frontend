@@ -1,9 +1,29 @@
 import { describe, it, expect } from 'vitest';
 import dayjs from 'dayjs';
 import { DateFormat } from '@/types/date';
-import { findClosestDateIndex, findNearestDateWithinWindow } from './date';
+import { findClosestDate, findClosestDateIndex, findNearestDateWithinWindow } from './date';
 
 describe('date utils', () => {
+  describe('findClosestDate', () => {
+    const dates = ['202611240900', '202611241000', '202611241100', '202704020100'];
+    const closest = (target: string, list = dates) => findClosestDate(list, dayjs(target), DateFormat.MINUTE);
+
+    it.each([
+      ['an exact match', '2026-11-24T10:00:00', '202611241000'],
+      ['an earlier date when it is closer', '2026-11-24T10:20:00', '202611241000'],
+      ['a later date when it is closer', '2026-11-24T10:40:00', '202611241100'],
+      ['the earlier date on a tie', '2026-11-24T10:30:00', '202611241000'],
+      ['the first date when the target is before all dates', '2026-01-01T00:00:00', '202611240900'],
+      ['the last date when the target is after all dates', '2028-01-01T00:00:00', '202704020100'],
+    ])('picks %s', (_, target, expected) => {
+      expect(closest(target)).toBe(expected);
+    });
+
+    it('returns undefined for an empty list', () => {
+      expect(closest('2026-11-24T10:00:00', [])).toBeUndefined();
+    });
+  });
+
   describe('findClosestDateIndex', () => {
     const testDates = ['2024031800', '2024031806', '2024031812', '2024031900', '2024031912'];
 

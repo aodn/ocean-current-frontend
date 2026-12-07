@@ -358,7 +358,7 @@ const glossaryTerms: GlossaryTerm[] = [
 export const GlossaryData = () => (
   <dl className="flex flex-col gap-6">
     {glossaryTerms.map(({ id, term, definition }) => (
-      <div key={id} id={id} className="scroll-mt-24">
+      <div key={id} id={id} className="scroll-mt-6">
         <dt className="font-poppins text-imos-deep-blue text-lg font-medium">{term}</dt>
         <dd className="mt-1">{definition()}</dd>
       </div>

@@ -1,69 +1,28 @@
-import { useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router';
+import { gliderProfileHref, glidersHref } from '@/utils/gliders-map-utils/links';
 import { cn } from '@/utils/classname-util/cn';
 import { useScrollToHash } from '@/hooks/useScrollToHash/useScrollToHash';
 /* eslint-disable jsx-a11y/alt-text */
 /* eslint-disable react/no-unescaped-entities */
 
-const BASE_URL = 'https://oceancurrent.aodn.org.au/';
-
-const isAbsoluteUrl = (value: string) => /^(?:[a-zA-Z][a-zA-Z\d+\-.]*:|\/\/|#)/.test(value);
-
-const normalizeUrl = (value: string) => {
-  if (!value || isAbsoluteUrl(value)) {
-    return value;
-  }
-
-  try {
-    return new URL(value, BASE_URL).href;
-  } catch {
-    return `${BASE_URL}${value}`;
-  }
-};
-
 type DateId = '2023-now' | '2020-2023' | 'older_than_2020';
 
 const DATE_SORT_IDS: DateId[] = ['2023-now', '2020-2023', 'older_than_2020'];
 
-export const News = () => {
+const News = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedFilter = (searchParams.get('filter') as DateId | null) ?? null;
-  const containerRef = useRef<HTMLDivElement | null>(null);
   useScrollToHash();
 
-  useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
-
-    const elements = container.querySelectorAll<HTMLElement>('[href], [src]');
-    elements.forEach((element) => {
-      if (element.hasAttribute('href')) {
-        const href = element.getAttribute('href');
-        if (href) {
-          const normalizedHref = normalizeUrl(href);
-          if (normalizedHref !== href) {
-            element.setAttribute('href', normalizedHref);
-          }
-        }
-      }
-
-      if (element.hasAttribute('src')) {
-        const src = element.getAttribute('src');
-        if (src) {
-          const normalizedSrc = normalizeUrl(src);
-          if (normalizedSrc !== src) {
-            element.setAttribute('src', normalizedSrc);
-          }
-        }
-      }
-    });
-  }, []);
-
   return (
-    <div ref={containerRef} className="newsComponent [&_img]:max-w-full">
+    // An article's title link points at its <h3>, which sits inside the padded title card. The scroll
+    // margin keeps the whole card below the sticky header, not just the heading text.
+    <div className="newsComponent [&_h3[id]]:scroll-mt-6 [&_img]:max-w-full">
       <div>
         <div className="flex flex-col items-center justify-between gap-y-4 lg:flex-row">
-          <h2 className="pl-2">OceanCurrent News</h2>
+          <h2 className="pl-2" data-testid="news-page-heading">
+            OceanCurrent News
+          </h2>
           <div className="flex gap-2">
             {DATE_SORT_IDS.map((d) => (
               <button
@@ -76,7 +35,7 @@ export const News = () => {
                   }
                 }}
                 className={cn(
-                  'flex w-auto cursor-pointer items-center justify-center rounded-lg border px-3 py-2 text-sm whitespace-nowrap hover:opacity-75 md:w-[156px] md:text-lg',
+                  'flex w-auto cursor-pointer items-center justify-center rounded-lg border px-3 py-2 text-sm whitespace-nowrap hover:opacity-75 md:w-39 md:text-lg',
                   selectedFilter === d
                     ? 'border-imos-calypso-blue bg-imos-calypso-blue text-white'
                     : 'border-imos-light-grey text-imos-dark-grey bg-white',
@@ -95,7 +54,509 @@ export const News = () => {
               selectedFilter !== null && selectedFilter !== '2023-now' && 'hidden',
             )}
           >
-            <article className="p-2">
+            <article id="20261202" className="p-2">
+              <div className="bg-imos-cloud-tint flex flex-col gap-2 rounded-sm p-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <h3 id="A_strong_El_Nino_is_coming_This_does_not_mean_Australian_waters_are_going_to_be_warm_everywhere">
+                    <a
+                      href="#A_strong_El_Nino_is_coming_This_does_not_mean_Australian_waters_are_going_to_be_warm_everywhere"
+                      className="anchor"
+                    >
+                      A strong El Nino is coming. This does not mean Australian waters are going to be warm everywhere.
+                    </a>
+                  </h3>
+                  <h5>
+                    <em>David Griffin and Gabriela S. Pilo</em>
+                  </h5>
+                </div>
+                <p className="shrink-0 font-bold whitespace-nowrap">2 December, 2026</p>
+              </div>
+              <div className="space-y-4 rounded-b bg-white p-4">
+                <p>
+                  Try it at home: put some oil and water in a glass container and shake it gently at various speeds. Go
+                  slow enough and you should see a wave travelling on the interface between the oil and the water. This
+                  is an internal wave. It exists in your container because the oil and water have different density.
+                </p>
+                <p>
+                  In the ocean, internal waves are common because the ocean has layers with different temperature and/or
+                  salinity. Internal waves are larger and slower than surface waves, just like you see in your
+                  experiment. The biggest internal waves in the world are the equatorial waves that are part of how El
+                  Ninos (and La Ninas, which have similar physics, just opposite sign) develop and dissipate. The ocean
+                  side of the ocean-atmosphere feedback loop comprises Rossby waves (that only travel west) and Kelvin
+                  waves (that only travel east).
+                </p>
+                <p>
+                  You've probably heard that a massive El Nino is presently building, with warm surface waters piling up
+                  against central America's west coast, deepening the surface layer by many meters and raising the sea
+                  level. Conversely, the surface layer of the ocean is getting thinner in the western Pacific and the
+                  sea level is falling. Why is surface layer thickness anti-correlated with sea level anomaly? To
+                  equalise the pressure at great depth. The significance of this link is that sea level is easier to
+                  measure than surface layer thickness.
+                </p>
+                <p>
+                  <a
+                    href="/product/monthly-means/30-day?region=SLA30d&date=202610"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="block w-fit max-w-full"
+                  >
+                    <img
+                      src="/resource/news/20261202/20261015.gif"
+                      alt="A map showing lower-than-normal sea level in the western equatorial Pacific"
+                      width={813}
+                      height={486}
+                      className="block h-auto"
+                    />
+                  </a>
+                  Figure 1. Our October 2026 map of sea level anomaly shows a large blue patch in the western equatorial
+                  Pacific, indicating lower-than-normal sea level and a raised thermocline. The thinned surface layer is
+                  also cooler, for several reasons, which means less evaporation and cloud formation. This can mean
+                  drought for some areas but it can also mean a local respite from ocean warming.
+                </p>
+                <p>
+                  When the El Nino signal reaches the eastern side of the Pacific, some of its energy goes into
+                  generating Coastal Trapped Waves. These are related to Kelvin waves and Rossby waves but instead of
+                  being trapped to the equator they are trapped to the continental margin. In the northern hemisphere
+                  they can only propagate with the land on their right, while in the southern hemisphere they must keep
+                  the land on their left. So when the El Nino signal arrives along the equator off central America, the
+                  physics allows both northward and southward-travelling Coastal Trapped Waves to be generated.
+                </p>
+                <p>
+                  Now for the interesting part: What happens to the El Nino signal arriving at the western side of the
+                  Pacific? It cannot travel south on the east coast of Australia because that's the wrong direction for
+                  Coastal Trapped Wave propagation. Some is 'reflected' eastward as a Kelvin wave but evidently, the
+                  signal spreads throughout the Indonesian archipelago and arrives off NW Australia, showing up in the
+                  records of sea level at Darwin. Having arrived at Darwin, the signal is free to travel down the west
+                  coast of Australia as a Coastal Trapped Wave, where it can be detected as far along the continental
+                  waveguide as Adelaide.
+                </p>
+                <p>
+                  Being a form of internal wave, the impacts in the ocean of an El Nino-driven Coastal Trapped Wave will
+                  include 1) lower than usual sea level, 2) a raised thermocline, 3) a weaker Leeuwin Current, and 4)
+                  cooler waters. The raised thermocline may even break the surface, especially if local meteorological
+                  conditions assist (e.g. northward wind off Perth), making surface water temperatures very low at some
+                  times and places, which is in stark contrast to the widely-publicised association of El Nino with warm
+                  waters, especially in the eastern Pacific.
+                </p>
+                <p>
+                  Measurements from the{' '}
+                  <a href="/product/fish-soop/regional-profiles" target="_blank" rel="noreferrer">
+                    FishSOOP
+                  </a>{' '}
+                  program show early signs of El Nino affecting Australian waters. Near the edge of the continental
+                  shelf off Darwin, several temperature profiles recorded water near the seabed that was{' '}
+                  <strong>almost 7°C cooler</strong> than the climatological average for that location and time of year.
+                  See{' '}
+                  <a
+                    href="/product/fish-soop/regional-profiles?region=Darwin&date=20261106"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Figure 2
+                  </a>{' '}
+                  and browse the other dates. We will look for signs that this signal is moving anticlockwise around
+                  Australia.
+                  <img
+                    src="/resource/news/20261202/20261106.gif"
+                    alt="FishSOOP temperature profiles off Darwin on 6 November 2026"
+                    width={750}
+                    height={410}
+                    className="block h-auto"
+                  />
+                </p>
+                <p>
+                  Have we seen all this during previous El Nino events (see{' '}
+                  <a href="/resource/GSLA_ts/SLA_WEqPac.png" target="_blank" rel="noreferrer">
+                    Figure 3, follow El Nino by SLA
+                  </a>
+                  )? Possibly. The cryptic upwelling sampled by a glider off Perth in 2024 (see our 31/05/2025 news
+                  item) may have been due to the weak El Nino of that year. What about the opposite phase of El Nino (La
+                  Nina) when sea level is high in the western Pacific Ocean, the thermocline depressed, and the Leeuwin
+                  Current is stronger and warmer? Yes, see{' '}
+                  <a href="/product/monthly-means/30-day?region=SLA30d&date=201101" target="_blank" rel="noreferrer">
+                    Figure 4, Our January 2011 map of La Nina sea level anomaly
+                  </a>{' '}
+                  and{' '}
+                  <a
+                    href="https://oceancurrent.aodn.org.au/gliders/4day.php?link=TwoRocks20110310_30d/latest.html"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Figure 5, glider data off Two Rocks, WA, 10 March 2011
+                  </a>
+                  .
+                </p>
+                <p>Stay tuned for updates.</p>
+              </div>
+            </article>
+            <article id="20260910" className="p-2">
+              <div className="bg-imos-cloud-tint flex items-center justify-between rounded-sm p-4">
+                <div>
+                  <h3 id="CAPSTAN_06_voyage_from_Bundaberg_to_Fraser_Seamount_what_to_expect">
+                    <a href="#CAPSTAN_06_voyage_from_Bundaberg_to_Fraser_Seamount_what_to_expect" className="anchor">
+                      CAPSTAN 06 voyage, from Bundaberg to Fraser Seamount – what to expect.
+                    </a>
+                  </h3>
+                  <em>
+                    <h5>Gabriela S. Pilo</h5>
+                  </em>
+                </div>
+                <div>
+                  <p className="font-bold">10 September, 2026</p>
+                </div>
+              </div>
+              <div className="overflow-auto rounded-b bg-white p-4">
+                <p>
+                  <a href="#IMOS_OceanCurrent_is_going_to_sea">IMOS OceanCurrent is going to sea</a> on the upcoming
+                  CAPSTAN 06 voyage, where we'll use the information available on the website to contextualise the
+                  observations taken during the voyage. We are boarding CSIRO research vessel (RV) <em>Investigator</em>{' '}
+                  today!
+                  <br />
+                  <br />
+                  Following departure from Brisbane and initial activities in coastal waters, the first open ocean part
+                  of the CAPSTAN 06 voyage to Fiji onboard the RV&nbsp;<em>Investigator</em> will depart from waters
+                  near Bundaberg and head towards the Fraser Seamount, a seamount located ~200 km east of Australia.
+                  There, we plan to take targeted measurements of the circulation and water properties around the
+                  seamount.
+                  <br />
+                  <br />
+                  As we depart from waters near Bundaberg (Figure 1a, orange star), we'll find Sea Surface Temperatures
+                  (SST) of ~20degC (~1degC warmer than climatological values; Figure 1a, b) before meeting the East
+                  Australian Current (EAC) at the continental shelf break. At the moment, the EAC is narrow and
+                  coherent, flowing southward at 0.7 m/s, with 23.5degC SST surface-signature, contrasting with the
+                  22degC surrounding waters. Two weeks ago,{' '}
+                  <a href="/product/swot-gsla/ssh?region=SGBR&date=20260827233654" target="_blank" rel="noreferrer">
+                    the SWOT satellite altimeter
+                  </a>{' '}
+                  measured a 0.2 m SSH slope just off K'gari (former Fraser Island; Figure 1c), with low values to the
+                  west, balancing the EAC southward geostrophic flow at that location.
+                  <br />
+                  <br />
+                  <img
+                    alt=""
+                    src="/resource/news/20260910/Fig1.png"
+                    style={{ float: 'right', height: 'auto', width: '700px', margin: '10px' }}
+                  />
+                  We'll then proceed to the Fraser Seamount (155.5E, 24.5S, Figure 1, clear star), rising from 4000 m to
+                  400 m depths, and being part of the Coral Sea Marine Park. The{' '}
+                  <a href="https://doi.org/10.1016/S0967-0637(99)00007-2" target="_blank" rel="noreferrer">
+                    interaction between deep ocean seamounts and surrounding flow
+                  </a>{' '}
+                  may result in the upwelling of cold, nutrient-rich waters to the euphotic zone. This upwelling, often
+                  seen downstream of the dominant flow, may induce a biological response, observed by high values phyto-
+                  and zooplankton. We plan to adapt our sampling strategy to the direction of the currents interacting
+                  with the Fraser Seamount as we approach the region.
+                  <br />
+                  <br />
+                  Currently, the circulation around this seamount is dominated by a weak cyclonic eddy that has moved
+                  westwards since{' '}
+                  <a href="/product/swot-gsla/ssh?region=SGBR&date=20260829103006" target="_blank" rel="noreferrer">
+                    seen in SWOT and Gridded SSH
+                  </a>{' '}
+                  (Figure 1d). The latest SST 4h composite shows 21oC filaments and associated submesoscale eddies near
+                  the seamount (Figure 1a).
+                  <br />
+                  <br />
+                  As we move to the southward part of the Coral Sea, we shift scales to focus on the sea-wide
+                  circulation. Now, we have{' '}
+                  <a
+                    href="https://oceancurrent.aodn.org.au/product.php?product=daily.SST_ANOM&region=CoralWest&date=20260910023410&rtype=SR"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    a very quiet Coral Sea
+                  </a>
+                  , with no strong eddies and no extreme SST anomalies (Figure 2). According to the{' '}
+                  <a
+                    href="https://www.bom.gov.au/climate/ocean/long-range-forecasts/?variable=mh_cat&region=AUS"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Bureau of Meteorology's ocean temperature long-range forecast
+                  </a>
+                  , there are no marine heatwaves forecasted for the Coral Sea for September to November. The{' '}
+                  <a href="/product/monthly-means/30-day?region=SST30d&date=202608" target="_blank" rel="noreferrer">
+                    monthly mean SSTA maps
+                  </a>{' '}
+                  show us that the mild SST conditions we are seeing have been present in the Coral Sea for the past
+                  months.
+                  <br />
+                  <br />
+                  Currently, the surface waves reaching the southern part of the Coral Sea have 1-2 m significant wave
+                  height (SWH,{' '}
+                  <a href="/product/surface-waves/wave?region=Au&date=2026091002" target="_blank" rel="noreferrer">
+                    Figure 3
+                  </a>
+                  ), coming from the south, with northeasterly waves of ~0.6 m SWH{' '}
+                  <a
+                    href="/product/surface-waves/buoy-timeseries?region=Bundaberg&date=2026091000"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    arriving in Bundaberg
+                  </a>
+                  . Surface waves are{' '}
+                  <a
+                    href="https://www.bom.gov.au/australia/charts/viewer/index.shtml?domain=combinedW&type=sigWaveHgt"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    forecasted by the BOM
+                  </a>{' '}
+                  to keep same direction and increase in intensity to 3 m in the next days in the southern part of the
+                  Coral Sea.
+                  <br />
+                  <br />
+                  You can follow the RV&nbsp;<em>Investigator</em> and see the voyage livestream{' '}
+                  <a
+                    href="https://www.csiro.au/en/about/facilities-collections/MNF/Voyages-schedules/Voyages/2026/September/IN2026_T04"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    here
+                  </a>
+                  .
+                  <br />
+                  <br />
+                  <em>The </em>
+                  <a href="https://www.csiro.au/capstan" target="_blank" rel="noreferrer">
+                    <em>CAPSTAN program</em>
+                  </a>
+                  <em>
+                    {' '}
+                    is a maritime education and training initiative of Australia's national science agency, CSIRO, the
+                    University of Tasmania's Institute for Marine and Antarctic Studies (IMAS), and the Australian and
+                    New Zealand International Scientific Drilling Consortium (ANZIC). CAPSTAN is supported by grants of
+                    sea time on RV Investigator from the CSIRO Marine National Facility (MNF).
+                  </em>{' '}
+                  <em>
+                    IMOS, MNF, and ANZIC receive funding from the National Collaborative Research Infrastructure
+                    Strategy (NCRIS).
+                  </em>
+                  <br />
+                  <img
+                    alt=""
+                    src="/resource/news/20260910/Fig2.png"
+                    style={{ float: 'right', height: 'auto', width: '650px', margin: '10px' }}
+                  />
+                </p>
+                <img
+                  alt=""
+                  src="/resource/news/20260910/Fig3.png"
+                  style={{ float: 'right', height: 'auto', width: '700px', margin: '10px' }}
+                />
+              </div>
+            </article>
+            <article id="20260724" className="p-2">
+              <div className="bg-imos-cloud-tint flex items-center justify-between rounded-sm p-4">
+                <div>
+                  <h3 id="IMOS_OceanCurrent_is_going_to_sea">
+                    <a href="#IMOS_OceanCurrent_is_going_to_sea" className="anchor">
+                      IMOS OceanCurrent is going to sea!
+                    </a>
+                  </h3>
+                  <em>
+                    <h5>Gabriela S. Pilo, Pier van der Merwe, Ben Arthur, and David Griffin</h5>
+                  </em>
+                </div>
+                <div>
+                  <p className="font-bold">24 July, 2026</p>
+                </div>
+              </div>
+              <div className="overflow-auto rounded-b bg-white p-4">
+                <p>
+                  IMOS OceanCurrent has provided support from shore to several oceanographic voyages onboard CSIRO
+                  Research Vessel (RV)&nbsp;<em>Investigator</em>, Australia's dedicated ocean research vessel. This
+                  year, IMOS OceanCurrent is going to sea! And we'll use the information available on the website to
+                  contextualise the observations made during the voyage.
+                  <br />
+                  <br />
+                  In September 2026, we will join CSIRO technical staff, ship crew, and scientific team aboard the
+                  RV&nbsp;<em>Investigator</em> for <strong>CAPSTAN 06</strong>, a 13-day transit voyage from Brisbane
+                  to Fiji.{' '}
+                  <a
+                    href="https://www.csiro.au/en/about/facilities-collections/mnf/education-training/capstan"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    CAPSTAN
+                  </a>{' '}
+                  (the Collaborative Australian Postgraduate Sea Training Alliance Network) is a tertiary sea-training
+                  program designed to develop Australia's next generation of marine experts. The voyage team will
+                  include 20 university students and six trainers with expertise in education and outreach,
+                  biogeochemistry, physical oceanography, geology and volcanology, marine ecology, and genomics.
+                  <br />
+                  <br />
+                  The planned voyage track (red line in Figure 1) will take us through several scientifically
+                  interesting sites, including shipwreck locations for surveying, the <strong>Fraser Seamount</strong>,
+                  where upstream and downstream ocean conditions will be investigated, and the{' '}
+                  <strong>Loyalty Ridge</strong>, an Eocene island arc targeted for sediment sampling.
+                  <br />
+                  <br />
+                  As we navigate, we'll take underway measurements of several ocean properties and collect samples of
+                  microplastic and plankton. We'll also deploy Argo floats and surface drifters, as the national
+                  contribution to these global programs.
+                  <br />
+                  <br />
+                  You'll be able to follow the RV&nbsp;<em>Investigator</em> via a dedicated voyage page (with 24/7
+                  livestream video) and through the IMOS OceanCurrent website using our regular Sea Surface Temperature
+                  (SST) and Adj. Sea Level Anomaly (SLA) maps. These products will help inform decisions on sampling
+                  patterns near the Fraser Seamount, and provide broader oceanographic context for net tows, plankton
+                  sampling, and observations of marine megafauna.
+                  <br />
+                  <br />
+                  Next month, we'll provide an overview of what ocean conditions to expect on the voyage, and in
+                  September we'll be reporting insights from the voyage along the way.
+                  <br />
+                  <br />
+                  <em>The </em>
+                  <a href="https://www.csiro.au/capstan" target="_blank" rel="noreferrer">
+                    <em>CAPSTAN program</em>
+                  </a>
+                  <em>
+                    {' '}
+                    is a maritime education and training initiative of Australia's national science agency, CSIRO, the
+                    University of Tasmania's Institute for Marine and Antarctic Studies (IMAS), and the Australian and
+                    New Zealand International Scientific Drilling Consortium (ANZIC). CAPSTAN is supported by grants of
+                    sea time on RV Investigator from the CSIRO Marine National Facility (MNF).
+                  </em>{' '}
+                  <em>
+                    IMOS, MNF, and ANZIC receive funding from the National Collaborative Research Infrastructure
+                    Strategy (NCRIS).
+                  </em>
+                  <br />
+                  <br />
+                  <img
+                    alt=""
+                    src="/resource/news/20260724/Fig1_1.png"
+                    style={{ float: 'left', height: 'auto', width: '800px', margin: '10px' }}
+                  />
+                </p>
+              </div>
+            </article>
+            <article id="20260619" className="p-2">
+              <div className="bg-imos-cloud-tint flex items-center justify-between rounded-sm p-4">
+                <div>
+                  <h3 id="ShowYourStripes">
+                    <a href="#ShowYourStripes" className="anchor">
+                      Show Your Stripes
+                    </a>
+                  </h3>
+                  <em>
+                    <h5>Gabriela S. Pilo</h5>
+                  </em>
+                </div>
+                <div>
+                  <p className="font-bold">19 June, 2026</p>
+                </div>
+              </div>
+              <div className="overflow-auto rounded-b bg-white p-4">
+                <p>
+                  <img
+                    alt=""
+                    src="/resource/news/20260619/stripes1_3.png"
+                    style={{ float: 'right', height: '281px', width: '700px', margin: '10px' }}
+                  />
+                  <img
+                    alt=""
+                    src="/resource/news/20260619/Stripes2.png"
+                    style={{ float: 'right', height: '270px', width: '700px', margin: '10px' }}
+                  />
+                  Figures 1 and 2 are our participation in this year's{' '}
+                  <a href="https://showyourstripes.info" target="_blank" rel="noreferrer">
+                    <em>Show your Stripes</em> Day
+                  </a>{' '}
+                  (
+                  <a
+                    href="https://www.reading.ac.uk/planet/events/show-your-stripes-day"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    20 June 2026
+                  </a>
+                  ). This movement, initiated by Professor Ed Hawkins from the University of Reading, aims to start a
+                  conversation about the climate crisis and our warming planet by providing a simple but impactful
+                  visual representation of temperature change.
+                  <br />
+                  <br />
+                  As we are focused on the ocean, our stripes show temperature in the ocean interior over the past 20
+                  years in two different depth ranges.
+                  <br />
+                  <br />
+                  Figure 1 shows, from 2007 to the present, the integrated ocean temperature between depths of 700 and
+                  2000 m in the ocean around Australia (regional boundaries show in Figure 3). The stripes show a
+                  consistent warming of these sub-surface waters, with rapid warming in the later period.
+                  <br />
+                  <br />
+                  Figure 2 is the same as in Figure 1, but integrated between the surface and 2000 m depth. The
+                  inclusion of the upper 700 m makes the seasonal cycle of ocean temperature evident, with blue and red
+                  stripes alternating as winters and summers come and go. The red stripes becoming thicker and more
+                  intense over time – indicating longer and stronger warm conditions in the ocean.
+                  <br />
+                  <br />
+                  Changes in ocean temperature vary not only in depth but also across the region, as shown in Figure 3,
+                  adapted from the{' '}
+                  <a
+                    href="https://www.csiro.au/en/research/environmental-impacts/climate-change/State-of-the-Climate/Oceans"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <em>State of the Climate 2024 Report</em>
+                  </a>
+                  . This figure shows the decadal trend in ocean heat content in the upper 2000 m of the ocean from 2007
+                  to 2024. The greatest heat uptake happening at the southern part of the domain, i.e., the Tasman Sea
+                  and in the Southern Ocean, south of Australia.
+                  <br />
+                  <br />
+                  This warming trend is also seen in the Sea Surface Temperature (SST) in regional maps of OceanCurrent.
+                  For example, in{' '}
+                  <a href="/product/six-day-sst/timeseries?region=Tas" target="_blank" rel="noreferrer">
+                    Tasmania
+                  </a>{' '}
+                  (Figure 4), SST anomalies have been consistently positive since the winter of 2020. Similar patterns
+                  are seen in the{' '}
+                  <a href="/product/six-day-sst/timeseries?region=SGBR" target="_blank" rel="noreferrer">
+                    Great Barrier Reef
+                  </a>
+                  ,{' '}
+                  <a href="/product/six-day-sst/timeseries?region=SNSW" target="_blank" rel="noreferrer">
+                    Southern New South Wales
+                  </a>
+                  , and the{' '}
+                  <a href="/product/six-day-sst/timeseries?region=NWS" target="_blank" rel="noreferrer">
+                    Northwest Shelf
+                  </a>
+                  .
+                  <br />
+                  <br />
+                  If you look at these figures and feel{' '}
+                  <a href="https://en.wikipedia.org/wiki/Solastalgia" target="_blank" rel="noreferrer">
+                    solastalgia
+                  </a>
+                  , you are not alone.
+                  <br />
+                  <br />
+                  If you too want to #ShowYourStripes, visit the official website and see how atmospheric temperature is
+                  changing in your region:{' '}
+                  <a href="https://showyourstripes.info/" target="_blank" rel="noreferrer">
+                    https://showyourstripes.info
+                  </a>
+                  <br />
+                  <br />
+                  <img
+                    alt=""
+                    src="/resource/news/20260619/stripes3.png"
+                    style={{ float: 'left', height: '368px', width: '500px', margin: '10px' }}
+                  />
+                  <img
+                    alt=""
+                    src="/resource/news/20260619/stripes4_1.png"
+                    style={{ float: 'left', height: '452px', width: '600px', margin: '10px' }}
+                  />
+                </p>
+              </div>
+            </article>
+            <article id="20260319" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Coastal_currents_estimated_from_tide_gauges">
@@ -142,7 +603,7 @@ export const News = () => {
                   also some locations where the geostrophic currents have no usable skill on a daily basis, but
                   statistics like the average magnitude, ratio of alongshore:across-shelf current variance,
                   auto-correlation time-scale etc, are about right. FFI see
-                  <a href="../timeseries/DM03_ANMN/" target="_blank">
+                  <a href="https://oceancurrent.aodn.org.au/timeseries/DM03_ANMN/" target="_blank" rel="noreferrer">
                     {' '}
                     more information{' '}
                   </a>
@@ -156,11 +617,19 @@ export const News = () => {
                   ocean model. You might need a long record of estimates in order to calculate some sort of probability
                   (of high or low speeds, north or south direction, for example).
                 </p>
-                <img alt="" src="news/20260319/map_03_4_08_2015-2020.gif" style={{ height: '460px', width: '500px' }} />
-                <img alt="" src="news/20260319/map_03_4_01_2009-2014.gif" style={{ height: '424px', width: '500px' }} />
+                <img
+                  alt=""
+                  src="/resource/news/20260319/map_03_4_08_2015-2020.gif"
+                  style={{ height: '460px', width: '500px' }}
+                />
+                <img
+                  alt=""
+                  src="/resource/news/20260319/map_03_4_01_2009-2014.gif"
+                  style={{ height: '424px', width: '500px' }}
+                />
               </div>
             </article>
-            <article className="p-2">
+            <article id="20251222" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Sydney_to_Hobart_outlook">
@@ -181,11 +650,11 @@ export const News = () => {
               <div className="rounded-b bg-white p-4">
                 <p>
                   <a
-                    href="https://oceancurrent.aodn.org.au/product.php?product=snapshot&region=SNSW&date=20251223110000&rtype=DR"
+                    href="/product/adjusted-sea-level-anomaly/sst?region=SNSW&date=2025122311"
                     target="_blank"
                     rel="noreferrer"
                   >
-                    <img src="news/20251222/2025122311.gif" />
+                    <img src="/resource/news/20251222/2025122311.gif" />
                   </a>
                   The positioning of ocean eddies this year is quite similar to last year. More specifically,
                   <br />
@@ -194,7 +663,7 @@ export const News = () => {
                   adverse current. This was the situation last year - see the still below or re-live December 2024 by
                   viewing this
                   <a
-                    href="https://oceancurrent-beta.aodn.org.au/product/four-hour-sst/sst-filled?region=SNSW&date=2024123102"
+                    href="/product/four-hour-sst/sst-filled?region=SNSW&date=2024123102"
                     target="_blank"
                     rel="noreferrer"
                   >
@@ -209,7 +678,7 @@ export const News = () => {
                   that is presently off Jervis Bay but slipping to the south. It is very likely to give a boost to
                   yachts in deep enough water to be in the current, the edge of which can be seen in a recent
                   <a
-                    href="https://oceancurrent-beta.aodn.org.au/product/four-hour-sst/sst-filled?region=SNSW&date=2025122318"
+                    href="/product/four-hour-sst/sst-filled?region=SNSW&date=2025122318"
                     target="_blank"
                     rel="noreferrer"
                   >
@@ -227,12 +696,12 @@ export const News = () => {
                   &nbsp;&nbsp;5. There is potential for adverse coastal currents off southern Tasmania.
                   <br />
                   <br />
-                  <img src="news/20251222/2024122602.gif" />
+                  <img src="/resource/news/20251222/2024122602.gif" />
                   <br />
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20251217" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="FishSOOP_taking_the_temperature_of_the_coastal_ocean_from_fishing_vessels">
@@ -262,13 +731,13 @@ export const News = () => {
                   observations are mostly (but not exclusively) in waters less than about 200 m deep, so they complement
                   the Argo array perfectly.
                   <a
-                    href="https://oceancurrent.aodn.org.au/product.php?product=snapshot&amp;region=Brisbane2&amp;date=20251207040000&amp;rtype=DR"
+                    href="/product/adjusted-sea-level-anomaly/sst?region=Brisbane2&date=2025120704"
                     target="_blank"
                     rel="noreferrer"
                   >
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20251217/FishSOOP_fig1.gif"
+                      src="/resource/news/20251217/FishSOOP_fig1.gif"
                       style={{ height: '462px', width: '350px' }}
                     />
                   </a>
@@ -277,7 +746,7 @@ export const News = () => {
                   <br />
                   The FishSOOP program nets very many observations, but they aren't everywhere. You have four ways of
                   seeing if there are any in your region of interest. Initially, you should browse our&nbsp;
-                  <a href="https://oceancurrent.aodn.org.au/fishsoop/index.html" target="_blank" rel="noreferrer">
+                  <a href="/product/fish-soop/regional-profiles" target="_blank" rel="noreferrer">
                     FishSOOP&nbsp;landing page
                   </a>
                   &nbsp;(linked from our home page), where there is a Data Finder, explanatory material, and some use
@@ -292,7 +761,7 @@ export const News = () => {
                   astonished to see large numbers of sharks and dolphins feasting on 'bait balls' in waters normally
                   full of surfers. Satellite imagery showed where cold water was coming to the surface at the coast (
                   <a
-                    href="https://oceancurrent.aodn.org.au/product.php?product=snapshot&amp;region=Brisbane2&amp;date=20251207040000&amp;rtype=DR"
+                    href="/product/adjusted-sea-level-anomaly/sst?region=Brisbane2&date=2025120704"
                     target="_blank"
                     rel="noreferrer"
                   >
@@ -300,7 +769,7 @@ export const News = () => {
                   </a>
                   ), while some FishSOOP data showed that on&nbsp;
                   <a
-                    href="https://oceancurrent.aodn.org.au/fishsoop_php/fsa.php?region=NNSW&amp;date=20251207"
+                    href="/product/fish-soop/regional-profiles?region=NNSW&date=20251207"
                     target="_blank"
                     rel="noreferrer"
                   >
@@ -317,7 +786,7 @@ export const News = () => {
                   : cold water is normally submerged (because it is dense) and is high in nutrient (long story). If
                   something brings it up to the sun-lit waters, the phytoplankton can grow (see the&nbsp;
                   <a
-                    href="https://oceancurrent-beta.aodn.org.au/product/ocean-colour/chl-a?region=Brisbane2&date=2025121004"
+                    href="/product/ocean-colour/chl-a?region=Brisbane2&date=2025121004"
                     target="_blank"
                     rel="noreferrer"
                   >
@@ -329,7 +798,7 @@ export const News = () => {
                   Australian Current, proximity to a cold-core eddy east of the current, and north-easterly winds (which
                   reduce sea level at the coast - see the&nbsp;
                   <a
-                    href="https://oceancurrent.aodn.org.au/product.php?product=swot&amp;region=Brisbane2&amp;date=20251210161338&amp;rtype=DR"
+                    href="/product/swot-gsla/ssh?region=Brisbane2&date=20251210161338"
                     target="_blank"
                     rel="noreferrer"
                   >
@@ -344,32 +813,32 @@ export const News = () => {
                   <br />
                   <br />
                   <a
-                    href="https://oceancurrent.aodn.org.au/fishsoop_php/fsa.php?region=NNSW&amp;date=20251207"
+                    href="/product/fish-soop/regional-profiles?region=NNSW&date=20251207"
                     target="_blank"
                     rel="noreferrer"
                   >
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20251217/FishSOOP_fig3_4_combined.png"
+                      src="/resource/news/20251217/FishSOOP_fig3_4_combined.png"
                       style={{ height: '1019px', width: '900px' }}
                     />
                   </a>
                   <br />
                   <a
-                    href="https://oceancurrent.aodn.org.au/product.php?product=swot&amp;region=Brisbane2&amp;date=20251210161338&amp;rtype=DR"
+                    href="/product/swot-gsla/ssh?region=Brisbane2&date=20251210161338"
                     target="_blank"
                     rel="noreferrer"
                   >
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20251217/FishSOOP_fig2.png"
+                      src="/resource/news/20251217/FishSOOP_fig2.png"
                       style={{ height: '500px', width: '700px' }}
                     />
                   </a>
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20251003" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Adjusting_the_lenses_in_the_ocean">
@@ -389,21 +858,17 @@ export const News = () => {
 
               <div className="rounded-b bg-white p-4">
                 <p>
-                  <a
-                    href="https://oceancurrent.aodn.org.au/product.php?product=swot.SSH&amp;region=CLeeu&amp;date=20240501012721&amp;rtype=DR"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
+                  <a href="/product/swot-gsla/ssh?region=CLeeu&date=20240501012721" target="_blank" rel="noreferrer">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20251003/Picture1swot.png"
+                      src="/resource/news/20251003/Picture1swot.png"
                       style={{ height: '457px', width: '350px' }}
                     />
                   </a>
                   <br />
                   Whenever we see&nbsp;
                   <a
-                    href="https://oceancurrent.aodn.org.au/#Maps_of_sea_level_and_surface_currents_like_you_ve_never_seen_before"
+                    href="/news#Maps_of_sea_level_and_surface_currents_like_you_ve_never_seen_before"
                     target="_blank"
                     className="anchor"
                     rel="noreferrer"
@@ -416,7 +881,7 @@ export const News = () => {
                   mesoscale features (i.e., length scales larger than 100 km) like the eddies from the East Australian
                   Current and the Leeuwin Current.&nbsp;
                   <a
-                    href="https://oceancurrent.aodn.org.au/#SWOT_A_new_type_of_satellite_altimeter_now_in_orbit"
+                    href="/news#SWOT_A_new_type_of_satellite_altimeter_now_in_orbit"
                     target="_blank"
                     className="anchor"
                     rel="noreferrer"
@@ -426,7 +891,7 @@ export const News = () => {
                   &nbsp;has given us more information about the shape and intensity of these features, shown us what's
                   between those eddies – smaller scale fronts and sub-mesoscale eddies – and&nbsp;
                   <a
-                    href="https://oceancurrent.aodn.org.au/#Is_wide_swath_altimetry_useful_for_coastal_applications"
+                    href="/news#Is_wide_swath_altimetry_useful_for_coastal_applications"
                     target="_blank"
                     className="anchor"
                     rel="noreferrer"
@@ -466,14 +931,10 @@ export const News = () => {
                   result, we have SSH values ranging from negative to positive, making it easier for us to see the
                   features with variable SSH in the map (e.g., eddies, fronts, coastal SSH changes).
                   <br />
-                  <a
-                    href="https://oceancurrent.aodn.org.au/product.php?product=swot.MDTCMEMS&amp;region=Perth&amp;date=20250813120000&amp;rtype=DR/"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
+                  <a href="/product/swot-gsla/mdt?region=Perth" target="_blank" rel="noreferrer">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20251003/Picture2swot.png"
+                      src="/resource/news/20251003/Picture2swot.png"
                       style={{ height: '420px', width: '350px' }}
                     />
                   </a>
@@ -507,7 +968,7 @@ export const News = () => {
                   <br />
                   <br />
                   <a
-                    href="https://oceancurrent.aodn.org.au/product.php?product=swot.SSH&amp;region=Brisbane2&amp;date=20240305074927&amp;rtype=DR"
+                    href="/product/swot-gsla/ssh?region=Brisbane2&date=20240305074927"
                     target="_blank"
                     rel="noreferrer"
                   >
@@ -517,34 +978,22 @@ export const News = () => {
                   <br />
                   &nbsp;
                   <br />
-                  <a
-                    href="https://oceancurrent.aodn.org.au/product.php?product=swot.SSH&amp;region=Tas&amp;date=20230910120000&amp;rtype=DR"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
+                  <a href="/product/swot-gsla/ssh?region=Tas&date=20230910120000" target="_blank" rel="noreferrer">
                     Tiny cyclonic eddies south of Tasmania, with drifters
                   </a>
                   <br />
                   <br />
-                  <a
-                    href="https://oceancurrent.aodn.org.au/product.php?product=swot.SSH&amp;region=AlbEsp&amp;date=20250722033549&amp;rtype=DR"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
+                  <a href="/product/swot-gsla/ssh?region=AlbEsp&date=20250722033549" target="_blank" rel="noreferrer">
                     Several small eddies grouped off Albany (WA)
                   </a>
                   <br />
                   <br />
                   <img
                     alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20251003/Picture3swot.png"
+                    src="/resource/news/20251003/Picture3swot.png"
                     style={{ height: '493px', width: '600px' }}
                   />
-                  <a
-                    href="https://oceancurrent.aodn.org.au/product.php?product=swot.SSH&amp;region=SGBR&amp;date=20250625181233&amp;rtype=DR"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
+                  <a href="/product/swot-gsla/ssh?region=SGBR&date=20250625181233" target="_blank" rel="noreferrer">
                     Drifter following a 50 km-diameter anticyclonic eddy off QLD (the eddy is not evident in the gridded
                     SSH product)
                   </a>
@@ -552,7 +1001,7 @@ export const News = () => {
                   &nbsp;
                   <br />
                   <a
-                    href="https://oceancurrent.aodn.org.au/product.php?product=swot.SSH&amp;region=LordHoweS&amp;date=20231222191124&amp;rtype=DR"
+                    href="/product/swot-gsla/ssh?region=LordHoweS&date=20231222191124"
                     target="_blank"
                     rel="noreferrer"
                   >
@@ -561,22 +1010,14 @@ export const News = () => {
                   <br />
                   &nbsp;
                   <br />
-                  <a
-                    href="https://oceancurrent.aodn.org.au/product.php?product=swot.SSH&amp;region=JBGulf&amp;date=20250119120000&amp;rtype=DR"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
+                  <a href="/product/swot-gsla/ssh?region=JBGulf&date=20250119120000" target="_blank" rel="noreferrer">
                     Improved SSH measurements off the Joseph Bonaparte Gulf. The gridded SSH product has a stationary
                     cyclonic eddy off the Gulf, likely resultant from an interpolation artefact
                   </a>
                   <br />
                   &nbsp;
                   <br />
-                  <a
-                    href="https://oceancurrent.aodn.org.au/product.php?product=swot.SSH&amp;region=RechEyre&amp;date=20240109173750&amp;rtype=DR"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
+                  <a href="/product/swot-gsla/ssh?region=RechEyre&date=20240109173750" target="_blank" rel="noreferrer">
                     SSH in-shelf gradient, with low SSH off Coffin Bay. Another example of SWOT showing in-shelf
                     features that were not resolved in the gridded SL
                   </a>
@@ -586,7 +1027,7 @@ export const News = () => {
                   Re-sampling of a small cyclonic eddy (157°E,34.5°S) over 12 hours, quantifying the decay in eddy
                   amplitude and change in shape (
                   <a
-                    href="https://oceancurrent.aodn.org.au/product.php?product=swot.SSH&amp;region=LordHoweS&amp;date=20250625181233&amp;rtype=DR"
+                    href="/product/swot-gsla/ssh?region=LordHoweS&date=20250625181233"
                     target="_blank"
                     rel="noreferrer"
                   >
@@ -594,7 +1035,7 @@ export const News = () => {
                   </a>
                   &nbsp;and&nbsp;
                   <a
-                    href="https://oceancurrent.aodn.org.au/product.php?product=swot.SSH&amp;region=LordHoweS&amp;date=20250626050514&amp;rtype=DR"
+                    href="/product/swot-gsla/ssh?region=LordHoweS&date=20250626050514"
                     target="_blank"
                     rel="noreferrer"
                   >
@@ -603,22 +1044,14 @@ export const News = () => {
                   )<br />
                   &nbsp;
                   <br />
-                  <a
-                    href="https://oceancurrent.aodn.org.au/product.php?product=swot.SSH&amp;region=NGBR&amp;date=20250814120000&amp;rtype=DR"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
+                  <a href="/product/swot-gsla/ssh?region=NGBR&date=20250814120000" target="_blank" rel="noreferrer">
                     Data to the west of Torres Strait
                   </a>
                   , a region not included in the gridded SL product
                   <br />
                   &nbsp;
                   <br />
-                  <a
-                    href="https://oceancurrent.aodn.org.au/product.php?product=swot.SSH&amp;region=Perth&amp;date=20250813120000&amp;rtype=DR"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
+                  <a href="/product/swot-gsla/ssh?region=Perth&date=20250813120000" target="_blank" rel="noreferrer">
                     Beautiful eddy field off WA
                   </a>
                   <br />
@@ -626,7 +1059,7 @@ export const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20250901" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="An_eddy_amp_float_combo_in_the_Great_Australian_Bight">
@@ -646,18 +1079,12 @@ export const News = () => {
 
               <div className="rounded-b bg-white p-4">
                 <p>
-                  <img
-                    alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20250901/Picture1.png"
-                    style={{ height: '711px', width: '500px' }}
-                  />
+                  <img alt="" src="/resource/news/20250901/Picture1.png" style={{ height: '711px', width: '500px' }} />
                   <br />
                   An Argo float (WMO ID&nbsp;<strong>3902460</strong>) has been trapped in an anticyclonic eddy
                   propagating through the Great Australian Bight for over one year to date (Figure 1). The float was
                   first entrained by the eddy in 7 August 2024 (
-                  <a href="https://oceancurrent-beta.aodn.org.au/product/argo?wmoid=3902460&cycle=60&depth=0-2000m&date=20240807">
-                    cycle 60
-                  </a>
+                  <a href="/product/argo?wmoid=3902460&cycle=60&depth=0-2000m&date=20240807">cycle 60</a>
                   , Fig 2a) and did three full loops at the eddy periphery before settling into the eddy core (Fig 2a,
                   float track in red). Since entraining the float, the eddy moved westwards, from 130.8°E, 36.2°S to
                   120.2°E, 37.2°S, at a speed of ~3 km per day.
@@ -666,24 +1093,18 @@ export const News = () => {
                   <br />
                   Over the past year, the float measured 37 profiles (one every 10 days) of temperature (T) and salinity
                   (S), with some of these profiles having an interesting pattern. On&nbsp;
-                  <a href="https://oceancurrent-beta.aodn.org.au/product/argo?wmoid=3902460&cycle=65&depth=0-2000m&date=20240927">
-                    27 Sep 2024
-                  </a>
+                  <a href="/product/argo?wmoid=3902460&cycle=65&depth=0-2000m&date=20240927">27 Sep 2024</a>
                   &nbsp;(cycle 65, Fig 2d), for example, the float measured a mid-depth T anomaly maximum at ~900 m,
                   with waters 1°C warmer than the satellite-adjusted climatology. Mid-depth anomalies become more
                   evident as the eddy propagates, and some of the T and S profiles have a 'staircase' pattern, evident
                   in&nbsp;
-                  <a href="https://oceancurrent-beta.aodn.org.au/product/argo?wmoid=3902460&cycle=83&depth=0-2000m&date=20250330">
-                    cycle 83
-                  </a>
+                  <a href="/product/argo?wmoid=3902460&cycle=83&depth=0-2000m&date=20250330">cycle 83</a>
                   &nbsp;(Fig 2b), with large anomalies at 350 and 700-950 m. This and later cycles also show high values
                   of T and S&nbsp;&nbsp;well mixed in the top 60 m (top-400 m zoomed in&nbsp;
-                  <a href="https://oceancurrent-beta.aodn.org.au/product/argo?wmoid=3902460&cycle=83&depth=0-400m&date=20250330">
-                    here
-                  </a>
+                  <a href="/product/argo?wmoid=3902460&cycle=83&depth=0-400m&date=20250330">here</a>
                   ). This warm and salty mixed layer indicates the entrainment of coastal waters in the near-surface of
                   the eddy. Maps of&nbsp;
-                  <a href="https://oceancurrent-beta.aodn.org.au/product/six-day-sst/sst?wmoid=3902460&cycle=82&date=20250313&region=AlbEsp">
+                  <a href="/product/six-day-sst/sst?wmoid=3902460&cycle=82&date=20250313&region=AlbEsp">
                     SST from March
                   </a>
                   , 2 weeks before cycle 83, show a filament of warm water extending from the coast to the open ocean in
@@ -693,10 +1114,7 @@ export const News = () => {
                   <br />
                   The mid-depth maxima in T and S measured within the eddy are similar to the ones we've described
                   before in&nbsp;
-                  <a
-                    href="https://oceancurrent.aodn.org.au/#Argo_Observed_Bass_Strait_Water_Off_Central_New_South_Wales"
-                    className="anchor"
-                  >
+                  <a href="/news#Argo_Observed_Bass_Strait_Water_Off_Central_New_South_Wales" className="anchor">
                     eddies in the Tasman Sea
                   </a>
                   . The profiles suggest that the eddy that trapped this float is a lense – an eddy that had its core
@@ -707,7 +1125,7 @@ export const News = () => {
                   Lense-type eddies are observed in maps of adj. SLA, but often don't have a SST signature. Fig 1
                   confirms that this eddy is indeed a lense: the eddy keeps a strong SLA signal and often a well defined
                   shape (
-                  <a href="https://oceancurrent.aodn.org.au/product.php?product=swot&amp;region=RechEyre&amp;date=20240928010208&amp;rtype=DR">
+                  <a href="/product/swot-gsla/ssh?region=RechEyre&date=20240928010208">
                     Fig 1a, beautifully captured by SWOT
                   </a>
                   ), with no clear signal in SST maps (Fig 1b). We see this eddy in the Adj. SLA maps because the eddy
@@ -720,18 +1138,14 @@ export const News = () => {
                   &nbsp;
                   <br />
                   Last month, the eddy from our combo merged with another anticyclonic eddy. SWOT took a snapshot of
-                  <a href="https://oceancurrent.aodn.org.au/product.php?product=swot&amp;region=AlbEsp&amp;date=20250721033518&amp;rtype=DR">
+                  <a href="/product/swot-gsla/ssh?region=AlbEsp&date=20250721033518">
                     the two eddies right before the merge
                   </a>
                   (Fig 3a), and IMOS-OceanCurrent adj. SLA maps show us the merge happening over 3 days (Fig 3b-d).
                   There wasn't a distinct change in the T and S profiles measured&nbsp;
-                  <a href="https://oceancurrent-beta.aodn.org.au/product/argo?wmoid=3902460&cycle=83&depth=0-2000m&date=20250330">
-                    before
-                  </a>
+                  <a href="/product/argo?wmoid=3902460&cycle=83&depth=0-2000m&date=20250330">before</a>
                   &nbsp;and&nbsp;
-                  <a href="https://oceancurrent-beta.aodn.org.au/product/argo?wmoid=3902460&cycle=84&depth=0-2000m&date=20250409">
-                    after
-                  </a>
+                  <a href="/product/argo?wmoid=3902460&cycle=84&depth=0-2000m&date=20250409">after</a>
                   &nbsp;the merge.
                   <br />
                   &nbsp;
@@ -739,9 +1153,9 @@ export const News = () => {
                   Where did this eddy come from?&nbsp;&nbsp;Clicking backwards in time in our adj. SLA maps will give
                   you the answer.&nbsp;&nbsp;Our guess is that it came from the Tasman Sea, like the other eddies that
                   follow the&nbsp;
-                  <a href="https://oceancurrent-beta.aodn.org.au/news#Tracking_EAC_warm_core_eddies">'Eddy Avenue'</a>
+                  <a href="/news#Tracking_EAC_warm_core_eddies">'Eddy Avenue'</a>
                   &nbsp;from the EAC separation region, take a&nbsp;
-                  <a href="https://oceancurrent.aodn.org.au/#Tracking_EAC_warm_core_eddies" className="anchor">
+                  <a href="/news#Tracking_EAC_warm_core_eddies" className="anchor">
                     turn westwards south of Tasmania, and keep going
                   </a>
                   &nbsp;- often entrapping things along the way, like this Argo float.
@@ -749,19 +1163,15 @@ export const News = () => {
                   <br />
                   <img
                     alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20250901/Picture2_2.png"
+                    src="/resource/news/20250901/Picture2_2.png"
                     style={{ height: '507px', width: '800px' }}
                   />
                   <br />
-                  <img
-                    alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20250901/Picture3.png"
-                    style={{ height: '468px', width: '600px' }}
-                  />
+                  <img alt="" src="/resource/news/20250901/Picture3.png" style={{ height: '468px', width: '600px' }} />
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20250531" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Cryptic_upwelling_off_Western_Australia">
@@ -786,16 +1196,12 @@ export const News = () => {
                   has successfully retrieved the data from the&nbsp;instruments in the mooring array off Western
                   Australia (WA).&nbsp;
                   <br />
-                  <img
-                    alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20250531/fig1.png"
-                    style={{ height: '379px', width: '600px' }}
-                  />
+                  <img alt="" src="/resource/news/20250531/fig1.png" style={{ height: '379px', width: '600px' }} />
                   <br />
                   An exceptional subsurface cooling event that occurred from early January to late March 2024, at 40-160
                   m depths (Figure 1, red box) was recorded by the instruments at the WATR20 mooring (200 m depth;
                   Figure 2). This event was marked by&nbsp;
-                  <a href="https://oceancurrent.aodn.org.au/timeseries/ANMN_P51/WATR20/zt/WATR20-2312-Signature100-194_zt.html">
+                  <a href="/product/current-meters/moored-instrument-array?deploymentPlot=WATR20&region=06_Perth">
                     temperatures as low as 12oC in January, at 200 m
                   </a>
                   , with monthly averaged temperature anomalies being about 3°C cooler than climatology (Figure 1b,
@@ -807,23 +1213,14 @@ export const News = () => {
                   the summer peaks of the extreme&nbsp;<a href="https://ggweather.com/enso/oni.htm">2015-16 El Niño</a>
                   &nbsp;and the weak 2018-19 El Niño.&nbsp;
                   <br />
-                  <a href="https://oceancurrent.aodn.org.au/timeseries/ANMN_P51/mapst/06_Perth_vmean_1.html">
-                    <img
-                      alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20250531/fig2.png"
-                      style={{ height: '394px', width: '400px' }}
-                    />
+                  <a href="/product/current-meters/moored-instrument-array?depth=1&property=vmean&region=06_Perth&date=0000&deploymentPlot=">
+                    <img alt="" src="/resource/news/20250531/fig2.png" style={{ height: '394px', width: '400px' }} />
                   </a>
                   <br />
                   The 2024 subsurface cooling event was also sampled during a glider survey a bit farther north, off Two
                   Rocks, from 26 to 30 January 2024 (fast forward from&nbsp;
-                  <a href="https://oceancurrent.aodn.org.au/gliders/4day.php?link=TwoRocks20240115_4d/2024012800.html">
-                    here
-                  </a>
-                  , or click&nbsp;
-                  <a href="https://oceancurrent.aodn.org.au/gliders/4day.php?link=TwoRocks20240115_30d/latest.html">
-                    here for the entire glider track
-                  </a>
+                  <a href={gliderProfileHref('TwoRocks20240115@5.01', '4d', '2024012800')}>here</a>, or click&nbsp;
+                  <a href={gliderProfileHref('TwoRocks20240115@5.01', '30d')}>here for the entire glider track</a>
                   ). The glider measurements from 27-29 January (Figure 3) show bottom waters cooler than 18oC
                   encroaching upon the shelf, but not reaching the surface, and high values of chlorophyll-<em>a</em>
                   &nbsp;concentration.
@@ -832,7 +1229,7 @@ export const News = () => {
                   Despite the mooring measurements showing cold temperatures on the shelf for around three months,
                   negative sea surface temperature anomalies off the southern WA coast were only seen in satellite data
                   from 20/Jan to 18/Feb,&nbsp;
-                  <a href="https://oceancurrent-beta.aodn.org.au/product/six-day-sst/sst?wmoid=3902460&cycle=84&date=20240206&region=Perth">
+                  <a href="/product/six-day-sst/sst?wmoid=3902460&cycle=84&date=20240206&region=Perth">
                     peaking on 6/Feb
                   </a>
                   . These conditions characterise a&nbsp;
@@ -850,7 +1247,7 @@ export const News = () => {
                   <br />
                   <img
                     alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20250531/fig3.png"
+                    src="/resource/news/20250531/fig3.png"
                     style={{ borderStyle: 'solid', borderWidth: '0px', height: '413px', width: '450px' }}
                   />
                   For now, we are unsure what caused this cold event at the mooring site.
@@ -881,7 +1278,7 @@ export const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20250331" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="TC_Alfred_rsquo_s_imprint_in_the_deep_ocean">
@@ -904,7 +1301,7 @@ export const News = () => {
                   <br />
                   <img
                     alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20250331/Fig1_TCAlfred_1.png"
+                    src="/resource/news/20250331/Fig1_TCAlfred_1.png"
                     style={{ height: '599px', width: '350px' }}
                   />
                   <br />
@@ -927,7 +1324,7 @@ export const News = () => {
                   You can see the closed contours isobars&nbsp;(lines of same atmospheric pressure)&nbsp;&nbsp;forming a
                   coherent feature centred at 153.5°E, 13.5°S on the&nbsp;23 Feb, that then moves southward over the
                   following week (click forward on the maps,
-                  <a href="https://oceancurrent-beta.aodn.org.au/product/adjusted-sea-level-anomaly/sla?wmoid=3902460&cycle=84&date=20250223&region=NE">
+                  <a href="/product/adjusted-sea-level-anomaly/sla?wmoid=3902460&cycle=84&date=20250223&region=NE">
                     from 23 Feb
                   </a>
                   ).
@@ -943,14 +1340,14 @@ export const News = () => {
                   <br />
                   <img
                     alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20250331/Fig2_TCAlfred_2.png"
+                    src="/resource/news/20250331/Fig2_TCAlfred_2.png"
                     style={{ height: '577px', width: '850px' }}
                   />
                   <strong>Surface&nbsp;waves</strong>
                   <br />
                   Cyclones also leave an imprint in the ocean by transferring energy to the ocean through wind friction,
                   forming waves. Surface waves below TC Alfred were over 8 m high, as shown in our&nbsp;
-                  <a href="https://oceancurrent-beta.aodn.org.au/product/surface-waves/wave?region=Au&date=2025030112">
+                  <a href="/product/surface-waves/wave?region=Au&date=2025030112">
                     surface wave maps from 1st&nbsp;March
                   </a>
                   &nbsp;– read more about TC Alfred and surface waves at the&nbsp;
@@ -964,9 +1361,7 @@ export const News = () => {
                   TC Alfred drew heat from the ocean as it moved and intensified, cooling the sea surface temperature on
                   its wake. There was a ~2°C drop in waters of the Coral Sea between&nbsp;22 February&nbsp;and&nbsp;2
                   March&nbsp;(Figure 3). The cooler patch of water after the TC passing is even clearer in maps of&nbsp;
-                  <a href="https://oceancurrent-beta.aodn.org.au/product/six-day-sst/sst-anomaly?region=NE&date=20250302">
-                    SST anomalies
-                  </a>
+                  <a href="/product/six-day-sst/sst-anomaly?region=NE&date=20250302">SST anomalies</a>
                   .&nbsp;
                   <br />
                   &nbsp;
@@ -979,11 +1374,11 @@ export const News = () => {
                   <strong>Sub-surface temperature and salinity</strong>
                   <br />
                   An&nbsp;
-                  <a href="https://oceancurrent-beta.aodn.org.au/product/argo?wmoid=5905569&cycle=26&depth=0-2000m&date=20250304">
+                  <a href="/product/argo?wmoid=5905569&cycle=26&depth=0-2000m&date=20250304">
                     Argo float surfaced right below the cyclone on the 4th&nbsp;of March
                   </a>
                   &nbsp;(red box in Figure 2). We can compare its measurements to the measurements taken by a&nbsp;
-                  <a href="https://oceancurrent-beta.aodn.org.au/product/argo?wmoid=5905663&cycle=235&depth=0-2000m&date=20250303">
+                  <a href="/product/argo?wmoid=5905663&cycle=235&depth=0-2000m&date=20250303">
                     nearby float at the same location, but before the cyclone passed
                   </a>
                   &nbsp;(blue box in Figure 2).
@@ -1016,13 +1411,13 @@ export const News = () => {
                   <br />
                   <img
                     alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20250331/Fig3_TCAlfred.png"
+                    src="/resource/news/20250331/Fig3_TCAlfred.png"
                     style={{ height: '523px', width: '875px' }}
                   />
                   <br />
                   <img
                     alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20250331/Fig4_TCAlfred_1.png"
+                    src="/resource/news/20250331/Fig4_TCAlfred_1.png"
                     style={{ height: '586px', width: '400px' }}
                   />
                   <br />
@@ -1030,7 +1425,7 @@ export const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20250130" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Marine_Heatwave_off_WA">
@@ -1049,12 +1444,8 @@ export const News = () => {
               </div>
 
               <div className="rounded-b bg-white p-4">
-                <a href="https://oceancurrent.aodn.org.au/product.php?product=daily&amp;region=NingLeeu&amp;date=20250122093814&amp;rtype=DR">
-                  <img
-                    alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20250130/fig1_2.png"
-                    style={{ height: '584px', width: '300px' }}
-                  />
+                <a href="/product/six-day-sst/sst?region=NingLeeu&date=20250122">
+                  <img alt="" src="/resource/news/20250130/fig1_2.png" style={{ height: '584px', width: '300px' }} />
                 </a>
                 <p>
                   The ocean off Western Australia is extremely hot right now (Figure 1). The monthly sea surface
@@ -1072,26 +1463,18 @@ export const News = () => {
                   exceeded 2°C above the seasonal mean (i.e., the average temperature for that time of the year, at that
                   location). In that region, by December, the temperature was 3°C over the seasonal mean at the sea
                   surface (Figure 3b), and 26°C waters were observed down to 100 metres by&nbsp;
-                  <a href="https://oceancurrent.aodn.org.au/gliders/4day.php?link=Onslow20241119_12d/2024120400.html">
-                    a glider off Onslow
-                  </a>
+                  <a href={gliderProfileHref('Onslow20241119@5.01', '12d', '2024120400')}>a glider off Onslow</a>
                   . An intense Leeuwin Current, acompannied by&nbsp;strong winds from&nbsp;tropical cyclone Sean,
                   carried that hot water southward along the WA shelf break&nbsp;(Figure 3b, c).
                   <br />
                   <br />
                   Ocean temperatures within the Leeuwin current were up to 3°C above the seasonal mean (Figure 3c) near
                   the surface. These anomalously high temperatures extended from the surface to&nbsp;
-                  <a href="https://oceancurrent.aodn.org.au/profiles/cycle.php?wmoid=1902049&amp;cycle=167&amp;depth=0">
-                    400 m off Shark Bay
-                  </a>
+                  <a href="/product/argo?wmoid=1902049&cycle=167&depth=0-2000m">400 m off Shark Bay</a>
                   &nbsp;(25oS) and to&nbsp;
-                  <a href="https://oceancurrent.aodn.org.au/profiles/cycle.php?wmoid=5905578&amp;cycle=12&amp;depth=0">
-                    800 m off Jurien
-                  </a>
+                  <a href="/product/argo?wmoid=5905578&cycle=12&depth=0-2000m">800 m off Jurien</a>
                   &nbsp;(30°S), as shown by Argo floats sampling the Leeuwin Current and its eddies.&nbsp;
-                  <a href="https://oceancurrent.aodn.org.au/profiles/cycle.php?wmoid=5905531&amp;cycle=93.&amp;depth=1">
-                    Outside of the Leeuwin current
-                  </a>
+                  <a href="/product/argo?wmoid=5905531&cycle=93&depth=0-400m">Outside of the Leeuwin current</a>
                   , however, sub-surface temperatures are still within the climatological mean.
                   <br />
                   <br />
@@ -1100,13 +1483,9 @@ export const News = () => {
                   <a href="https://imos.org.au/facility/ocean-gliders/event-based-sampling">Event-based</a>
                   &nbsp;facilities have deployed three gliders to monitor this MHW. One glider is currently off Perth
                   doing a routine on-off shelf transect, and two other were&nbsp;deployed off Onslow,
-                  <a href="https://oceancurrent.aodn.org.au/gliders/4day.php?link=Onslow20250129_nrt_4d/latest.html">
-                    one
-                  </a>
+                  <a href={gliderProfileHref('Onslow20250129@5.01', '4d')}>one</a>
                   doing on-off shelf transects, and
-                  <a href="https://oceancurrent.aodn.org.au/gliders/4day.php?link=Ningaloo20250129_nrt_4d/latest.html">
-                    the other
-                  </a>
+                  <a href={gliderProfileHref('Ningaloo20250129@5.01', '4d')}>the other</a>
                   sampling southward along the Ningaloo Coast to be collected in Shark Bay.
                   <br />
                   <br />
@@ -1127,28 +1506,20 @@ export const News = () => {
                   <br />
                   The SST in some regions off WA were exceeding the range we had set in our maps. We have now changed
                   the range of the colourbar in&nbsp;
-                  <a href="https://oceancurrent.aodn.org.au/product.php?product=snapshot&amp;region=Rowley&amp;date=20250103050000&amp;rtype=DR">
+                  <a href="/product/adjusted-sea-level-anomaly/sst?region=Rowley&date=2025010305">
                     some of our regions
                   </a>
                   &nbsp;off WA for better visualization.
                   <br />
-                  <a href="https://oceancurrent.aodn.org.au/product.php?product=ssta&amp;region=NWS&amp;date=20250131011809&amp;rtype=DR">
-                    <img
-                      alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20250130/Fig2_1.png"
-                      style={{ height: '606px', width: '700px' }}
-                    />
+                  <a href="/product/six-day-sst/timeseries?region=NWS">
+                    <img alt="" src="/resource/news/20250130/Fig2_1.png" style={{ height: '606px', width: '700px' }} />
                   </a>
                   <br />
-                  <img
-                    alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20250130/Fig3.png"
-                    style={{ height: '443px', width: '700px' }}
-                  />
+                  <img alt="" src="/resource/news/20250130/Fig3.png" style={{ height: '443px', width: '700px' }} />
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20241220" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Sydney_to_Hobart_outlook">
@@ -1170,7 +1541,7 @@ export const News = () => {
                 <p>
                   <img
                     alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20241220/2024121605.gif"
+                    src="/resource/news/20241220/2024121605.gif"
                     style={{ height: '342px', width: '300px' }}
                   />
                   It is an upside-down year, with unusually strong currents off Tasmania&nbsp;and unusually weak
@@ -1192,7 +1563,7 @@ export const News = () => {
                 <p>
                   <img
                     alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20241220/2024121414.gif"
+                    src="/resource/news/20241220/2024121414.gif"
                     style={{ height: '276px', width: '300px' }}
                   />
                 </p>
@@ -1200,10 +1571,7 @@ export const News = () => {
                   The same cannot be said about the Tasmanian leg. The warm-core eddy there now has been in place since
                   July, when it was responsible for the surface water temperature setting new records. An Argo float
                   sampled this eddy on
-                  <a
-                    href="https://oceancurrent.aodn.org.au/profiles/cycle.php?wmoid=5905513&amp;cycle=93&amp;depth=0"
-                    target="blank"
-                  >
+                  <a href="/product/argo?wmoid=5905513&cycle=93&depth=0-2000m" target="blank">
                     11 Dec
                   </a>
                   , finding water an astonishing 5 degrees warmer than usual at 500m and beyond. Depending on the wind,
@@ -1211,16 +1579,16 @@ export const News = () => {
                   <br />
                   <img
                     alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20241220/20241211_5905513_93.gif"
+                    src="/resource/news/20241220/20241211_5905513_93.gif"
                     style={{ height: '193px', width: '300px' }}
                   />
                 </p>
                 <p>
                   Click to expand:
-                  <a href="SNSW_chl/2024121605.gif" target="blank">
+                  <a href="/resource/SNSW_chl/2024121605.gif" target="blank">
                     Fig 1,{' '}
                   </a>
-                  <a href="TasE/2024121414.gif" target="blank">
+                  <a href="/resource/TasE/2024121414.gif" target="blank">
                     Fig 2
                   </a>
                 </p>
@@ -1234,7 +1602,7 @@ export const News = () => {
                     <br />
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20241220/2024122322.gif"
+                      src="/resource/news/20241220/2024122322.gif"
                       style={{ height: '445px', width: '390px' }}
                     />
                   </li>
@@ -1245,7 +1613,7 @@ export const News = () => {
                     on 12 Dec.
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20241220/2024121203.gif"
+                      src="/resource/news/20241220/2024121203.gif"
                       style={{ height: '445px', width: '390px' }}
                     />
                     <br />
@@ -1269,7 +1637,7 @@ export const News = () => {
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20240917" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Rogue_waves_battering_Southern_Australia">
@@ -1299,14 +1667,14 @@ export const News = () => {
                   &nbsp;
                   <br />
                   Thanks to a newly added feature in our&nbsp;
-                  <a href="https://oceancurrent.aodn.org.au/waves/waves3.php">Surface Waves maps</a>, we are now able to
-                  visualise and examine time series of wave characteristics collected by the Australian wave buoys from
-                  01 Jun 2024 - it's as simple as clicking a wave buoy symbol on the Surface wave map.
+                  <a href="/product/surface-waves/wave?region=Au">Surface Waves maps</a>, we are now able to visualise
+                  and examine time series of wave characteristics collected by the Australian wave buoys from 01 Jun
+                  2024 - it's as simple as clicking a wave buoy symbol on the Surface wave map.
                   <br />
                   &nbsp;
                   <br />
                   Tasmanian West coast has seen persistently high waves during these extremes. The&nbsp;
-                  <a href="https://oceancurrent.aodn.org.au/waves/waves3ts.php?region=Cape_Sorell&amp;date=20240828120000">
+                  <a href="/product/surface-waves/buoy-timeseries?region=Cape_Sorell&date=2024082812">
                     Cape Sorell buoy
                   </a>
                   (145E, 42S) recorded significant wave heights close to 8m over a few days over this period and even
@@ -1315,7 +1683,7 @@ export const News = () => {
                   &nbsp;
                   <br />
                   The wave buoys at Cape Sorell and&nbsp;
-                  <a href="https://oceancurrent.aodn.org.au/waves/waves3ts.php?region=Cape_Du_Couedic&amp;date=20240828120000">
+                  <a href="/product/surface-waves/buoy-timeseries?region=Cape_Du_Couedic&date=2024082812">
                     Cape du Couedic
                   </a>
                   &nbsp;(Southwest of Kangaroo Island) captured significant wave heights upwards of 7 m on 28th&nbsp;Aug
@@ -1327,11 +1695,11 @@ export const News = () => {
                   <br />
                   <img
                     alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20240917/rogue_waves.png"
+                    src="/resource/news/20240917/rogue_waves.png"
                     style={{ height: '431px', width: '600px' }}
                   />
                   Clicking on the Cape Sorell buoy symbol on the map shows a remarkable&nbsp;
-                  <a href="https://oceancurrent.aodn.org.au/waves/waves3ts.php?region=Cape_Sorell&amp;date=20240828120000">
+                  <a href="/product/surface-waves/buoy-timeseries?region=Cape_Sorell&date=2024082812">
                     time series of wave data
                   </a>
                   &nbsp;(Figure&nbsp;2) covering several days of this event. The significant wave height consistently
@@ -1360,7 +1728,7 @@ export const News = () => {
                   <br />
                   <img
                     alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20240917/rogue_waves2.png"
+                    src="/resource/news/20240917/rogue_waves2.png"
                     style={{ height: '403px', width: '500px' }}
                   />
                   The user can flick through the time series of wave buoy data, navigate forward or backward in 2-houly
@@ -1374,7 +1742,7 @@ export const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20240828" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Is_wide_swath_altimetry_useful_for_coastal_applications">
@@ -1396,7 +1764,11 @@ export const News = () => {
                 <p>
                   For people interested in using the new, experimental wide-swath altimeter SWOT for coastal
                   applications: we've expanded on our
-                  <a href="./#20240301" target="blank" className="anchor">
+                  <a
+                    href="/news#Maps_of_sea_level_and_surface_currents_like_you_ve_never_seen_before"
+                    target="blank"
+                    className="anchor"
+                  >
                     1 March 2024
                   </a>
                   assessment of this new instrument, bringing in Australia's tide gauge network and the IMOS array of
@@ -1404,12 +1776,15 @@ export const News = () => {
                   SWOT dataset.
                   <img
                     alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20240828/2024030508.gif"
+                    src="/resource/news/20240828/2024030508.gif"
                     style={{ height: '450px', width: '380px' }}
                   />
                 </p>
                 <p>
-                  <a href="/SWOT/L3/PIC0_10/SSP/sla3/Bris-Syd/2024030508.html" target="blank">
+                  <a
+                    href="https://oceancurrent.aodn.org.au/SWOT/L3/PIC0_10/SSP/sla3/Bris-Syd/2024030508.html"
+                    target="blank"
+                  >
                     Fig 1
                   </a>
                   (caption at end of text) shows a comparison of SWOT with tide gauges from Sydney to Tweed Heads on 5
@@ -1426,16 +1801,22 @@ export const News = () => {
                   two closest gauges.
                   <img
                     alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20240828/2024020210.gif"
+                    src="/resource/news/20240828/2024020210.gif"
                     style={{ height: '450px', width: '475px' }}
                   />
                 </p>
                 <p>
-                  <a href="/SWOT/L3/PIC0_10/SSP/slaQQ/sla_timeseries_p1.html" target="blank">
+                  <a
+                    href="https://oceancurrent.aodn.org.au/SWOT/L3/PIC0_10/SSP/slaQQ/sla_timeseries_p1.html"
+                    target="blank"
+                  >
                     Fig. 2a
                   </a>
                   and
-                  <a href="/SWOT/L3/PIC0_10/SSP/slaQQ/sla_timeseries_p2.html" target="blank">
+                  <a
+                    href="https://oceancurrent.aodn.org.au/SWOT/L3/PIC0_10/SSP/slaQQ/sla_timeseries_p2.html"
+                    target="blank"
+                  >
                     b
                   </a>
                   also compare SWOT and tide gauges, but takes a tide gauge perspective, showing time-series of the tide
@@ -1457,7 +1838,10 @@ export const News = () => {
                   alongshore current velocities.
                 </p>
                 <p>
-                  <a href="/SWOT/L3/PIC0_10/SSP/sst6/Sydney/2024020210.html" target="blank">
+                  <a
+                    href="https://oceancurrent.aodn.org.au/SWOT/L3/PIC0_10/SSP/sst6/Sydney/2024020210.html"
+                    target="blank"
+                  >
                     Fig. 3
                   </a>
                   &nbsp;shows an example of a day when the warm (26C) East Australian current flowed strongly (about
@@ -1471,7 +1855,10 @@ export const News = () => {
                 <p>
                   The northern three ADCPs off Bondi, Sydney are called ORS065, SYD100 and SYD140, while the one 20km
                   south off Port Hacking is called PH100. These 4 are often well correlated, as you can see in
-                  <a href="/SWOT/L3/PIC0_10/SSP/slaQQ/ADCP_timeseries_p3_25h_11km_50pc.html" target="blank">
+                  <a
+                    href="https://oceancurrent.aodn.org.au/SWOT/L3/PIC0_10/SSP/slaQQ/ADCP_timeseries_p3_25h_11km_50pc.html"
+                    target="blank"
+                  >
                     Fig. 4c
                   </a>
                   . But looking at the first few days of Feb 2024, we see the big difference between the inner moorings
@@ -1493,20 +1880,26 @@ export const News = () => {
                   averaging stencil is less than for open-water sites. If this number is less than half the potential
                   (open water) maximum, we code the data point red and exclude it from the statistics. For example, the
                   large error on
-                  <a href="/SWOT/L3/PIC0_10/SSP/sp2/Sydney/2023073006.html" target="blank">
+                  <a
+                    href="https://oceancurrent.aodn.org.au/SWOT/L3/PIC0_10/SSP/sp2/Sydney/2023073006.html"
+                    target="blank"
+                  >
                     30 July is seen
                   </a>
                   to be because there were very few postings in the stencil for that overpass.
                 </p>
                 <p>
                   A large error is also seen at CH100 (the site with the highest average speed) on
-                  <a href="/SWOT/L3/PIC0_10/SSP/sp2/Coffs/2024010106.html" target="blank">
+                  <a
+                    href="https://oceancurrent.aodn.org.au/SWOT/L3/PIC0_10/SSP/sp2/Coffs/2024010106.html"
+                    target="blank"
+                  >
                     1 January 2024
                   </a>
                   , when SWOT measured about 1.5m/s but the ADCP reported only 0.9m/s. We cannot explain this large
                   error - the SWOT coverage is good and there is nothing suspicious about the ADCP data (see
                   <a
-                    href="/timeseries/ANMN_P48/CH100/zt/CH100-2309-Sentinel-or-Monitor-Workhorse-ADCP-94p9_zt.html"
+                    href="/product/current-meters/moored-instrument-array?deploymentPlot=CH100&region=11_Coffs"
                     target="blank"
                   >
                     full profile
@@ -1515,7 +1908,10 @@ export const News = () => {
                 </p>
                 <p>
                   Moving to NE Australia (
-                  <a href="/SWOT/L3/PIC0_10/SSP/slaQQ/ADCP_timeseries_p3_25h_11km_50pc.html" target="blank">
+                  <a
+                    href="https://oceancurrent.aodn.org.au/SWOT/L3/PIC0_10/SSP/slaQQ/ADCP_timeseries_p3_25h_11km_50pc.html"
+                    target="blank"
+                  >
                     Fig 4d
                   </a>
                   ) we see that the MAE at GBRCCH (just 100km SE of Broad Sound where tides reach 5m) is just 4cm/s,
@@ -1525,7 +1921,10 @@ export const News = () => {
                   of tidal velocities (up to 50cm/s) from the ADCP observations. The result is that SWOT is able (after
                   some spatial averaging of the 2km postings) to consistently measure weak (non-tidal) currents as well
                   as strong ones (
-                  <a href="/SWOT/L3/PIC0_10/SSP/sp2/SGBR/2023080806.html" target="blank">
+                  <a
+                    href="https://oceancurrent.aodn.org.au/SWOT/L3/PIC0_10/SSP/sp2/SGBR/2023080806.html"
+                    target="blank"
+                  >
                     here at 22.4S, 152E, at least
                   </a>
                   ) with some usable skill. That said, it remains true that the 14cm/s combined MAE of non-tidal
@@ -1594,7 +1993,7 @@ export const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20240715" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Swimmer_saved_by_smart_watch">
@@ -1616,7 +2015,7 @@ export const News = () => {
                 <p>
                   <img
                     alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20240715/n18_2024-07-14_12_35z_-_SST.png"
+                    src="/resource/news/20240715/n18_2024-07-14_12_35z_-_SST.png"
                     style={{ height: '616px', width: '596px' }}
                   />
                   On Saturday 13 July, Byron Bay swimmer Rick Shearman was rescued by helicopter 1km offshore Tallow
@@ -1637,7 +2036,7 @@ export const News = () => {
                   </a>
                   ). We don't think the&nbsp;offshore advection was&nbsp;due to the wave-driven circulation associated
                   with the
-                  <a href="https://oceancurrent.aodn.org.au/waves/waves3.php?date=20240713000000" target="blank">
+                  <a href="/product/surface-waves/wave?region=Au&date=2024071300" target="blank">
                     easterly swell
                   </a>
                   running at the time. At this point, we think the wave-driven rip took Rick far enough offshore to be
@@ -1646,15 +2045,11 @@ export const News = () => {
                   (see the patch of blue in Figure 2 centred at 30S), diverting the EAC away from the
                   shelf.&nbsp;Whatever the reason,&nbsp;Rick might have been about 20km east of Ballina on Sunday if he
                   hadn't been rescued on Saturday. So good thing he had that watch.&nbsp;
-                  <img
-                    alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20240715/20240713.gif"
-                    style={{ height: '400px', width: '625px' }}
-                  />
+                  <img alt="" src="/resource/news/20240715/20240713.gif" style={{ height: '400px', width: '625px' }} />
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20240708" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="_Monster_high_engulfing_the_nation">
@@ -1684,7 +2079,7 @@ export const News = () => {
                   influencing sea level.&nbsp;
                   <img
                     alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20240708/2024070512.gif"
+                    src="/resource/news/20240708/2024070512.gif"
                     style={{ height: '400px', width: '625px' }}
                   />
                   <br />
@@ -1694,34 +2089,25 @@ export const News = () => {
                   tide is the dominant signal, with beating constituents at 12 and 12.5 h period. At that location, the
                   low tide of 4 July 2024 was indeed very low - about 0.9 m below mean sea level (MSL - the zero of the
                   scale&nbsp;on the left).With the tides removed, the magenta line shows high sea level on
-                  <a href="https://oceancurrent.aodn.org.au/product.php?product=ntsl&amp;region=Au&amp;date=20240530180000&amp;rtype=SR">
-                    30 May
-                  </a>
-                  ,
-                  <a href="https://oceancurrent.aodn.org.au/product.php?product=ntsl&amp;region=Au&amp;date=20240611060000&amp;rtype=SR">
-                    11 June
-                  </a>
+                  <a href="/product/adjusted-sea-level-anomaly/non-tidal-sla?region=Au&date=2024053018">30 May</a>,
+                  <a href="/product/adjusted-sea-level-anomaly/non-tidal-sla?region=Au&date=2024061106">11 June</a>
                   and
-                  <a href="https://oceancurrent.aodn.org.au/product.php?product=ntsl&amp;region=Au&amp;date=20240629060000&amp;rtype=SR">
-                    29 June
-                  </a>
-                  . These are wind- and pressure-driven events associated with the rapid passage of localised low
-                  pressure systems. Then around 1 July we see the sudden drop of sea level into a sustained period of
-                  values between 0.1&nbsp;and 0.2m below MSL. This is the ocean's ('inverse barometer') response to the
-                  large high atmospheric pressure system. One of the reasons it does not go as far as 0.3m below MSL
-                  (which is the effect of pressure alone) is that sea level is gradually
+                  <a href="/product/adjusted-sea-level-anomaly/non-tidal-sla?region=Au&date=2024062906">29 June</a>.
+                  These are wind- and pressure-driven events associated with the rapid passage of localised low pressure
+                  systems. Then around 1 July we see the sudden drop of sea level into a sustained period of values
+                  between 0.1&nbsp;and 0.2m below MSL. This is the ocean's ('inverse barometer') response to the large
+                  high atmospheric pressure system. One of the reasons it does not go as far as 0.3m below MSL (which is
+                  the effect of pressure alone) is that sea level is gradually
                   <a href="https://oceancurrent.aodn.org.au/GSLA_stats/DM02/GSLA_Au_h.html">rising</a>. In just the last
                   20 years it has risen 0.06m - offsetting 20% of this nearly-record-breaking high pressure event.
                   <img
                     alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20240708/Battery_Point.png"
+                    src="/resource/news/20240708/Battery_Point.png"
                     style={{ height: '300px', width: '600px' }}
                   />
                   <br />
                   <br />
-                  <a href="https://oceancurrent.aodn.org.au/product.php?product=ntsl&amp;region=Au&amp;date=20240705120000&amp;rtype=SR">
-                    Figure 2
-                  </a>
+                  <a href="/product/adjusted-sea-level-anomaly/non-tidal-sla?region=Au&date=2024070512">Figure 2</a>
                   shows the large spatial extent of the high pressure system. You see the low sea levels near the centre
                   of the system but you also see isolated regions of either very low or very high sea level,
                   particularly off the coast of NSW. Those are ocean eddies unrelated to the weather. You also see that
@@ -1736,14 +2122,14 @@ export const News = () => {
                   </a>
                   show this period of low sea level? A: Because the response to pressure forcing is not actually
                   included in that forecast. Why not? see the info button at the top of our
-                  <a href="https://oceancurrent.aodn.org.au/product.php?product=gsla&amp;region=Au&amp;date=20240629060000&amp;rtype=SR">
+                  <a href="/product/adjusted-sea-level-anomaly/sla?region=Au&date=20240629">
                     Adjusted Sea Level Anomaly
                   </a>
                   maps, where we explain&nbsp;the meaning of 'adjusted'.
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20240529" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="The_impact_of_geomagnetic_storms_on_ocean_measurements">
@@ -1782,7 +2168,7 @@ export const News = () => {
                   <a href="https://oceancurrent.aodn.org.au/sourcedata/RADS_last10/20240514.html">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20240529/fig1_aurora_1.png"
+                      src="/resource/news/20240529/fig1_aurora_1.png"
                       style={{ height: '515px', width: '700px' }}
                     />
                   </a>
@@ -1809,10 +2195,10 @@ export const News = () => {
                   on-board the satellites too, resulting in noisier measurements too.
                   <br />
                   <br />
-                  <a href="https://oceancurrent.aodn.org.au/sst.php?link=ht/20240513.html">
+                  <a href="/product/adjusted-sea-level-anomaly/sst?region=Au&date=20240513">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20240529/fig2_aurora.png"
+                      src="/resource/news/20240529/fig2_aurora.png"
                       style={{ height: '461px', width: '700px' }}
                     />
                   </a>
@@ -1832,7 +2218,7 @@ export const News = () => {
                   . In the gridded product from 1 to 23 May, the degraded data is evidenced by abnormally high or low
                   measurements of Adjusted Sea Level Anomalies in north-south tracks, as show in Figure 2 for the
                   13th&nbsp;May (compare with&nbsp;
-                  <a href="https://oceancurrent.aodn.org.au/sst.php?link=ht/20240430.html">
+                  <a href="/product/adjusted-sea-level-anomaly/sst?region=Au&date=20240430">
                     a day with high-quality data only
                   </a>
                   ).
@@ -1852,7 +2238,7 @@ export const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20240301" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Maps_of_sea_level_and_surface_currents_like_you_ve_never_seen_before">
@@ -1880,17 +2266,17 @@ export const News = () => {
                     enough to give, for the first time ever, a snapshot view of sea level as a 2-D field. Let's look at
                     some ocean data near Sydney, where the flows are often strong, the skies are often clear and there
                     are 3 IMOS Acoustic Doppler Current Meters.
-                    <a href="news/20240301/2023111112.gif">
+                    <a href="/resource/news/20240301/2023111112.gif">
                       <img
                         alt=""
-                        src="https://oceancurrent.aodn.org.au/news/20240301/2023111112.gif"
+                        src="/resource/news/20240301/2023111112.gif"
                         style={{ height: '450px', width: '475px' }}
                       />
                     </a>
-                    <a href="news/20240301/2023093015.gif">
+                    <a href="/resource/news/20240301/2023093015.gif">
                       <img
                         alt=""
-                        src="https://oceancurrent.aodn.org.au/news/20240301/2023093015.gif"
+                        src="/resource/news/20240301/2023093015.gif"
                         style={{ height: '450px', width: '475px' }}
                       />
                     </a>
@@ -1925,10 +2311,10 @@ export const News = () => {
                       SWOT at JPL
                     </a>
                     .
-                    <a href="news/20240301/2023102022.gif">
+                    <a href="/resource/news/20240301/2023102022.gif">
                       <img
                         alt=""
-                        src="https://oceancurrent.aodn.org.au/news/20240301/2023102022.gif"
+                        src="/resource/news/20240301/2023102022.gif"
                         style={{ height: '300px', width: '440px' }}
                       />
                     </a>
@@ -1936,7 +2322,7 @@ export const News = () => {
                 </div>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20240202" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="A_Bonney_Bloom">
@@ -1959,13 +2345,11 @@ export const News = () => {
                   <br />
                   <span style={{ fontSize: '11pt' }}>
                     Late last year we took note of the&nbsp;
-                    <a href="https://oceancurrent.aodn.org.au/#An_early_Bonney_upwelling" className="anchor">
+                    <a href="/news#An_early_Bonney_upwelling" className="anchor">
                       persistent upwelling along the Bonney Coast
                     </a>
                     . Indeed, the ocean conditions led to a phytoplankton bloom, evident in our&nbsp;
-                    <a href="https://oceancurrent.aodn.org.au/product.php?product=oceancolour.CHL&amp;region=SAgulfs&amp;date=20240121050000&amp;rtype=DR">
-                      maps of ocean colour
-                    </a>
+                    <a href="/product/ocean-colour/chl-a?region=SAgulfs&date=2024012105">maps of ocean colour</a>
                     &nbsp;(Figure 1) and in true colour imagery available via the
                     <a href="https://mrs-data.csiro.au/rgb/l1b-5min.true-colour/aqua/2024/01/28/D-20240128.G-0520/A20240128_0520.20240129172022.L1B_QKM.TCfull.jpg">
                       IMOS Satellite Remote Sensing facility
@@ -1986,23 +2370,15 @@ export const News = () => {
                   </span>
                   <br />
                   <br />
-                  <img
-                    alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20240202/Bonney1.png"
-                    style={{ height: '454px', width: '480px' }}
-                  />
+                  <img alt="" src="/resource/news/20240202/Bonney1.png" style={{ height: '454px', width: '480px' }} />
                 </p>
                 <div>
-                  <img
-                    alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20240202/Bonney3.png"
-                    style={{ height: '368px', width: '570px' }}
-                  />
+                  <img alt="" src="/resource/news/20240202/Bonney3.png" style={{ height: '368px', width: '570px' }} />
                 </div>
                 <div>&nbsp;</div>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20231222" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Sydney_to_Hobart_race_conditions_exceptional_currents">
@@ -2029,7 +2405,7 @@ export const News = () => {
                   choosing a course.&nbsp;
                   <img
                     alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20231222/2023122111.gif"
+                    src="/resource/news/20231222/2023122111.gif"
                     style={{ height: '400px', width: '285px' }}
                   />
                 </p>
@@ -2045,10 +2421,10 @@ export const News = () => {
                   breaking records for December southward current speed) as far as 40S. This is because of the warm core
                   eddy centered near 39.5S 152.5E that is actually record-breaking in terms of surface height anomaly
                   (even when 12cm is subtracted to account for sea level rise, and ranked against any month).
-                  <a href="news/20231222/ASLA_top_16_detrended.gif">
+                  <a href="/resource/news/20231222/ASLA_top_16_detrended.gif">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20231222/ASLA_top_16_detrended.gif"
+                      src="/resource/news/20231222/ASLA_top_16_detrended.gif"
                       style={{ height: '450px', width: '325px' }}
                     />
                   </a>
@@ -2056,10 +2432,7 @@ export const News = () => {
                 <p>The fourth warm core eddy may give a slight boost for the final stretch off southern Tasmania.</p>
                 <p>
                   Competitors will also notice that the sea temperatures are
-                  <a
-                    href="https://oceancurrent.aodn.org.au/product.php?product=daily.pctiles&amp;region=SE&amp;date=20231217141347&amp;rtype=SR"
-                    target="blank"
-                  >
+                  <a href="/product/six-day-sst/centiles?region=SE&date=20231217" target="blank">
                     exceptionally high
                   </a>
                   , potentially affecting the winds. Tropical species may be seen much farther south than usual - beware
@@ -2067,7 +2440,7 @@ export const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20231211" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="An_early_Bonney_upwelling">
@@ -2089,7 +2462,7 @@ export const News = () => {
                 <p>
                   <img
                     alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20231211/20231202_sst.gif"
+                    src="/resource/news/20231211/20231202_sst.gif"
                     style={{ height: '350px', width: '396px' }}
                   />
                   Intense south-easterly storms have recently hit South Australia's coast, causing strong upwelling
@@ -2113,7 +2486,7 @@ export const News = () => {
                   The SST anomalies associated with the Bonney upwelling we've seen over the past week are likely the
                   lowest we've seen in years, for this time of year. This extreme is seen in our maps of SST centiles,
                   where the SST of the plume waters are within the
-                  <a href="https://oceancurrent.aodn.org.au/product.php?product=daily.pctiles&amp;region=SAgulfs&amp;date=20231202183128&amp;rtype=DR">
+                  <a href="/product/six-day-sst/centiles?region=SAgulfs&date=20231202">
                     lowest decile of the record (1993-2016)
                   </a>
                   . The spatial extent of this event was also large compared to previous events.
@@ -2127,7 +2500,7 @@ export const News = () => {
                 <p>
                   <img
                     alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20231211/2023120205_chl.gif"
+                    src="/resource/news/20231211/2023120205_chl.gif"
                     style={{ height: '360px', width: '400px' }}
                   />
                   We'll keep our eyes out for the beautiful ocean colour satellite imagery we'll see as a result.
@@ -2135,7 +2508,7 @@ export const News = () => {
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20231013" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="How_strong_is_the_East_Australian_Current_The_science_is_finally_in">
@@ -2158,11 +2531,7 @@ export const News = () => {
                   The East Australian Current (EAC) is Australia's most influential ocean feature. But do we know its
                   vital statistics?
                   <br />
-                  <img
-                    alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20231013/Fig1_EAC.png"
-                    style={{ height: '619px', width: '700px' }}
-                  />
+                  <img alt="" src="/resource/news/20231013/Fig1_EAC.png" style={{ height: '619px', width: '700px' }} />
                   <br />
                   Actually, not until now (other than from a handful of brief field campaigns or modelling exercises).
                   In recognition of this knowledge gap, IMOS and CSIRO launched a flagship effort between 2012-2022 to
@@ -2174,22 +2543,22 @@ export const News = () => {
                   <br />
                   Explore the EAC by clicking on the 'EAC Mooring Array' button in the menu on the right, in the
                   website's
-                  <a href="https://oceancurrent.aodn.org.au/index.php">frontpage</a>. The '
-                  <a href="https://oceancurrent.aodn.org.au/eac_about.php">About the EAC mooring array dataset</a>'
-                  button (Fig. 1A) provides information and references about the mooring and the dataset. The
-                  information icon at the top menu (Fig. 1E) explains the datasets and what is shown on the graphics.
-                  You can explore the data in several ways; click on the calendar icon to look at a specific date (Fig.
-                  1B), click on the movie icon for a movie of daily images surrounding a particular date (Fig. 1D), or
-                  click the table icon to select a particular period that you are interested in (Fig. 1C).
+                  <a href="/">frontpage</a>. The '
+                  <a href="/about/eac-mooring-array">About the EAC mooring array dataset</a>' button (Fig. 1A) provides
+                  information and references about the mooring and the dataset. The information icon at the top menu
+                  (Fig. 1E) explains the datasets and what is shown on the graphics. You can explore the data in several
+                  ways; click on the calendar icon to look at a specific date (Fig. 1B), click on the movie icon for a
+                  movie of daily images surrounding a particular date (Fig. 1D), or click the table icon to select a
+                  particular period that you are interested in (Fig. 1C).
                   <br />
                   <br />
                   <img
                     alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20231013/Fig2_EAC_3.png"
+                    src="/resource/news/20231013/Fig2_EAC_3.png"
                     style={{ height: '659px', width: '700px' }}
                   />
                   Looking at a particular day,
-                  <a href="https://oceancurrent.aodn.org.au/eac.php?date=20200707132025">the 7rd&nbsp;July 2020</a>,
+                  <a href="/product/eac-mooring-array?region=Brisbane&date=20200707">the 7rd&nbsp;July 2020</a>,
                   the&nbsp;mooring array shows the&nbsp;strongest southward flow associated with&nbsp;the EAC near the
                   shelf break, between the surface and 500 m depth&nbsp;(Fig. 2a, c, d).&nbsp;On that day, the EAC
                   southward velocity was 10 Sv&nbsp;in its core (1Sv = 1x106 m3s-1) represented by the number below the
@@ -2214,7 +2583,7 @@ export const News = () => {
                 <div>&nbsp;</div>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20230902" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="When_is_slack_tide">
@@ -2236,7 +2605,7 @@ export const News = () => {
                 <p>
                   <img
                     alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20230902/202309012000_1.gif"
+                    src="/resource/news/20230902/202309012000_1.gif"
                     style={{ height: '698px', width: '900px' }}
                   />
                   Slack tide is when the tidal current turns from flooding to ebbing, or vice versa. If you need to
@@ -2247,7 +2616,7 @@ export const News = () => {
                   within the bay. In many places, however, it is far less clear, and slack tide occurs at different
                   times in nearby places. In Clarence Strait (between Darwin and Melville Island), for example, slack
                   tide&nbsp;is half way between high and low tide at Darwin. Stepping through
-                  <a href="tides" target="blank">
+                  <a href="/product/tidal-currents/speed" target="blank">
                     our maps of tidal current speed{' '}
                   </a>{' '}
                   is one way to find the approximate time of slack tide at an arbitrary location. We are working on a
@@ -2260,7 +2629,7 @@ export const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20230630" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="OceanCurrent_goes_to_the_Gold_Coast">
@@ -2282,7 +2651,7 @@ export const News = () => {
                 <p>
                   <img
                     alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20230630/2023062922.gif"
+                    src="/resource/news/20230630/2023062922.gif"
                     style={{ height: '638px', width: '494px' }}
                   />
                   Next week is the Australian Marine Science Association conference at the Gold Coast (at 28ºS). Since
@@ -2291,7 +2660,7 @@ export const News = () => {
                   news is not good: the water is presently 19.5°C, about 2º&nbsp;less than climatology, sitting
                   somewhere in the
                   <a
-                    href="https://oceancurrent.aodn.org.au/product.php?product=daily.pctiles&amp;region=Brisbane2&amp;date=20230701120000&amp;rtype=DR"
+                    href="/product/six-day-sst/centiles?region=Brisbane2&date=20230701"
                     target="_blank"
                     rel="noreferrer"
                   >
@@ -2300,7 +2669,7 @@ export const News = () => {
                   , i.e. it is only this much colder than usual less than 10% of the time. The culprit is surely the
                   cold core eddy, around which the EAC has been diverting for
                   <a
-                    href="https://oceancurrent.aodn.org.au/product.php?product=fourhour&amp;region=Brisbane2&amp;date=20230701120000&amp;rtype=DR&amp;movie=1"
+                    href="/product/four-hour-sst/sst-filled?region=Brisbane2&date=2023070112"
                     target="_blank"
                     rel="noreferrer"
                   >
@@ -2310,7 +2679,7 @@ export const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20230429" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="West_coast_vs_east_coast_eddies_what_s_the_difference">
@@ -2332,7 +2701,7 @@ export const News = () => {
                 <p>
                   <img
                     alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20230429/2023041906_chl.gif"
+                    src="/resource/news/20230429/2023041906_chl.gif"
                     style={{ height: '690px', width: '550px' }}
                   />
                   Our chlorophyll-a images are back! (Sorry about the outage.) To celebrate, let's contemplate one of
@@ -2362,13 +2731,13 @@ export const News = () => {
                   <br />
                   <img
                     alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20230429/2023041605_chl.gif"
+                    src="/resource/news/20230429/2023041605_chl.gif"
                     style={{ height: '660px', width: '500px' }}
                   />
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20230402" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="The_East_Australian_Current_summer_2023">
@@ -2402,11 +2771,7 @@ export const News = () => {
                   <em>cold</em>-core eddy. An eastward deviation of the EAC is presently happening at about 30S, with
                   the flow reconnecting with the continental shelf at 32S. In early March this eddy was off Byron Bay,
                   where an
-                  <a
-                    href="http://oceancurrent.imos.org.au/profiles/cycle.php?wmoid=5905515&amp;cycle=100&amp;depth=0#"
-                    target="blank"
-                    className="anchor"
-                  >
+                  <a href="/product/argo?wmoid=5905515&cycle=100&depth=0-2000m" target="blank" className="anchor">
                     Argo float
                   </a>
                   recorded a 100m rise of the isotherms at around 500m depth at the flanks of the eddy. The satellite
@@ -2422,17 +2787,17 @@ export const News = () => {
                   at this year's AMSA session on the EAC.
                   <img
                     alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20230402/2023033010_1.gif"
+                    src="/resource/news/20230402/2023033010_1.gif"
                     style={{ height: '888px', width: '748px' }}
                   />
                   <img
                     alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20230402/2023030505_1.gif"
+                    src="/resource/news/20230402/2023030505_1.gif"
                     style={{ height: '600px', width: '507px' }}
                   />
                   <img
                     alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20230402/2023010910_1.gif"
+                    src="/resource/news/20230402/2023010910_1.gif"
                     style={{ height: '600px', width: '428px' }}
                   />
                 </p>
@@ -2445,7 +2810,7 @@ export const News = () => {
               selectedFilter !== null && selectedFilter !== '2020-2023' && 'hidden',
             )}
           >
-            <article className="p-2">
+            <article id="20230228" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="The_plume_and_the_bloom_ocean_colour_off_South_Australia_rsquo_s_coast">
@@ -2480,11 +2845,7 @@ export const News = () => {
                   as green-ish hues in the northern section of the bay, while the phytoplankton bloom is seen as
                   blue-ish hues farther offshore, contrasting with the darker deep waters.&nbsp;
                   <br />
-                  <img
-                    alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20230228/Murray1.png"
-                    style={{ height: '466px', width: '690px' }}
-                  />
+                  <img alt="" src="/resource/news/20230228/Murray1.png" style={{ height: '466px', width: '690px' }} />
                   <br />
                   This large Murray's plume results from the late-2022 to early-2023 heavy rainfall recorded in the
                   Murray-Darling catchments. Riverine floods typically lead to high discharge levels of water rich in
@@ -2545,21 +2906,13 @@ export const News = () => {
                   crucial to interpret the results we see.
                   <br />
                   <br />
-                  <img
-                    alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20230228/Murray2_1.png"
-                    style={{ height: '431px', width: '670px' }}
-                  />
+                  <img alt="" src="/resource/news/20230228/Murray2_1.png" style={{ height: '431px', width: '670px' }} />
                   &nbsp; &nbsp; &nbsp;
-                  <img
-                    alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20230228/Murray3_4.png"
-                    style={{ height: '402px', width: '400px' }}
-                  />
+                  <img alt="" src="/resource/news/20230228/Murray3_4.png" style={{ height: '402px', width: '400px' }} />
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20221223" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Sydney_to_Hobart_race_conditions">
@@ -2581,7 +2934,7 @@ export const News = () => {
                 <p>
                   <img
                     alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20221223/2022122003.gif"
+                    src="/resource/news/20221223/2022122003.gif"
                     style={{ height: '400px', width: '285px' }}
                   />
                   There looks to be only one region between Sydney and Hobart this year where it is clear that
@@ -2612,7 +2965,7 @@ export const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20221220" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="SWOT_A_new_type_of_satellite_altimeter_now_in_orbit">
@@ -2651,7 +3004,7 @@ export const News = () => {
                   <br />
                   <img
                     alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20221220/SWOT_fast_sampling_orbit_with_legend.png"
+                    src="/resource/news/20221220/SWOT_fast_sampling_orbit_with_legend.png"
                     style={{ height: '372px', width: '590px' }}
                   />
                   <br />
@@ -2671,7 +3024,7 @@ export const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20221102" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="MyOceanCurrent">
@@ -2695,7 +3048,7 @@ export const News = () => {
                     <img
                       className="img-responsive"
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20221102/n19_2022-10-30_09_49z_-_SST1024_2.jpg"
+                      src="/resource/news/20221102/n19_2022-10-30_09_49z_-_SST1024_2.jpg"
                     />
                     When looking at our maps of SST, do you ever wish you could zoom in or out to show whatever region
                     you like, or adjust the temperature scale to enhance a particular feature? Well, now you can. We
@@ -2708,7 +3061,7 @@ export const News = () => {
                 </div>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20221005" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Following_La_Ni_ntilde_a">
@@ -2781,35 +3134,26 @@ export const News = () => {
                   </div>
 
                   <div className="col-md-4">
-                    <a href="30d_MEAN/SLA30d/20220915.gif" target="blank">
-                      <img
-                        className="img-responsive"
-                        src="https://oceancurrent.aodn.org.au/30d_MEAN/SLA30d/20220915.gif"
-                      />
+                    <a href="/resource/30d_MEAN/SLA30d/20220915.gif" target="blank">
+                      <img className="img-responsive" src="/resource/30d_MEAN/SLA30d/20220915.gif" />
                     </a>
                   </div>
 
                   <div className="col-md-6">
-                    <a href="news/20221005/SLA_cent_20221006.gif" target="blank">
-                      <img
-                        className="img-responsive"
-                        src="https://oceancurrent.aodn.org.au/news/20221005/SLA_cent_20221006.gif"
-                      />
+                    <a href="/resource/news/20221005/SLA_cent_20221006.gif" target="blank">
+                      <img className="img-responsive" src="/resource/news/20221005/SLA_cent_20221006.gif" />
                     </a>
                   </div>
 
                   <div className="col-md-6">
-                    <a href="30d_MEAN/SST30d/20220915.gif" target="blank">
-                      <img
-                        className="img-responsive"
-                        src="https://oceancurrent.aodn.org.au/30d_MEAN/SST30d/20220915.gif"
-                      />
+                    <a href="/resource/30d_MEAN/SST30d/20220915.gif" target="blank">
+                      <img className="img-responsive" src="/resource/30d_MEAN/SST30d/20220915.gif" />
                     </a>
                   </div>
                 </div>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20220608" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Profiling_the_waters_around_the_Kerguelen_Plateau_hard_working_seals_and_drifting_Argo_floats">
@@ -2846,11 +3190,7 @@ export const News = () => {
                   What we aim to achieve with Argo floats with a lot of planning and effort, elephant seals seem to
                   achieve effortlessly. As we carefully monitored those Argo floats, hoping they wouldn't drift away too
                   quickly, the seals patiently foraged nearby.
-                  <img
-                    alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20220608/male_seal.gif"
-                    style={{ height: '445px', width: '700px' }}
-                  />
+                  <img alt="" src="/resource/news/20220608/male_seal.gif" style={{ height: '445px', width: '700px' }} />
                   <br />
                   <br />
                   In 2022, several of the elephant seals equipped with CTDs remained close to the KP for most of the
@@ -2882,7 +3222,7 @@ export const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20220412" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Monthly_Mean_SST_Anomalies_ndash_Time_Series_Product_The_Great_Barrier_Reef_and_New_Zealand">
@@ -2931,22 +3271,14 @@ export const News = () => {
                 </div>
                 <div className="row">
                   <div className="col-md-6">
-                    <a href="news/20220412/MMA_Figure_1.png" target="_blank">
-                      <img
-                        alt=""
-                        className="img-responsive"
-                        src="https://oceancurrent.aodn.org.au/news/20220412/MMA_Figure_1.png"
-                      />
+                    <a href="/resource/news/20220412/MMA_Figure_1.png" target="_blank">
+                      <img alt="" className="img-responsive" src="/resource/news/20220412/MMA_Figure_1.png" />
                     </a>
                   </div>
 
                   <div className="col-md-6">
-                    <a href="news/20220412/MMA_Figure_2.png" target="_blank">
-                      <img
-                        alt=""
-                        className="img-responsive"
-                        src="https://oceancurrent.aodn.org.au/news/20220412/MMA_Figure_2.png"
-                      />
+                    <a href="/resource/news/20220412/MMA_Figure_2.png" target="_blank">
+                      <img alt="" className="img-responsive" src="/resource/news/20220412/MMA_Figure_2.png" />
                     </a>
                   </div>
                 </div>
@@ -2960,28 +3292,20 @@ export const News = () => {
                 </div>
                 <div className="row">
                   <div className="col-md-6">
-                    <a href="news/20220412/MMA_Figure_3.png">
-                      <img
-                        alt=""
-                        className="img-responsive"
-                        src="https://oceancurrent.aodn.org.au/news/20220412/MMA_Figure_3.png"
-                      />
+                    <a href="/resource/news/20220412/MMA_Figure_3.png">
+                      <img alt="" className="img-responsive" src="/resource/news/20220412/MMA_Figure_3.png" />
                     </a>
                   </div>
 
                   <div className="col-md-6">
-                    <a href="news/20220412/MMA_Figure_4.png">
-                      <img
-                        alt=""
-                        className="img-responsive"
-                        src="https://oceancurrent.aodn.org.au/news/20220412/MMA_Figure_4.png"
-                      />
+                    <a href="/resource/news/20220412/MMA_Figure_4.png">
+                      <img alt="" className="img-responsive" src="/resource/news/20220412/MMA_Figure_4.png" />
                     </a>
                   </div>
                 </div>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20220321" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Surface_waves_product_added_to_IMOS_OceanCurrent">
@@ -3012,11 +3336,7 @@ export const News = () => {
                   operator's buoy data page can be accessed by clicking on the buoy location on the maps.&nbsp;&nbsp;
                   <br />
                   <a href="http://oceancurrent.imos.org.au/waves/waves3.php?date=20220308200000">
-                    <img
-                      alt=""
-                      className="img-responsive"
-                      src="https://oceancurrent.aodn.org.au/news/20220321/fig1_wave_2.png"
-                    />
+                    <img alt="" className="img-responsive" src="/resource/news/20220321/fig1_wave_2.png" />
                   </a>
                   <br />
                   <br />
@@ -3040,7 +3360,7 @@ export const News = () => {
                   <br />
                   <img
                     alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20220321/fig2_wave_3.png"
+                    src="/resource/news/20220321/fig2_wave_3.png"
                     style={{ height: '338px', width: '500px' }}
                   />
                   <br />
@@ -3078,7 +3398,7 @@ export const News = () => {
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20211215" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Sydney_to_Hobart_Outlook">
@@ -3099,11 +3419,7 @@ export const News = () => {
               <div className="rounded-b bg-white p-4">
                 <p>
                   <a href="http://oceancurrent.imos.org.au/product.php?product=snapshot&amp;region=Syd-Hob&amp;date=20211215014745&amp;rtype=DR">
-                    <img
-                      alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20211215/fig1_1.gif"
-                      style={{ height: '491px', width: '350px' }}
-                    />
+                    <img alt="" src="/resource/news/20211215/fig1_1.gif" style={{ height: '491px', width: '350px' }} />
                   </a>
                   After a one-year hiatus, the Sydney to Hobart Yacht Race resumes this year. This year's key ocean
                   features are a large anticyclonic eddy off Sydney and an intense cyclonic eddy off Batemans Bay. This
@@ -3165,25 +3481,17 @@ export const News = () => {
                   <br />
                   &nbsp; &nbsp;
                   <a href="http://oceancurrent.imos.org.au/product.php?product=daily.SST_ANOM&amp;region=Syd-Hob&amp;date=20211215014745&amp;rtype=DR">
-                    <img
-                      alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20211215/fig2_2.gif"
-                      style={{ height: '479px', width: '350px' }}
-                    />
+                    <img alt="" src="/resource/news/20211215/fig2_2.gif" style={{ height: '479px', width: '350px' }} />
                   </a>
                   &nbsp; &nbsp;
                   <a href="http://oceancurrent.imos.org.au/profiles/cycle.php?wmoid=5905128&amp;cycle=162&amp;depth=0">
-                    <img
-                      alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20211215/fig3_1.gif"
-                      style={{ height: '387px', width: '600px' }}
-                    />
+                    <img alt="" src="/resource/news/20211215/fig3_1.gif" style={{ height: '387px', width: '600px' }} />
                   </a>
                 </p>
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20211124" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="How_anomalous_is_this_anomaly">
@@ -3203,11 +3511,7 @@ export const News = () => {
 
               <div className="rounded-b bg-white p-4">
                 <p>
-                  <img
-                    alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20211124/20211012.gif"
-                    style={{ height: '400px', width: '625px' }}
-                  />
+                  <img alt="" src="/resource/news/20211124/20211012.gif" style={{ height: '400px', width: '625px' }} />
                   This is the question that springs to mind whenever you see that the temperature, sea level, or other
                   quantity is different from its 'normal' value. For some time now, we have made it easy for you to see
                   how anomalous SST values are, by showing the anomalies in centile form. As of today, we are doing the
@@ -3235,7 +3539,7 @@ export const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20210907" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Sea_level_and_storms_the_inverted_barometer_effect">
@@ -3262,7 +3566,7 @@ export const News = () => {
                   >
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20210907/2021072418_1.gif"
+                      src="/resource/news/20210907/2021072418_1.gif"
                       style={{ height: '400px', width: '625px' }}
                     />
                   </a>
@@ -3296,7 +3600,7 @@ export const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20210727" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Argo_float_deployments_around_New_Caledonia">
@@ -3318,7 +3622,7 @@ export const News = () => {
                 <p>
                   <img
                     alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20210727/Picture_1_3.png"
+                    src="/resource/news/20210727/Picture_1_3.png"
                     style={{ height: '462px', width: '500px' }}
                   />
                 </p>
@@ -3465,18 +3769,18 @@ export const News = () => {
                 <div style={{ fontStyle: 'italic' }}>
                   <img
                     alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20210727/Picture_3_1.png"
+                    src="/resource/news/20210727/Picture_3_1.png"
                     style={{ height: '410px', width: '550px' }}
                   />
                   <img
                     alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20210727/Picture_2_2.png"
+                    src="/resource/news/20210727/Picture_2_2.png"
                     style={{ height: '373px', width: '500px' }}
                   />
                 </div>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20210528" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Contrasting_East_Australian_Current_eddy_interactions">
@@ -3518,16 +3822,10 @@ export const News = () => {
 
                   <div>
                     <div className="col-md-6">
-                      <img
-                        className="img-responsive"
-                        src="https://oceancurrent.aodn.org.au/news/20210528/2021050114.gif"
-                      />
+                      <img className="img-responsive" src="/resource/news/20210528/2021050114.gif" />
                     </div>
                     <div className="col-md-6">
-                      <img
-                        className="img-responsive"
-                        src="https://oceancurrent.aodn.org.au/news/20210528/2021051106.gif"
-                      />
+                      <img className="img-responsive" src="/resource/news/20210528/2021051106.gif" />
                     </div>
                   </div>
                   <div>
@@ -3545,10 +3843,7 @@ export const News = () => {
 
                   <div>
                     <div className="col-md-12">
-                      <img
-                        className="img-responsive"
-                        src="https://oceancurrent.aodn.org.au/news/20210528/Triaxus.png"
-                      />
+                      <img className="img-responsive" src="/resource/news/20210528/Triaxus.png" />
                     </div>
                     <div className="col-md-12">
                       <p>
@@ -3580,22 +3875,16 @@ export const News = () => {
 
                   <div>
                     <div className="col-md-4">
-                      <img
-                        className="img-responsive"
-                        src="https://oceancurrent.aodn.org.au/news/20210528/2021051706.gif"
-                      />
+                      <img className="img-responsive" src="/resource/news/20210528/2021051706.gif" />
                     </div>
                     <div className="col-md-4">
-                      <img
-                        className="img-responsive"
-                        src="https://oceancurrent.aodn.org.au/news/20210528/2021051914.gif"
-                      />
+                      <img className="img-responsive" src="/resource/news/20210528/2021051914.gif" />
                     </div>
                     <div className="col-md-4">
                       <img
                         className="img-responsive"
                         data-main-image="true"
-                        src="https://oceancurrent.aodn.org.au/news/20210528/2021052610.gif"
+                        src="/resource/news/20210528/2021052610.gif"
                       />
                     </div>
                   </div>
@@ -3612,7 +3901,7 @@ export const News = () => {
                 </div>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20210517" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="New_regional_areas_added_to_the_6_day_Sea_Surface_Temperature_product">
@@ -3638,7 +3927,7 @@ export const News = () => {
                 </p>
                 <img
                   alt="SST percentiles on the 17 May 2021 in the Joseph Bonaparte Gulf and Tiwi Islands, one of the new regions added to OceanCurrent 6-d SST product"
-                  src="https://oceancurrent.aodn.org.au/news/20210517/JBGulf.gif"
+                  src="/resource/news/20210517/JBGulf.gif"
                   style={{
                     caretColor: 'rgb(0, 0, 0)',
                     color: 'rgb(0, 0, 0)',
@@ -3730,7 +4019,7 @@ export const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20210419" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="When_cyclones_collide">
@@ -3763,9 +4052,7 @@ export const News = () => {
                   3&nbsp;weeks were&nbsp;extraordinary. By 13 April (image 3) we see an elongated body of cold water had
                   extended&nbsp;north from 34S off Sydney&nbsp;to 32S where the frontal eddy had been. The black dots on
                   the image show the trajectory of an
-                  <a href="http://oceancurrent.imos.org.au/gliders/4day.php?link=ForsterA20210329_nrt_30d/2021041400.html">
-                    IMOS glider
-                  </a>
+                  <a href={gliderProfileHref('ForsterA20210329@5.01', '30d', '2021041400')}>IMOS glider</a>
                   that was swept north in this flow (after having a very interesting time sampling the record-breaking
                   floodwaters in the inner shelf - but that's another story). An Argo float also made some observations,
                   a few times&nbsp;
@@ -3795,20 +4082,17 @@ export const News = () => {
                 </p>
                 <p>&nbsp;</p>
                 <div className="col-md-4">
-                  <img
-                    className="img-responsive"
-                    src="https://oceancurrent.aodn.org.au/news/20210419/2021030406_BS1.gif"
-                  />
+                  <img className="img-responsive" src="/resource/news/20210419/2021030406_BS1.gif" />
                 </div>
                 <div className="col-md-4">
-                  <img className="img-responsive" src="https://oceancurrent.aodn.org.au/news/20210419/2021032502.gif" />
+                  <img className="img-responsive" src="/resource/news/20210419/2021032502.gif" />
                 </div>
                 <div className="col-md-4">
-                  <img className="img-responsive" src="https://oceancurrent.aodn.org.au/news/20210419/2021041314.gif" />
+                  <img className="img-responsive" src="/resource/news/20210419/2021041314.gif" />
                 </div>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20210314" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="TC_Niran_rsquo_s_cold_core_eddy_heading_for_Lizard_Island">
@@ -3835,7 +4119,7 @@ export const News = () => {
                   >
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20210314/Figure_1.png"
+                      src="/resource/news/20210314/Figure_1.png"
                       style={{ height: '335px', width: '400px' }}
                     />
                   </a>
@@ -3893,7 +4177,7 @@ export const News = () => {
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20210222" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Drifting_to_shore">
@@ -4008,19 +4292,13 @@ export const News = () => {
                   </div>
 
                   <div className="col-md-3">
-                    <a href="news/20210222/photo_news_Physalito.jpg" target="_blank">
-                      <img
-                        className="img-responsive"
-                        src="https://oceancurrent.aodn.org.au/news/20210222/photo_news_Physalito.jpg"
-                      />
+                    <a href="/resource/news/20210222/photo_news_Physalito.jpg" target="_blank">
+                      <img className="img-responsive" src="/resource/news/20210222/photo_news_Physalito.jpg" />
                     </a>
 
                     <p>Figure 1: Beaching of the drifter Physalito in Jervis Bay</p>
-                    <a href="news/20210222/plot_SVPs_Carthe_Dec16_news.png" target="_blank">
-                      <img
-                        className="img-responsive"
-                        src="https://oceancurrent.aodn.org.au/news/20210222/plot_SVPs_Carthe_Dec16_news.png"
-                      />
+                    <a href="/resource/news/20210222/plot_SVPs_Carthe_Dec16_news.png" target="_blank">
+                      <img className="img-responsive" src="/resource/news/20210222/plot_SVPs_Carthe_Dec16_news.png" />
                     </a>
 
                     <p>
@@ -4032,7 +4310,7 @@ export const News = () => {
                 </div>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20210203" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="The_January_2021_lsquo_Marine_Heatwave_rsquo_off_Southern_NSW">
@@ -4118,10 +4396,7 @@ export const News = () => {
                       target="_blank"
                       rel="noreferrer"
                     >
-                      <img
-                        className="img-responsive"
-                        src="https://oceancurrent.aodn.org.au/news/20210203/2021011010.gif"
-                      />
+                      <img className="img-responsive" src="/resource/news/20210203/2021011010.gif" />
                     </a>
 
                     <p>
@@ -4133,10 +4408,7 @@ export const News = () => {
                       target="_blank"
                       rel="noreferrer"
                     >
-                      <img
-                        className="img-responsive"
-                        src="https://oceancurrent.aodn.org.au/news/20210203/2021012122.gif"
-                      />
+                      <img className="img-responsive" src="/resource/news/20210203/2021012122.gif" />
                     </a>
 
                     <p>
@@ -4147,7 +4419,7 @@ export const News = () => {
                 </div>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20201224" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Launceston_to_Hobart_Currents">
@@ -4249,10 +4521,7 @@ export const News = () => {
                       target="_blank"
                       rel="noreferrer"
                     >
-                      <img
-                        className="img-responsive"
-                        src="https://oceancurrent.aodn.org.au/news/20201224/Fig1_2020122714.gif"
-                      />
+                      <img className="img-responsive" src="/resource/news/20201224/Fig1_2020122714.gif" />
                     </a>
 
                     <p>
@@ -4260,10 +4529,7 @@ export const News = () => {
                       northeastern tip of Tasmania.
                     </p>
                     <a href="http://oceancurrent.imos.org.au/TasE/2020122308.html" target="_blank" rel="noreferrer">
-                      <img
-                        className="img-responsive"
-                        src="https://oceancurrent.aodn.org.au/news/20201224/Fig2_2020122308.gif"
-                      />
+                      <img className="img-responsive" src="/resource/news/20201224/Fig2_2020122308.gif" />
                     </a>
 
                     <p>
@@ -4283,7 +4549,7 @@ export const News = () => {
                 </div>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20201218" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Sydney_to_Hobart_Outlook">
@@ -4394,10 +4660,7 @@ export const News = () => {
 
                   <div className="col-md-3">
                     <a href="http://oceancurrent.imos.org.au/Syd-Hob/2020121508.html" target="_blank" rel="noreferrer">
-                      <img
-                        className="img-responsive"
-                        src="https://oceancurrent.aodn.org.au/news/20201218/Fig_1_2020121508.gif"
-                      />
+                      <img className="img-responsive" src="/resource/news/20201218/Fig_1_2020121508.gif" />
                     </a>
 
                     <p>
@@ -4406,10 +4669,7 @@ export const News = () => {
                       white dashed line represents the rhumb line.
                     </p>
                     <a href="http://oceancurrent.imos.org.au/TasE/2020121414.html" target="_blank" rel="noreferrer">
-                      <img
-                        className="img-responsive"
-                        src="https://oceancurrent.aodn.org.au/news/20201218/Fig_2_2020121414.gif"
-                      />
+                      <img className="img-responsive" src="/resource/news/20201218/Fig_2_2020121414.gif" />
                     </a>
 
                     <p>Figure 2: Snapshot SST for Tasmania on the 14th of December 2020.</p>
@@ -4417,7 +4677,7 @@ export const News = () => {
                 </div>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20201105" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Chlorophyll_imagery_from_MODIS_is_updating_again">
@@ -4437,11 +4697,7 @@ export const News = () => {
 
               <div className="rounded-b bg-white p-4">
                 <p>
-                  <img
-                    alt=""
-                    src="https://oceancurrent.aodn.org.au/Tas_chl/2020103004.gif"
-                    style={{ height: '525px', width: '600px' }}
-                  />
+                  <img alt="" src="/resource/Tas_chl/2020103004.gif" style={{ height: '525px', width: '600px' }} />
                   <br />
                   The processing of MODIS has resumed, in time to see&nbsp;a strong signal&nbsp;in Tasmanian waters. Is
                   this a spring bloom, possibly explaining why&nbsp;lots of humpback whales (chasing the zooplankton
@@ -4453,7 +4709,7 @@ export const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20200901" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Great_Barrier_Reef_Bleaching_2020">
@@ -4474,10 +4730,10 @@ export const News = () => {
               <div className="rounded-b bg-white p-4">
                 <p>
                   <span>
-                    <a href="news/20200901/GBR2020_Fig1.png" target="_blank">
+                    <a href="/resource/news/20200901/GBR2020_Fig1.png" target="_blank">
                       <img
                         alt=""
-                        src="https://oceancurrent.aodn.org.au/news/20200901/GBR2020_Fig1.png"
+                        src="/resource/news/20200901/GBR2020_Fig1.png"
                         style={{ height: '458px', width: '600px' }}
                       />
                     </a>
@@ -4522,10 +4778,10 @@ export const News = () => {
                 </p>
                 <p>
                   <span>
-                    <a href="news/20200901/MHWdays_NE_2020.png" target="_blank">
+                    <a href="/resource/news/20200901/MHWdays_NE_2020.png" target="_blank">
                       <img
                         alt=""
-                        src="https://oceancurrent.aodn.org.au/news/20200901/MHWdays_NE_2020.png"
+                        src="/resource/news/20200901/MHWdays_NE_2020.png"
                         style={{ height: '494px', width: '400px' }}
                       />
                     </a>
@@ -4576,7 +4832,7 @@ export const News = () => {
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20200826" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="MODIS_Ocean_Colour_Outage">
@@ -4597,11 +4853,7 @@ export const News = () => {
               <div className="rounded-b bg-white p-4">
                 <p>
                   <span>
-                    <img
-                      alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20200826/Figure1.png"
-                      style={{ height: '504px', width: '300px' }}
-                    />
+                    <img alt="" src="/resource/news/20200826/Figure1.png" style={{ height: '504px', width: '300px' }} />
                     There has been no MODIS Aqua Ocean Colour data since August 16. Communication with the satellite is
                     the issue, otherwise the satellite and sensor seem to be operating as normal. NASA are still
                     investigating the situation and will be attempting a reboot over the coming days. It's hopeful
@@ -4616,7 +4868,7 @@ export const News = () => {
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20200528" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="40h_adrift_in_the_EAC_a_survival_story">
@@ -4636,11 +4888,7 @@ export const News = () => {
 
               <div className="rounded-b bg-white p-4">
                 <p>
-                  <img
-                    alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20200528/JayDee2.png"
-                    style={{ height: '220px', width: '300px' }}
-                  />
+                  <img alt="" src="/resource/news/20200528/JayDee2.png" style={{ height: '220px', width: '300px' }} />
                   Late on New Year's Eve 1995 Mark Beveridge's prawn trawler, the&nbsp;<em>Jay Dee,</em>&nbsp;was hit by
                   a large ship 16 miles or so out from Southport on the Gold Coast. Mark was the only person on board.
                   His boat sank quickly. He had no food, no water and was dressed in singlet and shorts. He spent the
@@ -4651,11 +4899,12 @@ export const News = () => {
                   <em>Jay Dee</em>. George has now re-examined the question of how Mark was so fortunate to survive.
                   Anyone with an interest in survival at sea will find Mark's account of his tribulation, and George's
                   contextualization of it, something to ponder deeply.
-                  <a href="news/20200528/JAYDEE_FINAL_200525.pdf">Where's Mark? He's in the EAC with Nemo</a>&nbsp;
+                  <a href="/resource/news/20200528/JAYDEE_FINAL_200525.pdf">Where's Mark? He's in the EAC with Nemo</a>
+                  &nbsp;
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20200416" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Glider_reveals_extreme_heating_to_40m_depth_on_the_Southern_GBR">
@@ -4675,10 +4924,10 @@ export const News = () => {
 
               <div className="rounded-b bg-white p-4">
                 <p>
-                  <a href="news/20200416/Figure1a.png" target="_blank">
+                  <a href="/resource/news/20200416/Figure1a.png" target="_blank">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20200416/Figure1a.png"
+                      src="/resource/news/20200416/Figure1a.png"
                       style={{ height: '440px', width: '400px' }}
                     />
                   </a>
@@ -4708,12 +4957,8 @@ export const News = () => {
                   to drop below an anomaly of 1.5°C.
                   <br />
                   <br />
-                  <a href="news/20200416/Figs23a.png" target="_blank">
-                    <img
-                      alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20200416/Figs23a.png"
-                      style={{ height: '479px', width: '600px' }}
-                    />
+                  <a href="/resource/news/20200416/Figs23a.png" target="_blank">
+                    <img alt="" src="/resource/news/20200416/Figs23a.png" style={{ height: '479px', width: '600px' }} />
                   </a>
                   <br />
                   <span>
@@ -4776,7 +5021,7 @@ export const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20200328" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Bonney_Coast_Upwelling_2020">
@@ -4796,10 +5041,10 @@ export const News = () => {
 
               <div className="rounded-b bg-white p-4">
                 <p>
-                  <a href="news/20200328/Figure_1.png" target="_blank">
+                  <a href="/resource/news/20200328/Figure_1.png" target="_blank">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20200328/Figure_1.png"
+                      src="/resource/news/20200328/Figure_1.png"
                       style={{ height: '375px', width: '400px' }}
                     />
                   </a>
@@ -4833,10 +5078,10 @@ export const News = () => {
                   . The two less reliable upwelling regions, off western Kangaroo Island and western Eyre Peninsula,
                   also show significant cold water plumes.
                   <br />
-                  <a href="news/20200328/Figure_2.png" target="_blank">
+                  <a href="/resource/news/20200328/Figure_2.png" target="_blank">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20200328/Figure_2.png"
+                      src="/resource/news/20200328/Figure_2.png"
                       style={{ height: '364px', width: '400px' }}
                     />
                   </a>
@@ -4888,7 +5133,7 @@ export const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20200312" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Port_to_Pub_2020">
@@ -4911,7 +5156,7 @@ export const News = () => {
                   <a href="https://rs-data3-mel.csiro.au/porttopub-swim-live/" target="_blank" rel="noreferrer">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20200312/Figure_1.png"
+                      src="/resource/news/20200312/Figure_1.png"
                       style={{ height: '211px', width: '400px' }}
                     />
                   </a>
@@ -4955,7 +5200,7 @@ export const News = () => {
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20200303" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="The_Great_Barrier_Reef_Cools_A_Little">
@@ -4975,10 +5220,10 @@ export const News = () => {
 
               <div className="rounded-b bg-white p-4">
                 <p>
-                  <a href="news/20200303/Figure_1_final.png" target="_blank">
+                  <a href="/resource/news/20200303/Figure_1_final.png" target="_blank">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20200303/Figure_1_final.png"
+                      src="/resource/news/20200303/Figure_1_final.png"
                       style={{ height: '295px', width: '500px' }}
                     />
                   </a>
@@ -5004,10 +5249,10 @@ export const News = () => {
                   exception is Square Rocks in the south (near the Keppel Islands) which is still in the 'at risk of
                   bleaching' range.
                   <br />
-                  <a href="news/20200303/MHW_NW_Feb2020_v2.mp4" target="_blank">
+                  <a href="/resource/news/20200303/MHW_NW_Feb2020_v2.mp4" target="_blank">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20200303/Figure_2_v2.png"
+                      src="/resource/news/20200303/Figure_2_v2.png"
                       style={{ height: '474px', width: '400px' }}
                     />
                   </a>
@@ -5042,10 +5287,10 @@ export const News = () => {
                       offshore waters appear to remain almost 1°C warmer
                     </a>
                     than shelf waters.
-                    <a href="news/20200303/Figure_3.png" target="_blank">
+                    <a href="/resource/news/20200303/Figure_3.png" target="_blank">
                       <img
                         alt=""
-                        src="https://oceancurrent.aodn.org.au/news/20200303/Figure_3.png"
+                        src="/resource/news/20200303/Figure_3.png"
                         style={{ height: '239px', width: '500px' }}
                       />
                     </a>
@@ -5060,7 +5305,7 @@ export const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20200224" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Heating_on_the_Great_Barrier_Reef_A_Brief_Reprieve">
@@ -5080,11 +5325,7 @@ export const News = () => {
 
               <div className="rounded-b bg-white p-4">
                 <p>
-                  <img
-                    alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20200224/Figure_1.png"
-                    style={{ height: '296px', width: '350px' }}
-                  />
+                  <img alt="" src="/resource/news/20200224/Figure_1.png" style={{ height: '296px', width: '350px' }} />
                   Observations of water temperature from the AIMS Davies Reef station, 18.8°S 147.6°E (Figure 1), show
                   temperatures have dropped by well over 1°C since Friday. This cooling represents a significant relief
                   from the previous 10 days of heatwave conditions and appears to be widespread with similar cooling at
@@ -5093,11 +5334,7 @@ export const News = () => {
                   Queensland coast, covering much of the GBR (Figure 2).
                   <br />
                   <br />
-                  <img
-                    alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20200224/Figure_2.png"
-                    style={{ height: '274px', width: '350px' }}
-                  />
+                  <img alt="" src="/resource/news/20200224/Figure_2.png" style={{ height: '274px', width: '350px' }} />
                   How long can this cooling last? The onshore winds responsible for bringing the moist air from the
                   Coral Sea to feed the clouds are driven by the pressure gradient between the low trough in the north
                   (including TC Esther in the Gulf) and the high pressure system in the Tasman Sea. The forecast is for
@@ -5108,11 +5345,7 @@ export const News = () => {
                   While cloud cover provides great protection for the reef, particularly during this time when reef
                   waters are already at their hottest, it clearly blocks observations using satellite AVHRR SST.
                   In-water observations, however, are ongoing and
-                  <a
-                    href="http://oceancurrent.imos.org.au/gliders/4day.php?link=GBR20200123_nrt_4d/latest.html"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
+                  <a href={gliderProfileHref('GBR20200123@5.00', '4d')} target="_blank" rel="noreferrer">
                     the latest glider observations
                   </a>
                   from the central GBR offshore from Hinchinbrook Island indicate that surface waters have certainly
@@ -5123,7 +5356,7 @@ export const News = () => {
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20200221" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Rapid_warming_on_the_Great_Barrier_Reef">
@@ -5150,7 +5383,7 @@ export const News = () => {
                   >
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20200221/NE_pctiles_20200217.gif"
+                      src="/resource/news/20200221/NE_pctiles_20200217.gif"
                       style={{ height: '388px', width: '350px' }}
                     />
                   </a>
@@ -5180,10 +5413,10 @@ export const News = () => {
                   </a>
                   is not looking good with anomalies &gt;1ºC expected over most of the reef, particularly in the south.
                   <br />
-                  <a href="news/20200221/Figure_2.png" target="_blank">
+                  <a href="/resource/news/20200221/Figure_2.png" target="_blank">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20200221/Figure_2.png"
+                      src="/resource/news/20200221/Figure_2.png"
                       style={{ height: '281px', width: '500px' }}
                     />
                   </a>
@@ -5193,7 +5426,7 @@ export const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20200219" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Tropical_cyclones_and_upwelling_winds_cool_North_West_Shelf_waters">
@@ -5215,7 +5448,7 @@ export const News = () => {
                 <p>
                   <img
                     alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20200219/NW_pctiles_20200212.gif"
+                    src="/resource/news/20200219/NW_pctiles_20200212.gif"
                     style={{ height: '266px', width: '400px' }}
                   />
                   <span style={{ fontSize: '11pt' }}>
@@ -5302,7 +5535,7 @@ export const News = () => {
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20200117" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Strong_Upwelling_Again_for_the_West_Coast_of_New_Zealand">
@@ -5325,7 +5558,7 @@ export const News = () => {
                   <a href="http://oceancurrent.imos.org.au/product.php?product=daily.SST_ANOM&amp;region=NZ&amp;date=20200108143359&amp;rtype=SR">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20200117/Figure_1.png"
+                      src="/resource/news/20200117/Figure_1.png"
                       style={{ height: '417px', width: '400px' }}
                     />
                   </a>
@@ -5351,18 +5584,18 @@ export const News = () => {
                   west coast winds have been upwelling favourable since early December with a recent strong and
                   sustained period in the first week of January 2020 (Figure 3).
                   <br />
-                  <a href="news/20200117/Figure_2_1.png">
+                  <a href="/resource/news/20200117/Figure_2_1.png">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20200117/Figure_2_1.png"
+                      src="/resource/news/20200117/Figure_2_1.png"
                       style={{ height: '247px', width: '900px' }}
                     />
                   </a>
                   <br />
-                  <a href="news/20200117/Figure_3.png">
+                  <a href="/resource/news/20200117/Figure_3.png">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20200117/Figure_3.png"
+                      src="/resource/news/20200117/Figure_3.png"
                       style={{ height: '256px', width: '600px' }}
                     />
                   </a>
@@ -5396,7 +5629,7 @@ export const News = () => {
               selectedFilter !== null && selectedFilter !== 'older_than_2020' && 'hidden',
             )}
           >
-            <article className="p-2">
+            <article id="20191224" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Sydney_to_Hobart_update">
@@ -5421,7 +5654,7 @@ export const News = () => {
                   <a href="http://oceancurrent.imos.org.au/product.php?product=fourhour&amp;region=Syd-Hob&amp;date=20191223180000&amp;rtype=DR">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20191224/Figure_1a.png"
+                      src="/resource/news/20191224/Figure_1a.png"
                       style={{ height: '567px', width: '400px' }}
                     />
                   </a>
@@ -5449,7 +5682,7 @@ export const News = () => {
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20191223" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="A_marine_heatwave_off_Western_Australia">
@@ -5472,7 +5705,7 @@ export const News = () => {
                   <a href="http://oceancurrent.imos.org.au/product.php?product=daily.pctiles&amp;region=Au&amp;date=20191218144926&amp;rtype=SR">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20191223/Figure_1.png"
+                      src="/resource/news/20191223/Figure_1.png"
                       style={{ height: '459px', width: '400px' }}
                     />
                   </a>
@@ -5510,10 +5743,10 @@ export const News = () => {
                   temperature on the shelf was &lt; 21°C with a vertically mixed water column.&nbsp; After 2 weeks the
                   surface water in the same region was &gt; 22°C (Figure 2).&nbsp; The temperature/salinity diagram and
                   the vertical profiles also indicated warmer and less saline water compared to climatology.
-                  <a href="news/20191223/Figure_2.png">
+                  <a href="/resource/news/20191223/Figure_2.png">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20191223/Figure_2.png"
+                      src="/resource/news/20191223/Figure_2.png"
                       style={{ height: '389px', width: '400px' }}
                     />
                   </a>
@@ -5530,7 +5763,7 @@ export const News = () => {
                   <a href="http://oceancurrent.imos.org.au/product.php?product=daily.pctiles&amp;region=Ningaloo&amp;date=20191220150858&amp;rtype=DR">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20191223/Figure_3.png"
+                      src="/resource/news/20191223/Figure_3.png"
                       style={{ height: '460px', width: '400px' }}
                     />
                   </a>
@@ -5540,7 +5773,7 @@ export const News = () => {
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20191220" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Sydney_Hobart_briefing">
@@ -5563,7 +5796,7 @@ export const News = () => {
                   <a href="http://oceancurrent.imos.org.au/product.php?product=snapshot&amp;region=Syd-Hob&amp;date=20191218220000&amp;rtype=DR">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20191220/Figure_1.png"
+                      src="/resource/news/20191220/Figure_1.png"
                       style={{ height: '592px', width: '400px' }}
                     />
                   </a>
@@ -5586,10 +5819,10 @@ export const News = () => {
                   side.
                 </p>
                 <p>
-                  <a href="news/20191220/Figure_2.png">
+                  <a href="/resource/news/20191220/Figure_2.png">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20191220/Figure_2.png"
+                      src="/resource/news/20191220/Figure_2.png"
                       style={{ height: '336px', width: '400px' }}
                     />
                   </a>
@@ -5598,7 +5831,7 @@ export const News = () => {
                   <a href="http://oceancurrent.imos.org.au/product.php?product=daily&amp;region=TasSE&amp;date=20191215135051&amp;rtype=DR">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20191220/Figure_3.png"
+                      src="/resource/news/20191220/Figure_3.png"
                       style={{ height: '415px', width: '400px' }}
                     />
                   </a>
@@ -5642,7 +5875,7 @@ export const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20191215" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Early_summer_heating_and_cooling_extremes">
@@ -5662,10 +5895,10 @@ export const News = () => {
 
               <div className="rounded-b bg-white p-4">
                 <p>
-                  <a href="news/20191215/Figure_1.png">
+                  <a href="/resource/news/20191215/Figure_1.png">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20191215/Figure_1.png"
+                      src="/resource/news/20191215/Figure_1.png"
                       style={{ height: '231px', width: '350px' }}
                     />
                   </a>
@@ -5679,10 +5912,10 @@ export const News = () => {
                   temperatures.
                   <br />
                   <br />
-                  <a href="news/20191215/Figure_2.png">
+                  <a href="/resource/news/20191215/Figure_2.png">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20191215/Figure_2.png"
+                      src="/resource/news/20191215/Figure_2.png"
                       style={{ height: '250px', width: '350px' }}
                     />
                   </a>
@@ -5756,7 +5989,7 @@ export const News = () => {
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20191122" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Cold_Start_to_Summer_for_Tasmanian_Coastal_Waters">
@@ -5776,11 +6009,7 @@ export const News = () => {
 
               <div className="rounded-b bg-white p-4">
                 <p>
-                  <img
-                    alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20191122/Figure_1.png"
-                    style={{ height: '359px', width: '400px' }}
-                  />
+                  <img alt="" src="/resource/news/20191122/Figure_1.png" style={{ height: '359px', width: '400px' }} />
                   <br />
                   As we head into summer and solar radiation nears its annual maximum, sea surface temperatures around
                   Tasmania are not heating up as much as we might expect and the percentiles indicate they are well
@@ -5815,11 +6044,7 @@ export const News = () => {
                   shelf or water from the west coast is difficult to tell from the SST but on the east coast the cool
                   water has displaced the warm EAC water that was present on the outer shelf in mid-October.
                   <br />
-                  <img
-                    alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20191122/Figure_2.png"
-                    style={{ height: '367px', width: '800px' }}
-                  />
+                  <img alt="" src="/resource/news/20191122/Figure_2.png" style={{ height: '367px', width: '800px' }} />
                   <br />
                   &nbsp;
                   <br />
@@ -5829,7 +6054,7 @@ export const News = () => {
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20191028" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Harnessing_oceanographic_data_to_explain_spatial_variation_in_fish_condition">
@@ -5853,12 +6078,8 @@ export const News = () => {
               <div className="rounded-b bg-white p-4">
                 <p>
                   <br />
-                  <a href="news/20191028/Figure1.png">
-                    <img
-                      alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20191028/Figure1.png"
-                      style={{ height: '363px', width: '400px' }}
-                    />
+                  <a href="/resource/news/20191028/Figure1.png">
+                    <img alt="" src="/resource/news/20191028/Figure1.png" style={{ height: '363px', width: '400px' }} />
                   </a>
                   Oceanographic data has become an invaluable resource for understanding and predicting when and where
                   marine species are likely to be found. This is because, much like goldilocks, mobile marine animals
@@ -5879,12 +6100,8 @@ export const News = () => {
                 </p>
                 <p>
                   <br />
-                  <a href="news/20191028/Figure2.png">
-                    <img
-                      alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20191028/Figure2.png"
-                      style={{ height: '470px', width: '400px' }}
-                    />
+                  <a href="/resource/news/20191028/Figure2.png">
+                    <img alt="" src="/resource/news/20191028/Figure2.png" style={{ height: '470px', width: '400px' }} />
                   </a>
                   Between 2016 and 2019, we compared oceanographic habitat suitability for the iconic yellowtail
                   kingfish with body condition measurements taken using a novel electrical impedance method on kingfish
@@ -5911,7 +6128,7 @@ export const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20190924" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Frontal_eddies_and_the_EAC_array">
@@ -5931,12 +6148,8 @@ export const News = () => {
 
               <div className="rounded-b bg-white p-4">
                 <p>
-                  <a href="news/20190924/Figure1.png">
-                    <img
-                      alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20190924/Figure1.png"
-                      style={{ height: '571px', width: '400px' }}
-                    />
+                  <a href="/resource/news/20190924/Figure1.png">
+                    <img alt="" src="/resource/news/20190924/Figure1.png" style={{ height: '571px', width: '400px' }} />
                   </a>
                   Frontal eddies (affectionately known as “freddies”) are small eddies that form from instabilities on
                   fronts between two different water masses. These eddies behave very differently from the large East
@@ -5951,12 +6164,8 @@ export const News = () => {
                   cyclonic eddies are upwelling favourable, they can sustain the shelf plankton for the first few
                   crucial weeks of larval life.&nbsp;
                   <br />
-                  <a href="news/20190924/Figure2.png">
-                    <img
-                      alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20190924/Figure2.png"
-                      style={{ height: '442px', width: '600px' }}
-                    />
+                  <a href="/resource/news/20190924/Figure2.png">
+                    <img alt="" src="/resource/news/20190924/Figure2.png" style={{ height: '442px', width: '600px' }} />
                   </a>
                 </p>
                 <p>
@@ -5978,7 +6187,7 @@ export const News = () => {
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20190919" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Cold_core_eddy_diverts_EAC_waters_offshore_replacing_it_with_cold_water">
@@ -6001,10 +6210,10 @@ export const News = () => {
 
               <div className="rounded-b bg-white p-4">
                 <p>
-                  <a href="news/20190919/Figure1_cold_core_percentiles.png">
+                  <a href="/resource/news/20190919/Figure1_cold_core_percentiles.png">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20190919/Figure1_cold_core_percentiles.png"
+                      src="/resource/news/20190919/Figure1_cold_core_percentiles.png"
                       style={{ height: '272px', width: '400px' }}
                     />
                   </a>
@@ -6041,10 +6250,10 @@ export const News = () => {
                   however, it appears the cool water is being advected from the east and south, possibly as far south as
                   the cold core eddy at 158E, 32.5S (Figure 2).
                   <br />
-                  <a href="news/20190919/Figure_2_source_of_cold_water.png">
+                  <a href="/resource/news/20190919/Figure_2_source_of_cold_water.png">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20190919/Figure_2_source_of_cold_water.png"
+                      src="/resource/news/20190919/Figure_2_source_of_cold_water.png"
                       style={{ height: '277px', width: '400px' }}
                     />
                   </a>
@@ -6057,7 +6266,7 @@ export const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20190911" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Tidal_current_predictions_go_ahead_and_use_them_conditions_apply">
@@ -6078,7 +6287,7 @@ export const News = () => {
               <div className="rounded-b bg-white p-4">
                 <img
                   alt=""
-                  src="https://oceancurrent.aodn.org.au/news/20190911/202309012000.gif"
+                  src="/resource/news/20190911/202309012000.gif"
                   style={{ height: '698px', width: '900px' }}
                 />
                 <p>&nbsp;</p>
@@ -6157,7 +6366,7 @@ export const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20190813" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Reversal_of_the_usual_flow_along_the_Great_Barrier_Reef">
@@ -6177,12 +6386,8 @@ export const News = () => {
 
               <div className="rounded-b bg-white p-4">
                 <p>
-                  <a href="news/20190813/Figure1_1.png">
-                    <img
-                      alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20190813/Figure1.png"
-                      style={{ height: '324px', width: '400px' }}
-                    />
+                  <a href="/resource/news/20190813/Figure1_1.png">
+                    <img alt="" src="/resource/news/20190813/Figure1.png" style={{ height: '324px', width: '400px' }} />
                   </a>
                   The cold core eddy generated by Tropical Cyclone Oma near Vanuatu back in February is causing a
                   <a href="http://oceancurrent.imos.org.au/product.php?product=climatology&amp;region=CGBR&amp;date=20190813024229&amp;rtype=DR">
@@ -6215,10 +6420,10 @@ export const News = () => {
                   between Bowen and Cooktown have been reversed at the surface and at 205m, but by 610 m depth the TC
                   Oma eddy is no longer affecting and the current patterns are very similar.
                   <br />
-                  <a href="news/20190813/Figures2-3.png">
+                  <a href="/resource/news/20190813/Figures2-3.png">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20190813/Figures2-3.png"
+                      src="/resource/news/20190813/Figures2-3.png"
                       style={{ height: '470px', width: '700px' }}
                     />
                   </a>
@@ -6239,7 +6444,7 @@ export const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20190801" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Marine_heatwaves_ndash_looking_under_the_surface">
@@ -6267,10 +6472,10 @@ export const News = () => {
                   habitat for much of the ocean life, and it is these regions where the marine heatwaves are expected to
                   have the most impact.
                   <br />
-                  <a href="news/20190801/TasEastCoast20190213_temp.mp4">
+                  <a href="/resource/news/20190801/TasEastCoast20190213_temp.mp4">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20190801/Figure_1.png"
+                      src="/resource/news/20190801/Figure_1.png"
                       style={{ height: '278px', width: '400px' }}
                     />
                   </a>
@@ -6295,9 +6500,9 @@ export const News = () => {
                   glider off &nbsp;eastern Tasmania. The February 2019 deployment demonstrates the interplay between
                   coastal dynamics and the offshore influence of the East Australia Current (EAC). When the February
                   glider (Figure 1,
-                  <a href="news/20190801/TasEastCoast20190213_temp.mp4">movie</a>) was deployed off St Helens, in the
-                  northeast of Tasmania, the first transect indicated relatively cool temperatures consistent with the
-                  northward coastal current and the localised upwelling seen in the
+                  <a href="/resource/news/20190801/TasEastCoast20190213_temp.mp4">movie</a>) was deployed off St Helens,
+                  in the northeast of Tasmania, the first transect indicated relatively cool temperatures consistent
+                  with the northward coastal current and the localised upwelling seen in the
                   <a href="http://oceancurrent.imos.org.au/product.php?product=fourhour.SST&amp;region=Tas&amp;date=20190213060000&amp;rtype=DR">
                     Four-hour SST on that day
                   </a>
@@ -6308,12 +6513,8 @@ export const News = () => {
                     EAC water that had been transported onto the continental shelf
                   </a>
                   .
-                  <a href="news/20190801/Figure2.png">
-                    <img
-                      alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20190801/Figure2.png"
-                      style={{ height: '278px', width: '400px' }}
-                    />
+                  <a href="/resource/news/20190801/Figure2.png">
+                    <img alt="" src="/resource/news/20190801/Figure2.png" style={{ height: '278px', width: '400px' }} />
                   </a>
                 </p>
                 <p>
@@ -6341,7 +6542,7 @@ export const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20190729" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Tropical_Cyclone_Oma_a_lasting_ocean_impact">
@@ -6378,7 +6579,7 @@ export const News = () => {
                   <a href="http://oceancurrent.imos.org.au/product.php?product=gsla&amp;region=Au&amp;date=20190217123554&amp;rtype=SR">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20190729/Figure_1.png"
+                      src="/resource/news/20190729/Figure_1.png"
                       style={{ height: '337px', width: '500px' }}
                     />
                   </a>
@@ -6397,17 +6598,17 @@ export const News = () => {
                   </a>
                   .<br />
                   <br />
-                  <a href="news/20190729/Figure_2a.png">
+                  <a href="/resource/news/20190729/Figure_2a.png">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20190729/Figure_2a.png"
+                      src="/resource/news/20190729/Figure_2a.png"
                       style={{ height: '386px', width: '800px' }}
                     />
                   </a>
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20190527" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Persistent_Cold_Water_off_Western_Australia">
@@ -6427,10 +6628,10 @@ export const News = () => {
 
               <div className="rounded-b bg-white p-4">
                 <p>
-                  <a href="news/20190527/Figure_1.png">
+                  <a href="/resource/news/20190527/Figure_1.png">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20190527/Figure_1.png"
+                      src="/resource/news/20190527/Figure_1.png"
                       style={{ height: '520px', width: '275px' }}
                     />
                   </a>
@@ -6449,10 +6650,10 @@ export const News = () => {
                   because the convective cooling spreads the heat loss throughout the water column, so the same heat
                   loss will result in colder temperatures in shallower water.
                   <br />
-                  <a href="news/20190527/Figure_2a.png">
+                  <a href="/resource/news/20190527/Figure_2a.png">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20190527/Figure_2a.png"
+                      src="/resource/news/20190527/Figure_2a.png"
                       style={{ height: '246px', width: '850px' }}
                     />
                   </a>
@@ -6498,7 +6699,7 @@ export const News = () => {
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20190521" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="IMOS_in_the_wake_of_HMAS_Diamantina">
@@ -6518,10 +6719,10 @@ export const News = () => {
 
               <div className="rounded-b bg-white p-4">
                 <p>
-                  <a href="news/20190521/Figure_1.png">
+                  <a href="/resource/news/20190521/Figure_1.png">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20190521/Figure_1.png"
+                      src="/resource/news/20190521/Figure_1.png"
                       style={{ height: '281px', width: '400px' }}
                     />
                   </a>
@@ -6555,10 +6756,10 @@ export const News = () => {
                   filtered for HPLC analysis of pigments by the team of Prof David Antoine of Curtin University for
                   ground truthing of satellite ocean colour imagery.
                   <br />
-                  <a href="news/20190521/Figure_1.png">
+                  <a href="/resource/news/20190521/Figure_1.png">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20190521/Figure_2.png"
+                      src="/resource/news/20190521/Figure_2.png"
                       style={{ height: '318px', width: '400px' }}
                     />
                   </a>
@@ -6581,7 +6782,7 @@ export const News = () => {
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20190409" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Ocean_glider_reveals_the_impact_of_a_break_in_the_clouds">
@@ -6600,12 +6801,8 @@ export const News = () => {
               </div>
 
               <div className="rounded-b bg-white p-4">
-                <a href="news/20190409/GBR_Fig1.png">
-                  <img
-                    alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20190409/GBR_Fig1.png"
-                    style={{ height: '269px', width: '400px' }}
-                  />
+                <a href="/resource/news/20190409/GBR_Fig1.png">
+                  <img alt="" src="/resource/news/20190409/GBR_Fig1.png" style={{ height: '269px', width: '400px' }} />
                 </a>
                 <p>
                   An ocean glider was deployed offshore from Hinchinbrook Island on the Great Barrier Reef just a few
@@ -6621,10 +6818,10 @@ export const News = () => {
                   &nbsp;
                 </p>
                 <p>
-                  <a href="news/20190409/GBR_Fig2.png">
+                  <a href="/resource/news/20190409/GBR_Fig2.png">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20190409/GBR_Fig2.png"
+                      src="/resource/news/20190409/GBR_Fig2.png"
                       style={{ height: '378px', width: '400px' }}
                     />
                   </a>
@@ -6645,10 +6842,10 @@ export const News = () => {
                   &nbsp;
                 </p>
                 <p>
-                  <a href="news/20190409/GBR_Fig3.png">
+                  <a href="/resource/news/20190409/GBR_Fig3.png">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20190409/GBR_Fig3.png"
+                      src="/resource/news/20190409/GBR_Fig3.png"
                       style={{ height: '278px', width: '400px' }}
                     />
                   </a>
@@ -6678,7 +6875,7 @@ export const News = () => {
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20190327" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Great_Barrier_Reef_gets_a_reprieve_from_the_heat_this_year">
@@ -6701,7 +6898,7 @@ export const News = () => {
                   <a href="http://oceancurrent.imos.org.au/product.php?product=daily.pctiles&amp;region=NE&amp;date=20190217120000&amp;rtype=SR">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20190327/NGBR_percentiles_20190217.gif"
+                      src="/resource/news/20190327/NGBR_percentiles_20190217.gif"
                       style={{ height: '554px', width: '499px' }}
                     />
                   </a>
@@ -6724,12 +6921,8 @@ export const News = () => {
                   cyclones and the monsoon both provide heavy cloud cover that blocks solar heating and the strong winds
                   cool the surface by vertically mixing cool water from below the thermocline. &nbsp;
                   <br />
-                  <a href="news/20190327/Fig2_1.png">
-                    <img
-                      alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20190327/Fig2_1.png"
-                      style={{ height: '330px', width: '400px' }}
-                    />
+                  <a href="/resource/news/20190327/Fig2_1.png">
+                    <img alt="" src="/resource/news/20190327/Fig2_1.png" style={{ height: '330px', width: '400px' }} />
                   </a>
                   <br />
                   Of course, monsoons and cyclones also bring rain and this season the
@@ -6756,7 +6949,7 @@ export const News = () => {
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20190313" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Port_to_Pub_Swim_Strong_Northward_Currents_Forecast">
@@ -6779,7 +6972,7 @@ export const News = () => {
                   <a href="http://rs-data3-mel.csiro.au/porttopub-swim-live/">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20190313/PorttoPub6am.png"
+                      src="/resource/news/20190313/PorttoPub6am.png"
                       style={{ height: '209px', width: '400px' }}
                     />
                   </a>
@@ -6801,7 +6994,7 @@ export const News = () => {
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20190228" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Upwelling_keeps_South_Island_cool_this_summer">
@@ -6821,10 +7014,10 @@ export const News = () => {
 
               <div className="rounded-b bg-white p-4">
                 <p>
-                  <a href="news/20190228/Figure_1.png">
+                  <a href="/resource/news/20190228/Figure_1.png">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20190228/Figure_1.png"
+                      src="/resource/news/20190228/Figure_1.png"
                       style={{ height: '253px', width: '400px' }}
                     />
                   </a>
@@ -6860,10 +7053,10 @@ export const News = () => {
                   Zealand (e.g. Figure 3, right). The upwelling induced by the south-westerly winds was quite strong for
                   this time of year as the SST percentiles indicate temperatures in the lowest 20% for much of the west
                   coast.
-                  <a href="news/20190228/Figure_2.png">
+                  <a href="/resource/news/20190228/Figure_2.png">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20190228/Figure_2.png"
+                      src="/resource/news/20190228/Figure_2.png"
                       style={{ height: '361px', width: '400px' }}
                     />
                   </a>
@@ -6880,10 +7073,10 @@ export const News = () => {
                   cooling effect is also important. With the prospect of more blocking highs in the Tasman, a
                   predominance of one type of block over the other could make a difference to temperatures and
                   productivity in the coastal waters of New Zealand.
-                  <a href="news/20190228/Figure_3.png">
+                  <a href="/resource/news/20190228/Figure_3.png">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20190228/Figure_3.png"
+                      src="/resource/news/20190228/Figure_3.png"
                       style={{ height: '202px', width: '400px' }}
                     />
                   </a>
@@ -6896,7 +7089,7 @@ export const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20190220" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Weak_Northward_Currents_Forecast_for_Rottnest_Swim">
@@ -6919,7 +7112,7 @@ export const News = () => {
                   <a href="http://rs-data3-mel.csiro.au/rottnest-swim-live/">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20190220/Rottnest_race_day.png"
+                      src="/resource/news/20190220/Rottnest_race_day.png"
                       style={{ height: '263px', width: '400px' }}
                     />
                   </a>
@@ -6944,7 +7137,7 @@ export const News = () => {
                   <a href="http://oceancurrent.imos.org.au/product.php?product=fourhour&amp;region=DonPer&amp;date=20190216080000&amp;rtype=DR">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20190220/FourHour_SST_2019021608.gif"
+                      src="/resource/news/20190220/FourHour_SST_2019021608.gif"
                       style={{ height: '320px', width: '400px' }}
                     />
                   </a>
@@ -6965,7 +7158,7 @@ export const News = () => {
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20190215" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="The_2019_Rottnest_Swim_could_be_a_cold_one">
@@ -6988,7 +7181,7 @@ export const News = () => {
                   <a href="http://rs-data3-mel.csiro.au/rottnest-swim-live/">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20190215/Rottnest_optimiser.png"
+                      src="/resource/news/20190215/Rottnest_optimiser.png"
                       style={{ height: '273px', width: '400px' }}
                     />
                   </a>
@@ -7007,7 +7200,7 @@ export const News = () => {
                   <a href="http://oceancurrent.imos.org.au/product.php?product=daily.SST&amp;region=Perth&amp;date=20190214134933&amp;rtype=DR">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20190215/SST_20190214.png"
+                      src="/resource/news/20190215/SST_20190214.png"
                       style={{ height: '485px', width: '400px' }}
                     />
                   </a>
@@ -7027,7 +7220,7 @@ export const News = () => {
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20190111" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Bluebottles_Upwelling_and_Tasman_Sea_Warming_ndash_that_Blocking_High_is_Back">
@@ -7050,10 +7243,10 @@ export const News = () => {
 
               <div className="rounded-b bg-white p-4">
                 <p>
-                  <a href="news/20190111/BlockingHigh_v4.png">
+                  <a href="/resource/news/20190111/BlockingHigh_v4.png">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20190111/BlockingHigh_v4.png"
+                      src="/resource/news/20190111/BlockingHigh_v4.png"
                       style={{ height: '387px', width: '300px' }}
                     />
                   </a>
@@ -7082,10 +7275,10 @@ export const News = () => {
                   <a href="http://oceancurrent.imos.org.au/product.php?product=daily.pctiles&amp;region=Bris-Syd&amp;date=20190103220000&amp;rtype=DR">
                     coldest decile SST for this time of year.
                   </a>
-                  <a href="news/20190111/Filled_SST_4hr_with_text.png">
+                  <a href="/resource/news/20190111/Filled_SST_4hr_with_text.png">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20190111/Filled_SST_4hr_with_text.png"
+                      src="/resource/news/20190111/Filled_SST_4hr_with_text.png"
                       style={{ height: '383px', width: '300px' }}
                     />
                   </a>
@@ -7107,7 +7300,7 @@ export const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20181222" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Sydney_Hobart_briefing">
@@ -7127,11 +7320,7 @@ export const News = () => {
 
               <div className="rounded-b bg-white p-4">
                 <p>
-                  <img
-                    alt=""
-                    src="https://oceancurrent.aodn.org.au/Syd-Hob/2018/2018122517.gif"
-                    style={{ height: '800px', width: '570px' }}
-                  />
+                  <img alt="" src="/resource/Syd-Hob/2018/2018122517.gif" style={{ height: '800px', width: '570px' }} />
                   <br />
                   Sailors in the Sydney-Hobart yacht race almost always benefit from&nbsp;a few knots of favourable
                   current at some point in the race. But where this happens is different every year, and the amount of
@@ -7154,7 +7343,7 @@ export const News = () => {
                   <br />
                   There does not appear to be any strong features off
                   <strong>Tasmania</strong> this year, but this could change, so keep an eye on the{' '}
-                  <a href="Syd-Hob/latest.html">imagery</a>.<br />
+                  <a href="https://oceancurrent.aodn.org.au/Syd-Hob/latest.html">imagery</a>.<br />
                   <br />
                   We wish competitors a safe but exciting race, and urge all to monitor the imagery that will appear on
                   our website, including our new '4 hour&nbsp;SST' products derived from Japan's geostationary satellite
@@ -7162,7 +7351,7 @@ export const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20181023" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="How_did_Ella_s_message_in_a_bottle_get_to_Queensland_from_Tasmania">
@@ -7182,10 +7371,10 @@ export const News = () => {
 
               <div className="rounded-b bg-white p-4">
                 <p>
-                  <a href="news/20181023/OM_af00_AuFiji_tp3l1p2.mp4">
+                  <a href="/resource/news/20181023/OM_af00_AuFiji_tp3l1p2.mp4">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20181023/tracks_20170922.gif"
+                      src="/resource/news/20181023/tracks_20170922.gif"
                       style={{ height: '366px', width: '400px' }}
                     />
                   </a>
@@ -7248,7 +7437,7 @@ export const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20181012" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Sea_Level_Rising_Faster_as_the_Ice_Sheets_Melt">
@@ -7289,10 +7478,10 @@ export const News = () => {
                   . The 8cm rise in the last 25 years happened twice as fast as the 17cm rise that occurred over the 110
                   years beforehand.
                   <br />
-                  <a href="news/20181012/GMSL_Figure_1a.png">
+                  <a href="/resource/news/20181012/GMSL_Figure_1a.png">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20181012/GMSL_Figure_1a.png"
+                      src="/resource/news/20181012/GMSL_Figure_1a.png"
                       style={{ height: '342px', width: '400px' }}
                     />
                   </a>
@@ -7363,7 +7552,7 @@ export const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20180906" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Argo_Observed_Bass_Strait_Water_Off_Central_New_South_Wales">
@@ -7385,7 +7574,7 @@ export const News = () => {
                 <p>
                   <img
                     alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20180906/BSW-news-Fig1.png"
+                    src="/resource/news/20180906/BSW-news-Fig1.png"
                     style={{ height: '281px', width: '400px' }}
                   />
                   An Argo float (WMO # 5902378; deployed in 2014) that drifted near the continental shelf off central
@@ -7426,7 +7615,7 @@ export const News = () => {
                 </p>
                 <img
                   alt=""
-                  src="https://oceancurrent.aodn.org.au/news/20180906/BSW-news-Fig2.png"
+                  src="/resource/news/20180906/BSW-news-Fig2.png"
                   style={{ height: '311px', width: '400px' }}
                 />
                 <p>
@@ -7457,7 +7646,7 @@ export const News = () => {
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20180904" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Four_Hour_SST_and_a_New_Navigator">
@@ -7477,10 +7666,10 @@ export const News = () => {
 
               <div className="rounded-b bg-white p-4">
                 <p>
-                  <a href="news/20180904/Navigator_SST_2018082808.png">
+                  <a href="/resource/news/20180904/Navigator_SST_2018082808.png">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20180904/Navigator_SST_2018082808.png"
+                      src="/resource/news/20180904/Navigator_SST_2018082808.png"
                       style={{ height: '304px', width: '400px' }}
                     />
                   </a>
@@ -7530,7 +7719,7 @@ export const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20180612" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Frontal_systems_on_the_Australian_north_west_shelf">
@@ -7552,7 +7741,7 @@ export const News = () => {
                 <p>
                   <img
                     alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20180612/20180529_Chla.png"
+                    src="/resource/news/20180612/20180529_Chla.png"
                     style={{ height: '259px', width: '400px' }}
                   />
                   Ocean fronts, defined as regions of large horizontal gradients in water properties (temperature,
@@ -7574,7 +7763,7 @@ export const News = () => {
                   <br />
                   <img
                     alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20180612/OceanCurrent20180529.png"
+                    src="/resource/news/20180612/OceanCurrent20180529.png"
                     style={{ height: '478px', width: '300px' }}
                   />
                 </p>
@@ -7608,7 +7797,7 @@ export const News = () => {
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20180329" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Severe_Tropical_Cyclone_Marcus">
@@ -7628,13 +7817,7 @@ export const News = () => {
 
               <div className="rounded-b bg-white p-4">
                 <p>
-                  <a href="http://oceancurrent.imos.org.au/oceancolour.php?link=MODIScomp/2018032504.html">
-                    <img
-                      alt=""
-                      src="https://oceancurrent.aodn.org.au/http://oceancurrent.imos.org.au/MODIScomp/2018032504.gif"
-                      style={{ height: '400px', width: '588px' }}
-                    />
-                  </a>
+                  <img alt="" src="/resource/MODIScomp/2018032504.gif" style={{ height: '400px', width: '588px' }} />
                   STC Marcus was the strongest tropical cyclone anywhere within the Australian region since STC Monica
                   in April 2006 according to the
                   <a href="http://www.bom.gov.au/announcements/sevwx/nt/nttc20180316.shtml">BoM</a>. It struck Darwin at
@@ -7649,7 +7832,7 @@ export const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20180315" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Bass_Strait_Glider_Reveals_the_Ancient_Bassian_Lake">
@@ -7669,17 +7852,17 @@ export const News = () => {
 
               <div className="rounded-b bg-white p-4">
                 <p>
-                  <a href="news/20180315/BassStraitMC_1.png">
+                  <a href="/resource/news/20180315/BassStraitMC_1.png">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20180315/BassStraitMC_1.png"
+                      src="/resource/news/20180315/BassStraitMC_1.png"
                       style={{ height: '255px', width: '400px' }}
                     />
                   </a>
                   The
                   <a href="http://anfog.ecm.uwa.edu.au/index.php">IMOS Ocean Glider Facility</a>
                   has launched the
-                  <a href="http://oceancurrent.imos.org.au/gliders/yearmaps.php?link=2018_sl_temp_30d_nrt.html">
+                  <a href={glidersHref('/map/gliders?year=2018&platform=sl&mode=delayed')}>
                     third annual glider across Bass Strait
                   </a>
                   . It has just
@@ -7694,10 +7877,10 @@ export const News = () => {
                   . Nowadays the deepest part of Bass Strait is 80 m deep with the deepest outlet to the north at 70 m.
                   Thus the ancient lake continues to act as a place where water can collect – in this case, dense Bass
                   Strait water.
-                  <a href="news/20180315/Glider_Profiles_ANFOG_1.png">
+                  <a href="/resource/news/20180315/Glider_Profiles_ANFOG_1.png">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20180315/Glider_Profiles_ANFOG_1.png"
+                      src="/resource/news/20180315/Glider_Profiles_ANFOG_1.png"
                       style={{ height: '602px', width: '400px' }}
                     />
                   </a>
@@ -7728,7 +7911,7 @@ export const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20180314" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="The_Port_to_Pub_swim_could_be_a_tough_one_this_year_Updated">
@@ -7751,7 +7934,7 @@ export const News = () => {
                   <a href="http://rs-data3-mel.csiro.au/porttopub-swim-live/">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20180314/PorttoPub.png"
+                      src="/resource/news/20180314/PorttoPub.png"
                       style={{ height: '229px', width: '400px' }}
                     />
                   </a>
@@ -7779,7 +7962,7 @@ export const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20180307" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Newcastle_radar_monitoring_the_EAC_separation_point">
@@ -7800,11 +7983,7 @@ export const News = () => {
               <div className="rounded-b bg-white p-4">
                 <p>
                   <a href="http://oceancurrent.imos.org.au/SNSW/2018/2018030304.html">
-                    <img
-                      alt=""
-                      src="https://oceancurrent.aodn.org.au/http://oceancurrent.imos.org.au/SNSW/2018/2018030304.gif"
-                      style={{ height: '342px', width: '300px' }}
-                    />
+                    <img alt="" src="/resource/SNSW/2018/2018030304.gif" style={{ height: '342px', width: '300px' }} />
                   </a>
                   The HF RADAR system installed&nbsp;off Newcastle late last year is now working well, as demonstrated
                   by this map for 3 March 2018, in which&nbsp;the radar currents are overlain on a Sea Surface
@@ -7815,7 +7994,7 @@ export const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20180222" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Rottnest_Swim_Update_The_Forecast_is_Changing">
@@ -7838,7 +8017,7 @@ export const News = () => {
                   <a href="http://rs-data3-mel.csiro.au/rottnest-swim-live/">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20180222/Rottnest_6am2pm2.png"
+                      src="/resource/news/20180222/Rottnest_6am2pm2.png"
                       style={{ height: '357px', width: '400px' }}
                     />
                   </a>
@@ -7857,7 +8036,7 @@ export const News = () => {
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20180221" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="The_Rottnest_Swim_Forecast_Is_In">
@@ -7880,7 +8059,7 @@ export const News = () => {
                   <a href="http://rs-data3-mel.csiro.au/rottnest-swim-live/">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20180221/Rottnest_6am2pm.png"
+                      src="/resource/news/20180221/Rottnest_6am2pm.png"
                       style={{ height: '383px', width: '400px' }}
                     />
                   </a>
@@ -7905,7 +8084,7 @@ export const News = () => {
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20171220" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Sea_Surface_Temperatures_around_Tasmania_reached_extremes_this_November_but_how_deep_did_the_heating_go">
@@ -7929,11 +8108,7 @@ export const News = () => {
 
               <div className="rounded-b bg-white p-4">
                 <p>
-                  <img
-                    alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20171220/20171124.gif"
-                    style={{ height: '342px', width: '400px' }}
-                  />
+                  <img alt="" src="/resource/news/20171220/20171124.gif" style={{ height: '342px', width: '400px' }} />
                   Sea surface temperatures around Tasmania were
                   <a href="http://oceancurrent.imos.org.au/daily.php?link=DR_SST_daily/pctiles/Tas/20171124.gif">
                     above the 90th percentile
@@ -7959,11 +8134,7 @@ export const News = () => {
                   temperatures only affect animals and plants near the surface but also that the temperatures will be
                   short-lived and quickly reversed with the next windy day.
                   <br />
-                  <img
-                    alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20171220/img_7720.JPG"
-                    style={{ height: '300px', width: '400px' }}
-                  />
+                  <img alt="" src="/resource/news/20171220/img_7720.JPG" style={{ height: '300px', width: '400px' }} />
                   <br />
                   Argo floats can provide a window to what is happening beneath the surface and there happened to be one
                   off the west coast shelf (pink circle on SST image) that profiled the water column every 10 days
@@ -7978,7 +8149,7 @@ export const News = () => {
                 <p>
                   <img
                     alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20171220/Argo_profiles_SST_200_1.gif"
+                    src="/resource/news/20171220/Argo_profiles_SST_200_1.gif"
                     style={{ height: '367px', width: '600px' }}
                   />
                   <br />
@@ -8000,7 +8171,7 @@ export const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20171219" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Sydney_Hobart_briefing">
@@ -8053,7 +8224,7 @@ export const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20171204" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="NSW_beaches_have_felt_the_cold_this_November">
@@ -8076,7 +8247,7 @@ export const News = () => {
                   <a href="http://oceancurrent.imos.org.au/sst.php?link=SNSW/2017/2017112317.html">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20171204/2017112317_SST.gif"
+                      src="/resource/news/20171204/2017112317_SST.gif"
                       style={{ height: '456px', width: '400px' }}
                     />
                   </a>
@@ -8114,7 +8285,7 @@ export const News = () => {
                   <br />
                   <img
                     alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20171204/2017120220_4hr.gif"
+                    src="/resource/news/20171204/2017120220_4hr.gif"
                     style={{ height: '457px', width: '400px' }}
                   />
                 </p>
@@ -8141,7 +8312,7 @@ export const News = () => {
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20170907" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="New_SST_images_with_Himawari_8_ndash_coming_soon">
@@ -8161,10 +8332,10 @@ export const News = () => {
 
               <div className="rounded-b bg-white p-4">
                 <p>
-                  <a href="news/20170907/SST_Filled_DonPer_2017082308_v2.gif">
+                  <a href="/resource/news/20170907/SST_Filled_DonPer_2017082308_v2.gif">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20170907/SST_Filled_DonPer_2017082308_v2.gif"
+                      src="/resource/news/20170907/SST_Filled_DonPer_2017082308_v2.gif"
                       style={{ height: '360px', width: '450px' }}
                     />
                   </a>
@@ -8193,7 +8364,7 @@ export const News = () => {
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20170728" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Jason_2_begins_a_new_phase_The_king_is_dead_long_live_the_king">
@@ -8213,10 +8384,10 @@ export const News = () => {
 
               <div className="rounded-b bg-white p-4">
                 <p>
-                  <a href="news/20170728/SLA_20170723.png">
+                  <a href="/resource/news/20170728/SLA_20170723.png">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20170728/SLA_20170723.png"
+                      src="/resource/news/20170728/SLA_20170723.png"
                       style={{ height: '639px', width: '400px' }}
                     />
                   </a>
@@ -8235,10 +8406,10 @@ export const News = () => {
                   &nbsp;
                 </p>
                 <p>
-                  <a href="news/20170728/alt_gmsl_seas_rem.jpeg">
+                  <a href="/resource/news/20170728/alt_gmsl_seas_rem.jpeg">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20170728/alt_gmsl_seas_rem.jpeg"
+                      src="/resource/news/20170728/alt_gmsl_seas_rem.jpeg"
                       style={{ height: '286px', width: '400px' }}
                     />
                   </a>
@@ -8274,7 +8445,7 @@ export const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20170518" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Oceanographer_seals">
@@ -8319,7 +8490,7 @@ export const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20170427" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Fish_Die_Off_Continues_Now_on_Tasmanian_Beaches">
@@ -8341,7 +8512,7 @@ export const News = () => {
                 <p>
                   <img
                     alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20170427/Leatherjacket_AnnaGeorge.jpg"
+                    src="/resource/news/20170427/Leatherjacket_AnnaGeorge.jpg"
                     style={{ height: '735px', width: '400px' }}
                   />
                   It has been over a month since the tropical leatherjacket species started washing up on the beaches of
@@ -8395,7 +8566,7 @@ export const News = () => {
                 <p>&nbsp;</p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20170404" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Mass_Fish_Die_Off_at_Mallacoota_Upwelling_and_the_EAC">
@@ -8415,11 +8586,7 @@ export const News = () => {
 
               <div className="rounded-b bg-white p-4">
                 <p>
-                  <img
-                    alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20170404/Deadfish2.PNG"
-                    style={{ height: '225px', width: '400px' }}
-                  />
+                  <img alt="" src="/resource/news/20170404/Deadfish2.PNG" style={{ height: '225px', width: '400px' }} />
                   Thousands of dead fish have been washing up on the shores of far eastern Victoria and southern NSW.
                   They started appearing on the beach in small numbers around March 11 but came in en masse in the last
                   few weeks of March. Although most of the fish appear to be leatherjackets, there are also whiting,
@@ -8494,7 +8661,7 @@ export const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20170324" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Final_Port_to_Pub_Ocean_Forecast">
@@ -8518,7 +8685,7 @@ export const News = () => {
                   <a href="http://rs-data3-mel.csiro.au/porttopub-swim-live/">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20170324/Final_10hrs.png"
+                      src="/resource/news/20170324/Final_10hrs.png"
                       style={{ height: '186px', width: '400px' }}
                     />
                   </a>
@@ -8539,7 +8706,7 @@ export const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20170321" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="The_Port_to_Pub_Ocean_Forecast">
@@ -8575,14 +8742,14 @@ export const News = () => {
                   <a href="http://rs-data3-mel.csiro.au/porttopub-swim-live/">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20170321/Swim_Optimizer.png"
+                      src="/resource/news/20170321/Swim_Optimizer.png"
                       style={{ height: '227px', width: '400px' }}
                     />
                   </a>
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20170222" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Rottnest_Swim_Forecast">
@@ -8626,7 +8793,7 @@ export const News = () => {
                         <img
                           alt=""
                           className="img-responsive"
-                          src="https://oceancurrent.aodn.org.au/news/20170222/ScreenShot.png"
+                          src="/resource/news/20170222/ScreenShot.png"
                           style={{ height: '197px', width: '400px' }}
                         />
                       </a>
@@ -8635,7 +8802,7 @@ export const News = () => {
                 </div>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20161222" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Sydney_Hobart_ocean_currents">
@@ -8708,7 +8875,7 @@ export const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20161207" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="SealCTDs_Temperature_and_Salinity_Profiles_from_Ocean_Mammals">
@@ -8737,10 +8904,10 @@ export const News = () => {
                 </p>
                 <p>
                   <br />
-                  <a href="news/20161207/SealCTD_graphic.png">
+                  <a href="/resource/news/20161207/SealCTD_graphic.png">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20161207/SealCTD_graphic_2.png"
+                      src="/resource/news/20161207/SealCTD_graphic_2.png"
                       style={{ height: '259px', width: '400px' }}
                     />
                   </a>
@@ -8769,10 +8936,10 @@ export const News = () => {
                   shelf along the bottom and also the development of a deep water salinity maximum (right).
                   <br />
                   <br />
-                  <a href="news/20161207/GAB_10d_20160301.gif">
+                  <a href="/resource/news/20161207/GAB_10d_20160301.gif">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20161207/GAB_10d_20160301.gif"
+                      src="/resource/news/20161207/GAB_10d_20160301.gif"
                       style={{ height: '255px', width: '400px' }}
                     />
                   </a>
@@ -8787,7 +8954,7 @@ export const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20160825" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="EAC_Eddies_are_coming_to_Tasmania">
@@ -8825,7 +8992,7 @@ export const News = () => {
                   <a href="http://oceancurrent.imos.org.au/sst.php?link=TasE/2016/2016071323.html">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20160825/Eddy_13072016.png"
+                      src="/resource/news/20160825/Eddy_13072016.png"
                       style={{ height: '381px', width: '400px' }}
                     />
                   </a>
@@ -8843,10 +9010,10 @@ export const News = () => {
                     increase in the strength of the EAC.
                   </a>
                   <br />
-                  <a href="news/20160825/EKE_fig_final.png">
+                  <a href="/resource/news/20160825/EKE_fig_final.png">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20160825/EKE_fig_final.png"
+                      src="/resource/news/20160825/EKE_fig_final.png"
                       style={{ height: '205px', width: '400px' }}
                     />
                   </a>
@@ -8861,7 +9028,7 @@ export const News = () => {
                   <br />
                   <img
                     alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20160825/Argo_vs_CARS_p2.gif"
+                    src="/resource/news/20160825/Argo_vs_CARS_p2.gif"
                     style={{ height: '600px', width: '400px' }}
                   />
                 </p>
@@ -8900,7 +9067,7 @@ export const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20160704" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Is_La_Ni_ntilde_a_coming">
@@ -8931,7 +9098,7 @@ export const News = () => {
                   <br />
                   <img
                     alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20160704/SLA_WEqPac.png"
+                    src="/resource/news/20160704/SLA_WEqPac.png"
                     style={{ height: '188px', width: '400px' }}
                   />
                   <br />
@@ -8965,7 +9132,7 @@ export const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20160608" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="June_6_East_Coast_Low_Epic_Waves">
@@ -9017,7 +9184,7 @@ export const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20160524" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Slocum_gliders_track_sub_surface_warming_in_the_Great_Barrier_Reef">
@@ -9066,7 +9233,7 @@ export const News = () => {
                         glider observations
                       </a>
                       indicated water throughout the water column on the inner shelf was still warmer than
-                      <a href="http://oceancurrent.imos.org.au/gliders/missionts.php?link=sl_Cooktown20160322_nrt.html">
+                      <a href={glidersHref('/product/gliders?view=ts&diagramId=sl_Cooktown20160322_nrt')}>
                         historical observations
                       </a>
                       .
@@ -9077,7 +9244,7 @@ export const News = () => {
                     <img
                       alt=""
                       className="img-responsive"
-                      src="https://oceancurrent.aodn.org.au/news/20160524/Screen_Shot_2016-05-23_at_5.22.12_pm_1.png"
+                      src="/resource/news/20160524/Screen_Shot_2016-05-23_at_5.22.12_pm_1.png"
                     />
                   </div>
                 </div>
@@ -9087,12 +9254,10 @@ export const News = () => {
                       <br />
                       While revealing where the warming occurs, the gliders can also show where cooling occurs. A glider
                       transect in Palm Passage, on the outer Central GBR,&nbsp;
-                      <a href="http://oceancurrent.imos.org.au/gliders/GBR20151103_nrt_12d/latest.html">
-                        detected upwelling
-                      </a>
-                      , in which cooler water lifts up onto the shelf from offshore. This cool water may provide relief
-                      to marine ecosystems sensitive to the marine heatwave. SST from 27 March (below) indicate the
-                      outer reef of the Northern GBR, 2-3 degrees cooler, than the inner reef, may be buffered by a
+                      <a href={gliderProfileHref('GBR20151103@4.00', '12d')}>detected upwelling</a>, in which cooler
+                      water lifts up onto the shelf from offshore. This cool water may provide relief to marine
+                      ecosystems sensitive to the marine heatwave. SST from 27 March (below) indicate the outer reef of
+                      the Northern GBR, 2-3 degrees cooler, than the inner reef, may be buffered by a
                       <a href="http://www.gbrmpa.gov.au/__data/assets/pdf_file/0016/4444/chpt-3-Steinberg-2007.pdf">
                         combination of upwelling and tidal mixing
                       </a>
@@ -9107,13 +9272,9 @@ export const News = () => {
                       for the first time in the Central and Northern GBR. These cascades can occur when heat loss during
                       autumn causes waters to cool and become more dense near the coast. Both cascades occurred nearly
                       at the same time off&nbsp;
-                      <a href="http://oceancurrent.imos.org.au/gliders/Cooktown20160503_nrt_12d/latest.html">
-                        Port Douglas
-                      </a>
+                      <a href={gliderProfileHref('Cooktown20160503@5.00', '12d')}>Port Douglas</a>
                       and the other off
-                      <a href="http://oceancurrent.imos.org.au/gliders/Cooktown20160503_nrt_12d/latest.html">
-                        Mission Beach
-                      </a>
+                      <a href={gliderProfileHref('Cooktown20160503@5.00', '12d')}>Mission Beach</a>
                       south of Cairns. These cascades flow offshore and can cool the communities living near the sea
                       bed. Ongoing glider deployments into winter will inform how long the warming lasts.
                     </p>
@@ -9123,13 +9284,13 @@ export const News = () => {
                     <img
                       alt=""
                       className="img-responsive"
-                      src="https://oceancurrent.aodn.org.au/news/20160524/Screen_Shot_2016-05-24_at_12.44.32_pm.png"
+                      src="/resource/news/20160524/Screen_Shot_2016-05-24_at_12.44.32_pm.png"
                     />
                   </div>
                 </div>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20160428" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Tracking_EAC_warm_core_eddies">
@@ -9166,7 +9327,7 @@ export const News = () => {
                   <br />
                   <img
                     alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20160428/EAC_retroflex.png"
+                    src="/resource/news/20160428/EAC_retroflex.png"
                     style={{ height: '229px', width: '400px' }}
                   />
                 </p>
@@ -9180,7 +9341,7 @@ export const News = () => {
                   <img
                     alt=""
                     data-main-image="true"
-                    src="https://oceancurrent.aodn.org.au/news/20160428/eddies_altimetry.png"
+                    src="/resource/news/20160428/eddies_altimetry.png"
                     style={{ height: '215px', width: '400px' }}
                   />
                   <br />
@@ -9202,7 +9363,7 @@ export const News = () => {
                   <br />
                   <img
                     alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20160428/IMOS_2016041920_eddy_tassie.gif"
+                    src="/resource/news/20160428/IMOS_2016041920_eddy_tassie.gif"
                     style={{ height: '350px', width: '400px' }}
                   />
                   <br />
@@ -9214,7 +9375,7 @@ export const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20160331" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="The_EAC_Array_Revealing_the_Boundary_Current">
@@ -9233,7 +9394,7 @@ export const News = () => {
                 <p>
                   <img
                     alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20160331/EAC_Array_SS_1.png"
+                    src="/resource/news/20160331/EAC_Array_SS_1.png"
                     style={{ height: '276px', width: '400px' }}
                   />
                   Ocean western boundary currents redistribute heat around the world and have a profound effect on the
@@ -9254,7 +9415,7 @@ export const News = () => {
                   <a href="http://oceancurrent.imos.org.au/sst.php?link=SE/2012R00/20120525.html">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20160331/EAC_Array_20120525_v1.png"
+                      src="/resource/news/20160331/EAC_Array_20120525_v1.png"
                       style={{ height: '285px', width: '180px' }}
                     />
                   </a>
@@ -9269,19 +9430,13 @@ export const News = () => {
                   <a href="http://journals.ametsoc.org/doi/pdf/10.1175/JPO-D-15-0052.1">Sloyan et al, 2016</a>
                 </p>
                 <video width="320px">
-                  <source
-                    src="https://oceancurrent.aodn.org.au/news/20160331/EAC_array_transport.mp4"
-                    type="video/mp4"
-                  />
-                  <source
-                    src="https://oceancurrent.aodn.org.au/news/20160331/EAC_array_transport.ogg"
-                    type="video/ogg"
-                  />
+                  <source src="/resource/news/20160331/EAC_array_transport.mp4" type="video/mp4" />
+                  <source src="/resource/news/20160331/EAC_array_transport.ogg" type="video/ogg" />
                   <track kind="captions" />
                 </video>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20160317" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Port_to_Pub_Swim_Ocean_Forecast">
@@ -9318,7 +9473,7 @@ export const News = () => {
                 <a href="http://rs-data3-mel.csiro.au/porttopub-swim/" target="SwimOptimizer">
                   <img
                     alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20160317/SwimOptimizer_1.png"
+                    src="/resource/news/20160317/SwimOptimizer_1.png"
                     style={{ height: '275px', width: '400px' }}
                   />
                 </a>
@@ -9331,7 +9486,7 @@ export const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20160226" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Rottnest_Channel_Swim_Forecast_Update">
@@ -9379,7 +9534,7 @@ export const News = () => {
                         <img
                           alt=""
                           className="img-responsive"
-                          src="https://oceancurrent.aodn.org.au/news/20160226/ScreenShot.png"
+                          src="/resource/news/20160226/ScreenShot.png"
                           style={{ height: '197px', width: '400px' }}
                         />
                       </a>
@@ -9388,7 +9543,7 @@ export const News = () => {
                 </div>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20160225" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Rottnest_Channel_Swim_The_Forecast_Is_In">
@@ -9428,7 +9583,7 @@ export const News = () => {
                       <img
                         alt=""
                         className="img-responsive"
-                        src="https://oceancurrent.aodn.org.au/news/20160225/ScreenShot.png"
+                        src="/resource/news/20160225/ScreenShot.png"
                         style={{ height: '197px', width: '400px' }}
                       />
                     </a>
@@ -9439,7 +9594,7 @@ export const News = () => {
                 </div>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20160217" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="The_Bonney_Coast_Upwelling_biological_hotspot_sampled_by_an_IMOS_glider">
@@ -9459,11 +9614,8 @@ export const News = () => {
 
               <div className="rounded-b bg-white p-4">
                 <div className="row">
-                  <a href="https://oceancurrent.aodn.org.au/gliders/Portland20160128_nrt_12d/2016021312.html">
-                    <img
-                      src="https://oceancurrent.aodn.org.au/gliders/Portland20160128_nrt_12d/2016021312.gif"
-                      style={{ width: '350px' }}
-                    />
+                  <a href={gliderProfileHref('Portland20160128@5.00', '12d', '2016021312')}>
+                    <img src="/resource/gliders/Portland20160128_nrt_12d/2016021312.gif" style={{ width: '350px' }} />
                   </a>
                   <p>
                     &nbsp;An IMOS Slocum glider is presently making the most detailed survey ever conducted of the
@@ -9471,17 +9623,11 @@ export const News = () => {
                     perhaps the most exciting: percent saturation values exceeded 150 within the upwelled water on 3
                     Feb, confirming that the phytoplankton were very actively photo-synthesizing, producing much more
                     oxygen than was lost to the atmosphere. You can step through the mission seeing either
-                    <a
-                      href="https://oceancurrent.aodn.org.au/gliders/4day.php?link=Portland20160128_nrt_4d/latest.html"
-                      target="blank"
-                    >
+                    <a href={gliderProfileHref('Portland20160128@5.00', '4d')} target="blank">
                       4 days
                     </a>
                     or
-                    <a
-                      href="https://oceancurrent.aodn.org.au/gliders/4day.php?link=Portland20160128_nrt_12d/latest.html"
-                      target="blank"
-                    >
+                    <a href={gliderProfileHref('Portland20160128@5.00', '12d')} target="blank">
                       12 days
                     </a>
                     of the mission track at a time.
@@ -9497,10 +9643,7 @@ export const News = () => {
                 </div>
                 <div className="row">
                   <a href="http://oceancurrent.imos.org.au/oceancolour.php?link=SAgulfs_chl/2016/2016020904.html">
-                    <img
-                      src="https://oceancurrent.aodn.org.au/SAgulfs_chl/2016/2016020904.gif"
-                      style={{ width: '350px' }}
-                    />
+                    <img src="/resource/SAgulfs_chl/2016/2016020904.gif" style={{ width: '350px' }} />
                   </a>
 
                   <p>
@@ -9525,7 +9668,7 @@ export const News = () => {
                 </div>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20151224" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Sydney_Hobart_ocean_currents">
@@ -9555,15 +9698,11 @@ export const News = () => {
                   systems are several smaller cold-core features which should also be watched. We wish all competitors a
                   safe but challenging race.
                   <br />
-                  <img
-                    alt=""
-                    src="https://oceancurrent.aodn.org.au/SNSW/2015/2015121815.gif"
-                    style={{ height: '342px', width: '300px' }}
-                  />
+                  <img alt="" src="/resource/SNSW/2015/2015121815.gif" style={{ height: '342px', width: '300px' }} />
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20151221" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="A_record_of_record_sea_surface_temperatures">
@@ -9592,7 +9731,7 @@ export const News = () => {
                     <br />
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20151221/SSTrecordsglobal.png"
+                      src="/resource/news/20151221/SSTrecordsglobal.png"
                       style={{ height: '286px', width: '450px' }}
                     />
                   </div>
@@ -9609,7 +9748,7 @@ export const News = () => {
                     <a href="https://oceancurrent.aodn.org.au/news/20151221/percent_record.png">
                       <img
                         alt=""
-                        src="https://oceancurrent.aodn.org.au/news/20151221/percent_record.png"
+                        src="/resource/news/20151221/percent_record.png"
                         style={{ height: '247px', width: '378px' }}
                       />
                     </a>
@@ -9617,7 +9756,7 @@ export const News = () => {
                 </div>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20151113" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="MH370_Are_they_searching_in_the_right_place">
@@ -9636,7 +9775,7 @@ export const News = () => {
                 <p>
                   <img
                     alt=""
-                    src="https://oceancurrent.aodn.org.au/news/20151113/MH370_39-32S_undrog_drifters_500d.gif"
+                    src="/resource/news/20151113/MH370_39-32S_undrog_drifters_500d.gif"
                     style={{ height: '326px', width: '500px' }}
                   />
                   There has been speculation in the media that the on-going sea-floor search for MH370 is being
@@ -9678,7 +9817,7 @@ export const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20150715" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Sea_level_in_the_western_equatorial_Pacific_drops_dramatically">
@@ -9699,7 +9838,7 @@ export const News = () => {
                   <a href="https://oceancurrent.aodn.org.au/news/20150715/latest_meanSLA_1.gif">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20150715/latest_meanSLA_1.gif"
+                      src="/resource/news/20150715/latest_meanSLA_1.gif"
                       style={{ height: '180px', width: '300px' }}
                     />
                   </a>
@@ -9724,7 +9863,7 @@ export const News = () => {
                   <a href="https://oceancurrent.aodn.org.au/news/20150715/SLA_WeqPac.png">
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/news/20150715/SLA_WeqPac.png"
+                      src="/resource/news/20150715/SLA_WeqPac.png"
                       style={{ height: '150px', width: '300px' }}
                     />
                   </a>
@@ -9742,7 +9881,7 @@ export const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20150617" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Extraordinary_eddies_of_the_East_Australian_Current_probed_by_RV_Investigator">
@@ -9770,10 +9909,14 @@ export const News = () => {
                   <br />
                   ('freddies') are small, short-lived, rapidly-rotating cyclonic (clockwise) eddies that form inshore of
                   the main flow of the East Australian&nbsp;
-                  <a href="Bris3_/2015/2015060507.html" target="_blank">
+                  <a
+                    href="https://oceancurrent.aodn.org.au/Bris3_/2015/2015060507.html"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
                     <img
                       alt=""
-                      src="https://oceancurrent.aodn.org.au/Bris3_/2015/2015060507.gif"
+                      src="/resource/Bris3_/2015/2015060507.gif"
                       style={{ height: '200px', width: '197px' }}
                     />
                   </a>
@@ -9814,7 +9957,7 @@ export const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20150605" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Slocum_glider_missions_reveal_pools_of_dense_shelf_water_the_winter_cascade">
@@ -9836,11 +9979,7 @@ export const News = () => {
                 <div className="row">
                   <div className="col-md-3">
                     <a href="https://oceancurrent.aodn.org.au/news/20150605/SpencerGulfFinal.png">
-                      <img
-                        className="img-responsive"
-                        width="100%"
-                        src="https://oceancurrent.aodn.org.au/news/20150605/SpencerGulfFinal.png"
-                      />
+                      <img className="img-responsive" width="100%" src="/resource/news/20150605/SpencerGulfFinal.png" />
                     </a>
                   </div>
 
@@ -9876,7 +10015,7 @@ export const News = () => {
                 </div>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20150507" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="What_does_a_warm_North_Pacific_mean_for_us">
@@ -9899,11 +10038,7 @@ export const News = () => {
                       target="_blank"
                       rel="noreferrer"
                     >
-                      <img
-                        alt=""
-                        src="https://oceancurrent.aodn.org.au/news/20150507/SST.jpg"
-                        style={{ width: '100%' }}
-                      />
+                      <img alt="" src="/resource/news/20150507/SST.jpg" style={{ width: '100%' }} />
                     </a>
                     Figure from http://www.oceannetworks.ca/warm-northeast-pacific-ocean-conditions-continue-2015
                   </div>
@@ -9936,7 +10071,7 @@ export const News = () => {
                 </div>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20150501" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="NSW_floodwaters_seen_from_space_and_by_an_IMOS_glider">
@@ -9953,19 +10088,10 @@ export const News = () => {
 
               <div className="rounded-b bg-white p-4">
                 <a href="https://oceancurrent.aodn.org.au/sst.php?link=SNSW_chl/2015/2015042504.html" target="blank">
-                  <img
-                    src="https://oceancurrent.aodn.org.au/SNSW_chl/2015/2015042504.gif"
-                    style={{ height: '200px' }}
-                  />
+                  <img src="/resource/SNSW_chl/2015/2015042504.gif" style={{ height: '200px' }} />
                 </a>
-                <a
-                  href="https://oceancurrent.aodn.org.au/gliders/4day.php?link=Yamba20150416_4d/2015050100.html"
-                  target="blank"
-                >
-                  <img
-                    src="https://oceancurrent.aodn.org.au/gliders/Yamba20150416_4d/2015050100.gif"
-                    style={{ height: '200px' }}
-                  />
+                <a href={gliderProfileHref('Yamba20150416@4.00', '4d', '2015050100')} target="blank">
+                  <img src="/resource/gliders/Yamba20150416_4d/2015050100.gif" style={{ height: '200px' }} />
                 </a>
                 <p>
                   The storms that hit the Hunter Valley region of NSW on 21-22 April 2015 caused much flooding as well
@@ -9987,26 +10113,17 @@ export const News = () => {
                 <p>
                   The satellite is not our only way of investigating this significant event.
                   <a href="https://oceancurrent.aodn.org.au/misc/Derwent25805Ditylum.jpg" target="blank">
-                    <img
-                      src="https://oceancurrent.aodn.org.au/misc/Derwent25805Ditylum.jpg"
-                      style={{ height: '200px' }}
-                    />
+                    <img src="/resource/misc/Derwent25805Ditylum.jpg" style={{ height: '200px' }} />
                   </a>
                   An IMOS Slocum glider was also on the job. Its track is shown in magenta overlain on the MODIS images.
                   Its sensors very clearly distinguish the floodwaters from the ocean waters, especially through the
                   impact on the water's salinity and fluorescence. Click forward from
-                  <a
-                    href="https://oceancurrent.aodn.org.au/gliders/4day.php?link=Yamba20150416_4d/2015042612.html"
-                    target="blank"
-                  >
+                  <a href={gliderProfileHref('Yamba20150416@4.00', '4d', '2015042612')} target="blank">
                     26 April
                   </a>
                   to see the glider encounter, then depart from, the buoyant pool of floodwaters. The observations
                   during the latter half of
-                  <a
-                    href="https://oceancurrent.aodn.org.au/gliders/4day.php?link=Yamba20150416_4d/2015050100.html"
-                    target="blank"
-                  >
+                  <a href={gliderProfileHref('Yamba20150416@4.00', '4d', '2015050100')} target="blank">
                     30 April
                   </a>
                   show how the seaward edge of the plume is over-ridden by the EAC water because the temperature effect
@@ -10025,7 +10142,7 @@ export const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20150424" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="El_Nino_Brewing">
@@ -10042,10 +10159,7 @@ export const News = () => {
 
               <div className="rounded-b bg-white p-4">
                 <a href="https://oceancurrent.aodn.org.au/news/20150424/fig1.html" target="blank">
-                  <img
-                    src="https://oceancurrent.aodn.org.au/news/20150424/elnino2015_fig1.png"
-                    style={{ height: '200px' }}
-                  />
+                  <img src="/resource/news/20150424/elnino2015_fig1.png" style={{ height: '200px' }} />
                 </a>
                 <p>
                   In the March-April-May period it is difficult to reliably predict the upcoming ENSO phase (known as
@@ -10060,11 +10174,8 @@ export const News = () => {
                   Pacific creating a downwelling equatorial Kelvin wave, and giving the already deepened thermocline an
                   extra push.
                 </p>
-                <a href="news/20150424/fig2.html" target="blank">
-                  <img
-                    src="https://oceancurrent.aodn.org.au/news/20150424/elnino2015_fig2.png"
-                    style={{ height: '200px' }}
-                  />
+                <a href="https://oceancurrent.aodn.org.au/news/20150424/fig2.html" target="blank">
+                  <img src="/resource/news/20150424/elnino2015_fig2.png" style={{ height: '200px' }} />
                 </a>
                 <p>
                   Warm Sea Surface Temperature anomalies are also appearing, but only in the central Pacific. Typical El
@@ -10078,7 +10189,7 @@ export const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20150416" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Shelf_edge_fronts_and_boundary_currents">
@@ -10094,21 +10205,15 @@ export const News = () => {
               </div>
 
               <div className="rounded-b bg-white p-4">
-                <a href="sst.php?link=SNSW_chl/2013/2013121804.html" target="blank">
-                  <img
-                    src="https://oceancurrent.aodn.org.au/SNSW_chl/2013/2013121804.gif"
-                    style={{ height: '200px' }}
-                  />
+                <a href="https://oceancurrent.aodn.org.au/sst.php?link=SNSW_chl/2013/2013121804.html" target="blank">
+                  <img src="/resource/SNSW_chl/2013/2013121804.gif" style={{ height: '200px' }} />
                 </a>
-                <a href="sst.php?link=DonPer_chl/2009/2009032704.html" target="blank">
-                  <img
-                    src="https://oceancurrent.aodn.org.au/DonPer_chl/2009/2009032704.gif"
-                    style={{ height: '200px' }}
-                  />
+                <a href="https://oceancurrent.aodn.org.au/sst.php?link=DonPer_chl/2009/2009032704.html" target="blank">
+                  <img src="/resource/DonPer_chl/2009/2009032704.gif" style={{ height: '200px' }} />
                 </a>
                 <p>
                   We have just finished updating all our high-resolution imagery
-                  <a href="tech#20150416" className="anchor">
+                  <a href="https://oceancurrent.aodn.org.au/tech#20150416" className="anchor">
                     [technical news item]
                   </a>
                   . Two ocean colour images caught our eye. Both show very sharp colour changes between the clear
@@ -10119,16 +10224,10 @@ export const News = () => {
                 <p>
                   Off Perth, the coastal waters were being drawn into a large anticyclonic Leewin Current eddy on 27 Mar
                   2009. Two IMOS Slocum gliders
-                  <a
-                    href="https://oceancurrent.aodn.org.au/gliders/4day.php?link=TwoRocks20090313_4d/2009032700.html"
-                    target="blank"
-                  >
+                  <a href={gliderProfileHref('TwoRocks20090313@4.00', '4d', '2009032700')} target="blank">
                     [1]
                   </a>
-                  <a
-                    href="https://oceancurrent.aodn.org.au/gliders/4day.php?link=TwoRocks20090327_4d/2009033100.html"
-                    target="blank"
-                  >
+                  <a href={gliderProfileHref('TwoRocks20090327@4.00', '4d', '2009033100')} target="blank">
                     [2]
                   </a>
                   sampled the water over the continental shelf out to the front, confirming that what we see from the
@@ -10143,7 +10242,7 @@ export const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20150226" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Summer_sea_surface_temperature_summary">
@@ -10159,7 +10258,7 @@ export const News = () => {
               </div>
 
               <div className="rounded-b bg-white p-4">
-                <img src="https://oceancurrent.aodn.org.au/sst_anom/2015/20150219.png" style={{ height: '200px' }} />
+                <img src="/resource/sst_anom/2015/20150219.png" style={{ height: '200px' }} />
                 <p>
                   Summer is often the time when unusual ocean temperatures have the widest range of impacts, from
                   recreational to life-threatening. Tropical Cyclones Marcia and Lam have just left trails of
@@ -10193,7 +10292,7 @@ export const News = () => {
                   the previous winter, when average sea surface temperature (SST) of the ocean off Eastern Tasmania
                   remained over 1 degree above average. The result of this sustained anomaly was a change in marine life
                   with more tuna and unusual species such as jellyfish appearing on Tasmanian beaches.
-                  <img src="https://oceancurrent.aodn.org.au/misc/SST_TasE_2014.png" style={{ height: '200px' }} />
+                  <img src="/resource/misc/SST_TasE_2014.png" style={{ height: '200px' }} />
                 </p>
                 <p>
                   <a href="https://oceancurrent.aodn.org.au/sst.php?link=SAgulfs/2015/2015020619.html">
@@ -10203,7 +10302,7 @@ export const News = () => {
                   upwelling is a usual summer occurence, but this year it was particularly strong.
                 </p>
                 <video width="320px">
-                  <source src="https://oceancurrent.aodn.org.au/SAgulfs/2015/SAgulfs201503.mp4" type="video/mp4" />
+                  <source src="/resource/SAgulfs/2015/SAgulfs201503.mp4" type="video/mp4" />
                   <track kind="captions" />
                 </video>
                 <p>
@@ -10214,7 +10313,7 @@ export const News = () => {
                 </p>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20150225" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Northward_Currents_predicted_and_observed_for_the_Rottnest_Channel_Swim">
@@ -10250,31 +10349,22 @@ export const News = () => {
                 </p>
                 <div className="col-md-4">
                   <a href="https://oceancurrent.aodn.org.au/misc/Rottnest_swim_2015/bg_roms_radar_09hr_21feb.png">
-                    <img
-                      src="https://oceancurrent.aodn.org.au/misc/Rottnest_swim_2015/bg_roms_radar_09hr_21feb.png"
-                      width="300"
-                    />
+                    <img src="/resource/misc/Rottnest_swim_2015/bg_roms_radar_09hr_21feb.png" width="300" />
                   </a>
                 </div>
                 <div className="col-md-4">
                   <a href="https://oceancurrent.aodn.org.au/misc/Rottnest_swim_2015/bg_roms_radar_12hr_21feb.png">
-                    <img
-                      src="https://oceancurrent.aodn.org.au/misc/Rottnest_swim_2015/bg_roms_radar_12hr_21feb.png"
-                      width="300"
-                    />
+                    <img src="/resource/misc/Rottnest_swim_2015/bg_roms_radar_12hr_21feb.png" width="300" />
                   </a>
                 </div>
                 <div className="col-md-4">
                   <a href="https://oceancurrent.aodn.org.au/misc/Rottnest_swim_2015/bg_roms_radar_15hr_21feb.png">
-                    <img
-                      src="https://oceancurrent.aodn.org.au/misc/Rottnest_swim_2015/bg_roms_radar_15hr_21feb.png"
-                      width="300"
-                    />
+                    <img src="/resource/misc/Rottnest_swim_2015/bg_roms_radar_15hr_21feb.png" width="300" />
                   </a>
                 </div>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20150220" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Northward_Currents_predicted_for_the_Rottnest_Channel_Swim">
@@ -10307,22 +10397,22 @@ export const News = () => {
                 <p>Click on the images below to see them enlarged.</p>
                 <div className="col-md-4">
                   <a href="https://oceancurrent.aodn.org.au/misc/fct0900WST_21Feb.png">
-                    <img src="https://oceancurrent.aodn.org.au/misc/fct0900WST_21Feb.png" width="300" />
+                    <img src="/resource/misc/fct0900WST_21Feb.png" width="300" />
                   </a>
                 </div>
                 <div className="col-md-4">
                   <a href="https://oceancurrent.aodn.org.au/misc/fct1200WST_21Feb.png">
-                    <img src="https://oceancurrent.aodn.org.au/misc/fct1200WST_21Feb.png" width="300" />
+                    <img src="/resource/misc/fct1200WST_21Feb.png" width="300" />
                   </a>
                 </div>
                 <div className="col-md-4">
                   <a href="https://oceancurrent.aodn.org.au/misc/fct1500WST_21Feb.png">
-                    <img src="https://oceancurrent.aodn.org.au/misc/fct1500WST_21Feb.png" width="300" />
+                    <img src="/resource/misc/fct1500WST_21Feb.png" width="300" />
                   </a>
                 </div>
               </div>
             </article>
-            <article className="p-2">
+            <article id="20150213" className="p-2">
               <div className="flex items-center justify-between rounded-sm bg-[#F1F6F9] p-4">
                 <div>
                   <h3 id="Rottnest_Channel_Swim_pre_race_briefing">
@@ -10338,8 +10428,8 @@ export const News = () => {
               </div>
 
               <div className="rounded-b bg-white p-4">
-                <a href="misc/CP_Rottnest_fig1.gif">
-                  <img src="https://oceancurrent.aodn.org.au/misc/CP_Rottnest_fig1.gif" height="150" />
+                <a href="/resource/misc/CP_Rottnest_fig1.gif">
+                  <img src="/resource/misc/CP_Rottnest_fig1.gif" height="150" />
                 </a>
                 <p>
                   On Friday 20 February we will show the
@@ -10358,8 +10448,8 @@ export const News = () => {
                   lasting over the ocean than over the land. All of these factors mean that the prevailing currents are
                   usually northward, particularly after several days of sea breezes. This dominant pattern is
                   illustrated above right.
-                  <a href="https://oceancurrent.aodn.org.au/misc/CP_Rottnest_fig2.gif">
-                    <img src="https://oceancurrent.aodn.org.au/misc/CP_Rottnest_fig2.gif" height="150" />
+                  <a href="/resource/misc/CP_Rottnest_fig2.gif">
+                    <img src="/resource/misc/CP_Rottnest_fig2.gif" height="150" />
                   </a>
                 </p>
                 <p>

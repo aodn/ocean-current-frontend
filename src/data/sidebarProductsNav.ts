@@ -6,6 +6,7 @@ import {
   FourHourSSTIcon,
   SixHourSSTIcon,
   ArgoIcon,
+  GlidersIcon,
   TidalCurrentsIcon,
   CurrentMetersIcon,
   SealCTDIcon,
@@ -14,9 +15,10 @@ import {
   FishSOOPIcon,
 } from '@/components/Shared/Icons';
 import { DropdownElement } from '@/components/Shared/Dropdown/types/dropdown.types';
-import { RootProductID } from '@/types/product';
+import { SidebarProductID } from '@/configs/products/landing';
+import { featureFlags } from '@/configs/featureFlags';
 
-export const sidebarProductsNav: DropdownElement<RootProductID>[] = [
+export const sidebarProductsNav: DropdownElement<SidebarProductID>[] = [
   {
     id: 'fourHourSst',
     label: 'Four-hour SST',
@@ -52,6 +54,7 @@ export const sidebarProductsNav: DropdownElement<RootProductID>[] = [
     label: 'SWOT and GSLA',
     Icon: SwotIcon,
   },
+  ...(featureFlags.gliders ? [{ id: 'gliders' as const, label: 'Gliders', Icon: GlidersIcon }] : []),
   {
     id: 'argo',
     label: 'Argo',

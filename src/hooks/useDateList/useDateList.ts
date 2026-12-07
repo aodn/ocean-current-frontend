@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
+import { useSearchParams } from 'react-router';
 import dayjs from 'dayjs';
 import { getDateFormatByProductIdAndRegionScope } from '@/utils/date-utils/date';
-import { ProductID } from '@/types/product';
+import { ProductID, isTidalCurrents } from '@/types/product';
 import { API_IMAGE_LIST_ENABLED_PRODUCTS, FIXED_IMAGE_LIST_PRODUCTS } from '@/configs/products';
 import { fetchImageListByProductIdAndRegion, fetchTidalCurrentsMonthPlotsByPoint } from '@/services/imageList';
 import { ImageFile, ImageListResponse } from '@/types/imageList';
@@ -31,10 +32,17 @@ const extractDateFromFilename = (filename: string): string => {
   return filename.split('.')[0];
 };
 
-const extractDateFromTidalCurrentsPointFilename = (filename: string): string => {
-  const datePart = filename.split('.')[0];
-  const parts = datePart.split('_');
-  return parts.at(-1) || 'invalid date';
+// The monthplots endpoint matches station IDs by substring (`NTC_Stanley` also returns
+// `NTC_Stanley_island` files), so only keep files named exactly `<stationId>_YYYYMM.gif`.
+const processTidalStationDateList = (imageGroups: ImageListResponse[], stationId: string): DateItem[] => {
+  const prefix = `${stationId}_`;
+  const months = imageGroups
+    .flatMap((group) => group.files ?? [])
+    .filter(({ name }) => name.startsWith(prefix))
+    .map(({ name }) => /^(\d{4}(?:0[1-9]|1[0-2]))\.gif$/.exec(name.slice(prefix.length))?.[1])
+    .filter((month): month is string => !!month);
+
+  return [...new Set(months)].sort().map((date) => ({ date }));
 };
 
 // Shared, precompiled regex for SealCTD graph filenames like T_2014_p3.gif or S_2023_2024_p0.gif
@@ -111,10 +119,13 @@ const useDateList = ({ productId, mode = 'list' }: UseDateListOptions) => {
 
   const regionScope = useProductStore((state) => state.productParams.regionScope);
   const regionCodeFromStore = useProductStore((state) => state.productParams.regionCode);
-  const region = regionCodeFromStore;
+  const [searchParams] = useSearchParams();
   const metaData = useArgoStore((state) => state);
   const wmoId = metaData.selectedArgoParams.worldMeteorologicalOrgId;
   const { isTidalCurrentsPointSelected, selectedPoint } = useTidalCurrentPoint(productId);
+  const isTidalCurrentsMapProduct = isTidalCurrents(productId) && !isTidalCurrentsPointSelected;
+  // A regional link can change before the product store catches up. Resolve its date against its own index.
+  const region = (isTidalCurrentsMapProduct && searchParams.get('region')) || regionCodeFromStore;
 
   const dateFormat = getDateFormatByProductIdAndRegionScope(productId, regionScope);
 
@@ -227,27 +238,28 @@ const useDateList = ({ productId, mode = 'list' }: UseDateListOptions) => {
   if (shouldUseApi && data) {
     if (isArgo) {
       dateList = processArgoDateList(data as ArgoProfileCycle[]);
+    } else if (isTidalCurrentsPointSelected) {
+      dateList = processTidalStationDateList(data as ImageListResponse[], selectedPoint!);
     } else {
       // Products whose files sit in year folders arrive as multiple groups and
-      // need flattening and re-sorting across groups
-      if (productId === 'oceanColour-chlA' || productId === 'fishSOOP-profiles') {
+      // need flattening and re-sorting across groups. Tidal Currents year folders
+      // also overlap (2026/ ends with early-2027 files that 2027/ also starts with).
+      if (productId === 'oceanColour-chlA' || productId === 'fishSOOP-profiles' || isTidalCurrentsMapProduct) {
         dateList = processGroupedFilesToDateList(data as ImageListResponse[]);
       } else {
         /**
          * products comes here:
-         * 1. 4-hour-sst 2.daily-sst 3.adjusted-sea-level 4.surface-wave 5. tidal-currents 6. sealCtd 7. eac-mooring
+         * 1. 4-hour-sst 2.daily-sst 3.adjusted-sea-level 4.surface-wave 5. sealCtd 6. eac-mooring
          *
          * NOTICE!!!!!!!
-         * For tidal current with region = kingsound, it has data of 2011 which exists in data source. we can remove it
-         * if necessary in the future by filter it out from the fileList.
+         * For tidal current with region = kingsound, it has data of 2011 which exists in data source (handled by
+         * the grouped branch above). we can remove it if necessary in the future by filtering it out.
          */
         const allFiles = mergeFiles(data as ImageListResponse[]);
         const fileList = removeDuplicatesByKey(allFiles, (file) => file.name);
 
         if (shouldUseSealCtdProcessor(productId, fileList)) {
           dateList = processSealCtdDateList(fileList);
-        } else if (isTidalCurrentsPointSelected) {
-          dateList = processFilesToDateList(fileList, extractDateFromTidalCurrentsPointFilename);
         } else {
           dateList = processFilesToDateList(fileList, extractDateFromFilename);
         }
@@ -255,7 +267,8 @@ const useDateList = ({ productId, mode = 'list' }: UseDateListOptions) => {
     }
   }
 
-  if (dateList.length === 0) {
+  // Never show made-up dates for Tidal Currents: an empty or failed list means there is no data.
+  if (dateList.length === 0 && !isTidalCurrents(productId)) {
     if (!isArgo && !shouldUseApi && productId === 'monthlyMeans-30day') {
       const mockData = (monthlyMeansMockQuery.data as DateItem[] | undefined) || [];
       if (mockData.length > 0) {

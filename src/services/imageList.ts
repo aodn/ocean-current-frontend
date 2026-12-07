@@ -33,6 +33,11 @@ const fetchCurrentMetersPlotsList = async (plotName: CurrentMetersDeploymentPlot
   return response.data;
 };
 
+const fetchCurrentMetersCalendarList = async (apiProductId: string) => {
+  const response = await apiClient.get<ImageListResponse[]>(`/metadata/image-list/${apiProductId}`);
+  return response.data;
+};
+
 const fetchRegionLatestDatesByProductId = async (productId: ProductID) => {
   const response = await apiClient.get<LatestRegionDatesResponse>(`/metadata/latest-dates/${productId}`);
   return response.data;
@@ -49,6 +54,7 @@ export {
   fetchImageListByProductIdAndRegion,
   fetchImageListByProductId,
   fetchCurrentMetersPlotsList,
+  fetchCurrentMetersCalendarList,
   fetchRegionLatestDatesByProductId,
   fetchTidalCurrentsMonthPlotsByPoint,
 };
