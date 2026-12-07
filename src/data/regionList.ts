@@ -2,9 +2,12 @@ import { ProductRegionMap } from '@/types/region';
 
 export const fullNationList = ['Au'] as const;
 
-export const fullStateList = ['GAB', 'NE', 'NW', 'NZ', 'SE', 'SO', 'SW', 'POLAR'] as const;
+const baseStateList = ['GAB', 'NE', 'NW', 'NZ', 'SE', 'SO', 'SW', 'POLAR'] as const;
 
-export const fullStateMonthlyMeansList = [...fullStateList.map((state) => `${state}_mm`), 'SLA30d', 'SST30d'] as const;
+// Coral Sea regions only exist for the 6-day SST, Chl-A and SLA maps (no monthly means).
+export const fullStateList = [...baseStateList, 'CoralWest', 'CoralEast'] as const;
+
+export const fullStateMonthlyMeansList = [...baseStateList.map((state) => `${state}_mm`), 'SLA30d', 'SST30d'] as const;
 
 export const fullLocalList = [
   'Adelaide',
@@ -288,7 +291,7 @@ export const productRegionMap: ProductRegionMap = {
     ],
   },
   'sixDaySst-sst': {
-    state: ['Au', 'GAB', 'NE', 'NW', 'NZ', 'SE', 'SO', 'SW'],
+    state: ['Au', 'GAB', 'NE', 'NW', 'NZ', 'SE', 'SO', 'SW', 'CoralWest', 'CoralEast'],
     local: [
       'Adelaide',
       'AlbEsp',
@@ -540,7 +543,7 @@ export const productRegionMap: ProductRegionMap = {
     ],
   },
   'oceanColour-chlA': {
-    state: ['Au', 'GAB', 'NE', 'NW', 'NZ', 'SE', 'SO', 'SW'],
+    state: ['Au', 'GAB', 'NE', 'NW', 'NZ', 'SE', 'SO', 'SW', 'CoralWest', 'CoralEast'],
     local: [
       'Adelaide',
       'AlbEsp',
@@ -579,7 +582,7 @@ export const productRegionMap: ProductRegionMap = {
     local: [],
   },
   'adjustedSeaLevelAnomaly-sla': {
-    state: ['Au', 'GAB', 'NE', 'NW', 'NZ', 'SE', 'SO', 'SW'],
+    state: ['Au', 'GAB', 'NE', 'NW', 'NZ', 'SE', 'SO', 'SW', 'CoralWest', 'CoralEast'],
     local: [],
   },
   'adjustedSeaLevelAnomaly-centiles': {
