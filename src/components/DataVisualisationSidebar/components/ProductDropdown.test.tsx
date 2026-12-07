@@ -2,6 +2,13 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router';
+import dayjs from 'dayjs';
+import { RootProductID } from '@/types/product';
+import { DateFormat } from '@/types/date';
+import { LatestRegionDatesResponse } from '@/types/imageList';
+import { regionLatestDatesKeys } from '@/services/hooks/useRegionLatestDates';
+import useProductStore, { setProductId, setRegionCode } from '@/stores/product-store/productStore';
+import { resetDateStore, setDate } from '@/stores/date-store/dateStore';
 import ProductDropdown from './ProductDropdown';
 
 it('navigates to Gliders without carrying date or region parameters or fetching latest dates', async () => {
@@ -56,4 +63,128 @@ it('navigates to the Tidal Currents national map without carrying a date or fetc
   await vi.waitFor(() => expect(router.state.location.search).toBe('?region=Aust'));
   expect(router.state.location.pathname).toContain('tidal-currents/speed');
   expect(fetchQuery).not.toHaveBeenCalled();
+});
+
+// Like DataVisualisationLayout, render the dropdown on the /product layout route, so product paths resolve under it
+const productLayoutRoutes = (mainProductKey: RootProductID) => [
+  { path: '/product', element: <ProductDropdown mainProductKey={mainProductKey} />, children: [{ path: '*' }] },
+];
+
+describe('switching to Argo', () => {
+  const ARGO_LATEST = '20261130';
+
+  const renderDropdown = (url: string, mainProductKey: RootProductID, latestDates?: LatestRegionDatesResponse) => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    if (latestDates) queryClient.setQueryData(regionLatestDatesKeys.byProductId('argo'), latestDates);
+    const router = createMemoryRouter(productLayoutRoutes(mainProductKey), { initialEntries: [url] });
+    render(
+      <QueryClientProvider client={queryClient}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>,
+    );
+    return { router };
+  };
+
+  const switchTo = async (label: string) => {
+    const user = userEvent.setup();
+    await user.click(screen.getByTestId('product-dropdown-toggle'));
+    await user.click(screen.getByRole('menuitem', { name: label }));
+  };
+
+  // Argo's latest date is not tied to a region
+  const argoLatestDates: LatestRegionDatesResponse = {
+    productId: 'argo',
+    regionLatestDates: [{ region: '', latestDate: ARGO_LATEST, path: '' }],
+  };
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 4, 10, 0) });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    resetDateStore();
+  });
+
+  it("uses Argo's region-less latest date when the current date is after it", async () => {
+    setProductId('sixDaySst-sst');
+    setRegionCode('SE');
+    setDate(dayjs('20261203', DateFormat.DAY));
+    const url = '/product/six-day-sst/sst?region=SE&date=20261203';
+    const { router } = renderDropdown(url, 'sixDaySst', argoLatestDates);
+
+    await switchTo('Argo');
+
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/product/argo'));
+    expect(new URLSearchParams(router.state.location.search).get('date')).toBe(ARGO_LATEST);
+  });
+
+  it('resolves the latest date from a fresh SST page without a date or region', async () => {
+    useProductStore.setState(useProductStore.getInitialState());
+    const { router } = renderDropdown('/product/six-day-sst/sst', 'sixDaySst', argoLatestDates);
+
+    await switchTo('Argo');
+
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/product/argo'));
+    expect(new URLSearchParams(router.state.location.search).get('date')).toBe(ARGO_LATEST);
+    expect(new URLSearchParams(router.state.location.search).has('region')).toBe(false);
+  });
+
+  it('carries a current date that Argo has', async () => {
+    setProductId('sixDaySst-sst');
+    setRegionCode('SE');
+    setDate(dayjs('20261001', DateFormat.DAY));
+    const url = '/product/six-day-sst/sst?region=SE&date=20261001';
+    const { router } = renderDropdown(url, 'sixDaySst', argoLatestDates);
+
+    await switchTo('Argo');
+
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/product/argo'));
+    expect(new URLSearchParams(router.state.location.search).get('date')).toBe('20261001');
+  });
+
+  it("opens Argo on its latest date from the undated national Tidal map, not the store's starting date", async () => {
+    setProductId('tidalCurrents-spd');
+    setRegionCode('Aust');
+    // The store starts on yesterday, and the national map has no date to replace it
+    resetDateStore();
+    const { router } = renderDropdown('/product/tidal-currents/speed?region=Aust', 'tidalCurrents', argoLatestDates);
+
+    await switchTo('Argo');
+
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/product/argo'));
+    expect(new URLSearchParams(router.state.location.search).get('date')).toBe(ARGO_LATEST);
+  });
+});
+
+describe('switching from a page with no date', () => {
+  afterEach(() => {
+    resetDateStore();
+  });
+
+  it("sends no date when the next product has no latest date for the region, rather than the store's date", async () => {
+    const user = userEvent.setup();
+    setProductId('tidalCurrents-spd');
+    setRegionCode('Aust');
+    resetDateStore();
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    queryClient.setQueryData<LatestRegionDatesResponse>(regionLatestDatesKeys.byProductId('sixDaySst-sst'), {
+      productId: 'sixDaySst-sst',
+      regionLatestDates: [{ region: 'SE', latestDate: '20261120', path: '' }],
+    });
+    const router = createMemoryRouter(productLayoutRoutes('tidalCurrents'), {
+      initialEntries: ['/product/tidal-currents/speed?region=Aust'],
+    });
+    render(
+      <QueryClientProvider client={queryClient}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>,
+    );
+
+    await user.click(screen.getByTestId('product-dropdown-toggle'));
+    await user.click(screen.getByRole('menuitem', { name: 'Daily SST (6-day composite)' }));
+
+    await vi.waitFor(() => expect(router.state.location.pathname).toContain('six-day-sst'));
+    expect(new URLSearchParams(router.state.location.search).get('date')).toBeNull();
+  });
 });

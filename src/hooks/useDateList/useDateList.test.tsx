@@ -4,8 +4,14 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { QueryClientProvider } from '@tanstack/react-query';
+import dayjs from 'dayjs';
 import { createTestQueryClient } from '@/configs/query';
-import { fetchImageListByProductIdAndRegion, fetchTidalCurrentsMonthPlotsByPoint } from '@/services/imageList';
+import {
+  fetchImageListByProductIdAndRegion,
+  fetchRegionLatestDatesByProductId,
+  fetchTidalCurrentsMonthPlotsByPoint,
+} from '@/services/imageList';
+import { DateFormat } from '@/types/date';
 import { setRegionCode } from '@/stores/product-store/productStore';
 import useDateList from './useDateList';
 
@@ -102,5 +108,44 @@ describe('useDateList — Tidal Currents station', () => {
 
     await waitFor(() => expect(result.current.error).toBeTruthy());
     expect(result.current.dateList).toEqual([]);
+  });
+});
+
+describe('useDateList — Argo date range', () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+  });
+
+  const renderArgoRange = () => {
+    const client = createTestQueryClient();
+    const wrapper = ({ children }: { children: React.ReactNode }) => (
+      <QueryClientProvider client={client}>
+        <MemoryRouter initialEntries={['/product/argo?date=20261203']}>{children}</MemoryRouter>
+      </QueryClientProvider>
+    );
+    return renderHook(() => useDateList({ productId: 'argo', mode: 'range' }), { wrapper });
+  };
+
+  it("ends the range on Argo's latest date and does not mark it as a fallback", async () => {
+    vi.mocked(fetchRegionLatestDatesByProductId).mockResolvedValue({
+      productId: 'argo',
+      regionLatestDates: [{ region: '', latestDate: '20261130', path: '' }],
+    });
+
+    const { result } = renderArgoRange();
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(dayjs(result.current.dateRange?.endDate).format(DateFormat.DAY)).toBe('20261130');
+    expect(result.current.isDateRangeEndFallback).toBe(false);
+  });
+
+  it("marks the range end as a fallback when Argo's latest date fails to load", async () => {
+    vi.mocked(fetchRegionLatestDatesByProductId).mockRejectedValue(new Error('500'));
+
+    const { result } = renderArgoRange();
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(fetchRegionLatestDatesByProductId).toHaveBeenCalledWith('argo');
+    expect(result.current.isDateRangeEndFallback).toBe(true);
   });
 });

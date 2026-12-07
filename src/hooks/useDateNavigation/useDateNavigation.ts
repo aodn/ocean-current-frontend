@@ -9,6 +9,8 @@ import { findClosestDate, findClosestDateIndex, findNearestDateWithinWindow } fr
 import { NEAREST_DATE_SEARCH_CONFIG } from '@/constants/product';
 import { isCurrentYearOptionId } from '@/data/current-meter/sidebarOptions';
 import { setIsDateResolving, setIsProductImageLoading } from '@/stores/product-store/productStore';
+import { useProductIdFromUrl } from '@/hooks/useProductIdFromUrl/useProductIdFromUrl';
+import useUrlType from '@/hooks/useUrlType/useUrlType';
 
 type NavigationMode = 'dateList' | 'dateRange';
 
@@ -397,21 +399,30 @@ interface UseDateRangeNavigationProps {
     startDate: Date;
     endDate: Date;
   };
+  // When true, a URL date outside the range is replaced in the URL by the date shown, so the
+  // picker, URL and data agree. Only set it once the range is real and belongs to the URL's product.
+  shouldSyncDateToUrl?: boolean;
 }
 
-export const useDateRangeNavigation = ({ dateFormat, dateRange }: UseDateRangeNavigationProps) => {
+export const useDateRangeNavigation = ({
+  dateFormat,
+  dateRange,
+  shouldSyncDateToUrl = false,
+}: UseDateRangeNavigationProps) => {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const formatDate = useCallback((date: dayjs.Dayjs) => date.format(dateFormat), [dateFormat]);
 
   const argoProfiles = useArgoStore((state) => state.argoProfileCycles);
 
-  const currentDate = useMemo(() => {
+  // resolvedDateParam is set only when the URL date is outside the range and has to be corrected.
+  const { currentDate, resolvedDateParam } = useMemo(() => {
+    const endDate = dayjs(dateRange.endDate);
     const dateParam = searchParams.get('date');
 
-    // No date parameter, return end date
+    // No date parameter, return end date. The URL is left without one.
     if (!dateParam || dateParam === '0000') {
-      return dayjs(dateRange.endDate);
+      return { currentDate: endDate, resolvedDateParam: null };
     }
 
     // Parse the date using shared logic
@@ -419,19 +430,35 @@ export const useDateRangeNavigation = ({ dateFormat, dateRange }: UseDateRangeNa
 
     // If parsing failed, return end date
     if (!parsedDate) {
-      return dayjs(dateRange.endDate);
+      return { currentDate: endDate, resolvedDateParam: null };
     }
 
     // Ensure the date is within the valid range
     const startDate = dayjs(dateRange.startDate);
-    const endDate = dayjs(dateRange.endDate);
 
     if (parsedDate.isAfter(endDate) || parsedDate.isBefore(startDate)) {
-      return endDate;
+      // Correct only a date in the picker's format. A date in another format (e.g. an hourly date
+      // carried from another product) is resolved by the product's date list once a region is chosen.
+      const isInPickerFormat = dayjs(dateParam, dateFormat, true).isValid();
+      return { currentDate: endDate, resolvedDateParam: isInPickerFormat ? formatDate(endDate) : null };
     }
 
-    return parsedDate;
-  }, [searchParams, dateFormat, dateRange]);
+    return { currentDate: parsedDate, resolvedDateParam: null };
+  }, [searchParams, dateFormat, dateRange, formatDate]);
+
+  // Write the corrected date after render. Replace the history entry, as the user didn't choose it.
+  useEffect(() => {
+    if (!shouldSyncDateToUrl || !resolvedDateParam) return;
+
+    setSearchParams(
+      (prev) => {
+        const newParams = new URLSearchParams(prev);
+        newParams.set('date', resolvedDateParam);
+        return newParams;
+      },
+      { replace: true },
+    );
+  }, [shouldSyncDateToUrl, resolvedDateParam, setSearchParams]);
 
   const updateDate = useCallback(
     (newDate: Dayjs, options?: { reStart?: boolean; replace?: boolean }) => {
@@ -578,13 +605,17 @@ export const useDateRangeNavigation = ({ dateFormat, dateRange }: UseDateRangeNa
 
 type UseNavigationProps = Pick<UseDateListNavigationProps, 'dateFormat'> &
   Partial<Omit<UseDateListNavigationProps, 'dateFormat'>> &
-  Partial<UseDateRangeNavigationProps>;
+  Partial<Omit<UseDateRangeNavigationProps, 'shouldSyncDateToUrl'>> & {
+    // True when the range's end is a guess because the latest date didn't load (Argo)
+    isDateRangeEndFallback?: boolean;
+  };
 
 export const useDateNavigation = ({
   dateFormat,
   availableDates = [],
   initialDate,
   dateRange,
+  isDateRangeEndFallback = false,
   productId,
   isDateListLoading,
 }: UseNavigationProps) => {
@@ -596,9 +627,16 @@ export const useDateNavigation = ({
     isDateListLoading,
   });
 
+  // The URL changes before the product store does, so the range can still belong to the previous
+  // product. Only correct the URL date when the range is for the product in the URL.
+  const urlType = useUrlType();
+  const { mainProduct, subProduct } = useProductIdFromUrl(urlType) || {};
+  const urlProductId: ProductID | undefined = subProduct || mainProduct;
   const rangeNav = useDateRangeNavigation({
     dateFormat,
     dateRange: dateRange || { startDate: new Date(), endDate: new Date() },
+    // No range yet means the list is in use, or the range is still loading
+    shouldSyncDateToUrl: !!dateRange && !isDateRangeEndFallback && !!productId && urlProductId === productId,
   });
 
   const isTidal = isTidalMap(productId, dateFormat) || isTidalStation(productId, dateFormat);

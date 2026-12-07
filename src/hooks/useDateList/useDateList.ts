@@ -212,11 +212,13 @@ const useDateList = ({ productId, mode = 'list' }: UseDateListOptions) => {
   // Constants for date range
   const defaultStartDate = dayjs('2010-01-01').toDate();
 
+  // Argo's range ends on its latest date. If that didn't load, the end is only a guess (yesterday),
+  // so it must not be written to the URL.
+  const latestArgoDate = latestArgoLocationsData?.regionLatestDates?.[0]?.latestDate;
+  const isDateRangeEndFallback = isArgo && !latestArgoDate;
+
   // Helper to get Argo end date (Argo always uses DAY format)
-  const getArgoEndDate = () =>
-    dayjs(
-      latestArgoLocationsData?.regionLatestDates[0].latestDate || dayjs().subtract(1, 'day').format('YYYYMMDD'),
-    ).toDate();
+  const getArgoEndDate = () => dayjs(latestArgoDate || dayjs().subtract(1, 'day').format('YYYYMMDD')).toDate();
 
   // If in range mode, return early with empty dateList and date range mode
   if (isRangeMode) {
@@ -232,7 +234,7 @@ const useDateList = ({ productId, mode = 'list' }: UseDateListOptions) => {
       : defaultStartDate;
 
     dateRange = { startDate, endDate };
-    return { isLoading: false, dateList: [], error: null, dateRange };
+    return { isLoading: false, dateList: [], error: null, dateRange, isDateRangeEndFallback };
   }
 
   if (shouldUseApi && data) {
@@ -305,7 +307,7 @@ const useDateList = ({ productId, mode = 'list' }: UseDateListOptions) => {
   const combinedLoading = getLoadingState();
   const combinedError = getError();
 
-  return { isLoading: combinedLoading, dateList, error: combinedError, dateRange };
+  return { isLoading: combinedLoading, dateList, error: combinedError, dateRange, isDateRangeEndFallback };
 };
 
 export default useDateList;
