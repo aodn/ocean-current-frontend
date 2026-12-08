@@ -9,6 +9,9 @@
 # Usage: setup-worktree.sh [worktree-path] [--force|-f]
 #   --force / -f  Overwrite existing files/symlinks
 
+set -eu
+unset CDPATH
+
 FORCE=false
 WORKTREE_ARG=""
 for arg in "$@"; do
@@ -19,16 +22,41 @@ for arg in "$@"; do
 done
 
 echo "Setting up worktree config files..." >&2
-COMMON_DIR=$(git rev-parse --git-common-dir 2>/dev/null)
-[ -z "$COMMON_DIR" ] && echo "Not a git repo" >&2 && exit 1
-
-COMMON_DIR=$(cd "$COMMON_DIR" && pwd)
-MAIN_REPO=$(dirname "$COMMON_DIR")
-CURRENT_DIR="${WORKTREE_ARG:-$(pwd)}"
-
-if [ "$CURRENT_DIR" = "$MAIN_REPO" ]; then
+# Resolve the repository from this script so an explicit target also works from outside Git.
+SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd -P)
+COMMON_DIR=$(git -C "$SCRIPT_DIR" rev-parse --path-format=absolute --git-common-dir)
+TARGET_DIR=$(cd "${WORKTREE_ARG:-.}" && pwd -P)
+CURRENT_DIR=$(git -C "$TARGET_DIR" rev-parse --show-toplevel)
+TARGET_COMMON=$(git -C "$CURRENT_DIR" rev-parse --path-format=absolute --git-common-dir)
+if [ "$COMMON_DIR" != "$TARGET_COMMON" ]; then
+  echo "Target belongs to another repository: $TARGET_DIR" >&2
+  exit 1
+fi
+if [ -n "$WORKTREE_ARG" ] && [ "$TARGET_DIR" != "$CURRENT_DIR" ]; then
+  echo "Expected a worktree root: $TARGET_DIR" >&2
+  exit 1
+fi
+# Only the main checkout uses the common Git directory; each linked worktree has its own.
+# Checked first so postinstall in the main checkout always succeeds.
+if [ "$(git -C "$CURRENT_DIR" rev-parse --absolute-git-dir)" = "$COMMON_DIR" ]; then
   echo "Already in main worktree, nothing to do." >&2
   exit 0
+fi
+
+# Find the main checkout: core.worktree when the Git directory records it (submodules),
+# otherwise the folder holding .git. A --separate-git-dir clone records neither.
+if [ "$(git -C "$COMMON_DIR" rev-parse --is-bare-repository)" = true ]; then
+  echo "The repository is bare, so there is no main checkout to set up from." >&2
+  exit 1
+fi
+MAIN_REPO=$(git config --file "$COMMON_DIR/config" core.worktree || true)
+if [ -n "$MAIN_REPO" ]; then
+  MAIN_REPO=$(cd "$COMMON_DIR" && cd "$MAIN_REPO" && pwd -P)
+elif [ "${COMMON_DIR##*/}" = .git ]; then
+  MAIN_REPO=$(dirname "$COMMON_DIR")
+else
+  echo "Cannot locate the main checkout for $COMMON_DIR (set core.worktree there)." >&2
+  exit 1
 fi
 
 echo "Worktree: $CURRENT_DIR" >&2
@@ -41,16 +69,28 @@ setup_item() {
   item=${2%/}
 
   # Only plain relative paths inside the repo: --force runs rm -rf on the target
-  case "$item" in
-    "" | . | /* | ..* | */..*)
+  case "/$item/" in
+    *//* | */./* | */../* | */.git/*)
       echo "  skip: '$2' (must be a relative path inside the repo)" >&2
       return
       ;;
   esac
-  if git -C "$MAIN_REPO" ls-files --error-unmatch -- "$item" >/dev/null 2>&1; then
-    echo "  skip: $item (tracked by git, the checkout provides it)" >&2
-    return
-  fi
+  parent=$item
+  while [ "${parent%/*}" != "$parent" ]; do
+    parent=${parent%/*}
+    if [ -L "$CURRENT_DIR/$parent" ]; then
+      echo "  skip: $item (destination parent $parent is a symlink)" >&2
+      return
+    fi
+  done
+
+  for checkout in "$MAIN_REPO" "$CURRENT_DIR"; do
+    tracked=$(git -C "$checkout" --literal-pathspecs ls-files -- "$item")
+    if [ -n "$tracked" ]; then
+      echo "  skip: $item (tracked by git in $checkout)" >&2
+      return
+    fi
+  done
 
   src="$MAIN_REPO/$item"
   dst="$CURRENT_DIR/$item"
@@ -64,16 +104,24 @@ setup_item() {
       echo "  skip: $item (already exists)" >&2
       return
     fi
-    rm -rf "$dst"
+    rm -rf "$dst" || fail "$item"
     prefix="force "
   fi
 
-  mkdir -p "$(dirname "$dst")"
+  mkdir -p "$(dirname "$dst")" || fail "$item"
   if [ "$method" = copy ]; then
-    cp -R "$src" "$dst" && echo "  ${prefix}copied: $item" >&2
+    cp -R "$src" "$dst" || fail "$item"
+    echo "  ${prefix}copied: $item" >&2
   else
-    ln -s "$src" "$dst" && echo "  ${prefix}linked: $item -> $src" >&2
+    ln -s "$src" "$dst" || fail "$item"
+    echo "  ${prefix}linked: $item -> $src" >&2
   fi
+}
+
+# Name the item that failed (the command's own error names only the path), then stop.
+fail() {
+  echo "  failed: $1 (stopping setup)" >&2
+  exit 1
 }
 
 # Built-in items:

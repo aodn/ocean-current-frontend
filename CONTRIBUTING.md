@@ -44,7 +44,7 @@ To re-run setup without `yarn install`:
 # From inside the worktree
 scripts/setup-worktree.sh
 
-# From anywhere, targeting a specific worktree
+# From the repository root, targeting a specific worktree
 scripts/setup-worktree.sh /path/to/worktree
 
 # Force overwrite existing files (e.g. to refresh .env.local from main)
@@ -77,7 +77,9 @@ To add a file for everyone, add a line to `DEFAULTS` in `scripts/setup-worktree.
 instead.
 
 The script is idempotent — safe to run multiple times. The `--force` flag overrides the
-skip-if-exists check for all items.
+skip-if-exists check for all items. Paths tracked by Git in either worktree are skipped,
+and so are paths inside a folder that is symlinked in the worktree. A failed copy or link
+stops setup with a nonzero exit status and names the item that failed.
 
 ## Branch naming convention
 
