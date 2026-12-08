@@ -23,7 +23,7 @@
     "prettier:fix": "prettier . --write",
     "preview": "vite preview",
     "preview:build": "tsc && vite build && vite preview",
-    "postinstall": "husky && sh scripts/setup-worktree.sh"
+    "postinstall": "husky && (sh scripts/setup-worktree.sh || echo 'Worktree setup failed (see above); dependencies are installed.' >&2)"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.100.11",

@@ -4,6 +4,7 @@
 # Format: <copy|link> <path>, one per line, path relative to the repo root.
 #   copy  each worktree gets its own copy (e.g. local config you may change per branch)
 #   link  symlink to the main worktree, shared by all worktrees (e.g. notes)
+# Comments start with #, on their own line or after the path (e.g. "link .notes # shared").
 # Paths missing from the main worktree, or tracked by git, are skipped.
 #
 # scripts/setup-worktree.sh always sets up .env.local (copy), .claude (link) and

@@ -33,7 +33,7 @@ work:
 | `.claude`    | Symlinked to main worktree | Shared Claude Code project settings       |
 | `.agents`    | Symlinked to main worktree | Shared agent skills                       |
 
-A git hook can't do this here: husky points `core.hooksPath` at `.husky/_`, which is
+A git hook can't do this here: Husky points `core.hooksPath` at `.husky/_`, which is
 generated per worktree, so a new worktree has no hooks until `yarn install` runs.
 
 ### Running setup manually
@@ -56,10 +56,10 @@ scripts/setup-worktree.sh /path/to/worktree --force
 
 To provision extra untracked files or folders into your worktrees, copy
 `.worktree-setup.local.example` to `.worktree-setup.local` in the main worktree and list
-one `<copy|link> <path>` per line:
+one `<copy|link> <path>` per line. `#` starts a comment, on its own line or after the path:
 
 ```
-link .notes
+link .notes # shared notes
 copy playwright.local.config.ts
 ```
 

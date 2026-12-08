@@ -105,7 +105,8 @@ setup_item() {
 
   mkdir -p "$(dirname "$dst")" || fail "$item"
   if [ "$method" = copy ]; then
-    cp -R "$src" "$dst" || fail "$item"
+    # -H copies what a symlinked source points to, not the link itself
+    cp -RH "$src" "$dst" || fail "$item"
     echo "  ${prefix}copied: $item" >&2
   else
     ln -s "$src" "$dst" || fail "$item"
@@ -126,7 +127,8 @@ DEFAULTS="copy .env.local
 link .claude
 link .agents"
 
-# Merge in .worktree-setup.local: one "<copy|link> <path>" per line, # for comments.
+# Merge in .worktree-setup.local: one "<copy|link> <path>" per line. # starts a comment,
+# on its own line or after a space.
 # A path listed more than once is set up once, with the method from its last line,
 # so the local file wins over the built-in items.
 LOCAL_CONFIG="$MAIN_REPO/.worktree-setup.local"
@@ -138,6 +140,7 @@ ITEMS=$(
     {
       sub(/\r$/, "")
       if ($0 ~ /^[ \t]*(#|$)/) next
+      sub(/[ \t]+#.*$/, "")
       method = $1
       path = $0
       sub(/^[ \t]*[^ \t]+[ \t]*/, "", path)
