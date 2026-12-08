@@ -51,7 +51,7 @@ export const sidebarProductsNav: DropdownElement<SidebarProductID>[] = [
   },
   {
     id: 'swotGsla',
-    label: 'SWOT and GSLA',
+    label: 'SWOT (experimental)',
     Icon: SwotIcon,
   },
   ...(featureFlags.gliders ? [{ id: 'gliders' as const, label: 'Gliders', Icon: GlidersIcon }] : []),
