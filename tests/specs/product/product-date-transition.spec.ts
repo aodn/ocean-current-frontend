@@ -128,7 +128,7 @@ test.describe('Product Date Transition — 4h SST region switch (#374)', () => {
     );
   });
 
-  test('TC-374: switching region lands on the closest map, and Back keeps the previous map', async ({
+  test('TC-374: switching region lands on the paired map, and Back keeps the previous map', async ({
     page,
     productPage,
   }) => {
@@ -158,5 +158,10 @@ test.describe('Product Date Transition — 4h SST region switch (#374)', () => {
     await switchRegion('Ningaloo', productPage.getSearchParamFromURL('date')!);
     await expect.poll(urlParams).toBe('Ningaloo 2025120104');
     await expect(productPage.selectedDate).toHaveText('01 Dec 2025 04:00');
+
+    // Switching back lands on the later east-coast map, the one the user started from
+    await switchRegion('Brisbane', productPage.getSearchParamFromURL('date')!);
+    await expect.poll(urlParams).toBe('Brisbane 2025120106');
+    await expect(productPage.selectedDate).toHaveText('01 Dec 2025 06:00');
   });
 });

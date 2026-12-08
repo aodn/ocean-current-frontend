@@ -157,7 +157,7 @@ describe('useDateListNavigation — 4h SST closest map', () => {
     vi.useRealTimers();
   });
 
-  it('lands on the map closest to an east-coast hour when switching region, the earlier on a tie', async () => {
+  it('lands on the earlier west-coast map when switching from the east coast', async () => {
     renderAtUrl(
       '/product/four-hour-sst/sst-filled?region=Ningaloo&date=2025120106',
       WEST_COAST_DATES,
@@ -167,6 +167,20 @@ describe('useDateListNavigation — 4h SST closest map', () => {
 
     await waitFor(() => expect(getUrlDate()).toHaveTextContent('2025120104'));
     expect(resolvedCurrentDate).toBe('2025120104');
+  });
+
+  it('lands on the later east-coast map when switching from the west coast', async () => {
+    const EAST_COAST_DATES: DateItem[] = ['02', '06', '10', '14', '18', '22'].map((hour) => ({
+      date: `20251201${hour}`,
+    }));
+    renderAtUrl(
+      '/product/four-hour-sst/sst-filled?region=Brisbane&date=2025120104',
+      EAST_COAST_DATES,
+      'fourHourSst-sstFilled',
+      DateFormat.HOUR,
+    );
+
+    await waitFor(() => expect(getUrlDate()).toHaveTextContent('2025120106'));
   });
 
   it('still uses the wall-clock hour when the date has no time (6-day SST → 4h SST)', async () => {

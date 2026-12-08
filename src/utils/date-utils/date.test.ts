@@ -233,15 +233,45 @@ describe('date utils', () => {
     });
 
     describe('HOUR format — target has a time', () => {
-      // West-coast 4h SST maps (e.g. Ningaloo) are at 00/04/08/12/16/20h
-      const westCoastDates = ['2025120100', '2025120104', '2025120108', '2025120112', '2025120116', '2025120120'];
-      // East-coast target (e.g. Brisbane) at 06h
+      const days = ['20251130', '20251201', '20251202'];
+      // 4h SST maps: west coast (e.g. Ningaloo) at 00/04/08/12/16/20h, the others (e.g. Brisbane) at 02/06/10/14/18/22h
+      const westCoastDates = days.flatMap((day) => ['00', '04', '08', '12', '16', '20'].map((hour) => day + hour));
+      const eastCoastDates = days.flatMap((day) => ['02', '06', '10', '14', '18', '22'].map((hour) => day + hour));
       const target = dayjs('2025120106', DateFormat.HOUR, true);
+      const nearest = (dates: string[], date: string, nowHour?: number) =>
+        findNearestDateWithinWindow(dates, dayjs(date, DateFormat.HOUR, true), 20, DateFormat.HOUR, {
+          nowHour,
+          hasTime: true,
+        });
 
-      it.each([0, 6, 11, 12, 23])('returns the closest map, earlier on a tie, whatever nowHour is (%i)', (nowHour) => {
-        expect(
-          findNearestDateWithinWindow(westCoastDates, target, 20, DateFormat.HOUR, { nowHour, hasTime: true }),
-        ).toBe('2025120104');
+      it.each([0, 6, 11, 12, 23])('returns the closest map whatever nowHour is (%i)', (nowHour) => {
+        expect(nearest(westCoastDates, '2025120106', nowHour)).toBe('2025120104');
+      });
+
+      it.each([
+        ['2025120102', '2025120100'],
+        ['2025120106', '2025120104'],
+        ['2025120122', '2025120120'],
+      ])('switching east to west, %s lands on the earlier map %s', (from, to) => {
+        expect(nearest(westCoastDates, from)).toBe(to);
+      });
+
+      it.each([
+        ['2025120100', '2025120102'],
+        ['2025120104', '2025120106'],
+        ['2025120120', '2025120122'],
+        ['2025120200', '2025120202'],
+      ])('switching west to east, %s lands on the later map %s', (from, to) => {
+        expect(nearest(eastCoastDates, from)).toBe(to);
+      });
+
+      it.each(eastCoastDates.slice(1, -1))('returns to the same map after switching west and back (%s)', (start) => {
+        const west = nearest(westCoastDates, start)!;
+        expect(nearest(eastCoastDates, west)).toBe(start);
+      });
+
+      it('prefers the earlier map on a tie outside the 4-hour pairing', () => {
+        expect(nearest(['2025120103', '2025120109'], '2025120106')).toBe('2025120103');
       });
 
       it('returns the closest later map when it is nearer than the earlier one', () => {

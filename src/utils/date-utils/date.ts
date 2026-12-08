@@ -44,11 +44,16 @@ const findClosestDateIndex = (dates: string[], targetDateStr: string, searchDire
 
 /**
  * Find the available date closest to a target, in either direction.
- * Prefers the earlier date when two are equally close.
+ * When two are equally close, `breakTie` picks one; by default the earlier date.
  *
  * @param dates Sorted array of date strings in the given dateFormat
  */
-const findClosestDate = (dates: string[], target: Dayjs, dateFormat: DateFormat): string | undefined => {
+const findClosestDate = (
+  dates: string[],
+  target: Dayjs,
+  dateFormat: DateFormat,
+  breakTie: (previous: string, next: string) => string = (previous) => previous,
+): string | undefined => {
   const nextIndex = findClosestDateIndex(dates, target.format(dateFormat), 'next');
   if (nextIndex === -1) return dates.at(-1);
   if (nextIndex === 0) return dates[0];
@@ -56,8 +61,12 @@ const findClosestDate = (dates: string[], target: Dayjs, dateFormat: DateFormat)
   const previous = dates[nextIndex - 1];
   const next = dates[nextIndex];
   const distance = (date: string) => Math.abs(dayjs(date, dateFormat, true).diff(target));
+  if (distance(next) === distance(previous)) return breakTie(previous, next);
   return distance(next) < distance(previous) ? next : previous;
 };
+
+/** The 4-hour block of the day a map time falls in (00–03h, 04–07h, …) */
+const getFourHourBlock = (date: Dayjs) => `${date.format(DateFormat.DAY)}-${Math.floor(date.hour() / 4)}`;
 
 interface FindNearestDateOptions {
   /** Current wall-clock hour (0-23); injectable for testing (default: dayjs().hour()) */
@@ -70,7 +79,8 @@ interface FindNearestDateOptions {
  * Find the nearest available date to a target within a search window.
  *
  * - Hourly products with a target that has a time (e.g. switching region or 4h sub-product):
- *   the map closest in time to the target, the earlier one on a tie.
+ *   the map closest in time to the target. On a tie, the map in the same 4-hour block of the
+ *   day, otherwise the earlier one.
  * - Hourly products with a day-only target (e.g. switching from 6-day SST to 4h SST): among
  *   candidates on the target's day, the map whose hour is closest to the current wall-clock
  *   hour, the earlier one on a tie.
@@ -106,9 +116,15 @@ const findNearestDateWithinWindow = (
 
   if (candidates.length === 0) return null;
 
-  // The target names a map time, so land on the map closest to it.
+  // The target names a map time, so land on the map closest to it. 4h SST maps of west-coast
+  // regions are at 00/04/08…h and the others at 02/06/10…h, so every switch between them is a
+  // tie. Pair each west-coast map with the map 2h later, the one in the same 4-hour block, so
+  // switching back and forth returns to the same map (06h → 04h → 06h) instead of drifting.
   if (dateFormat === DateFormat.HOUR && hasTime) {
-    return findClosestDate(candidates, targetDate, dateFormat) ?? null;
+    const targetBlock = getFourHourBlock(targetDate);
+    const breakTie = (previous: string, next: string) =>
+      getFourHourBlock(dayjs(next, dateFormat, true)) === targetBlock ? next : previous;
+    return findClosestDate(candidates, targetDate, dateFormat, breakTie) ?? null;
   }
 
   const pastOrEqual: string[] = [];
