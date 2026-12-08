@@ -59,17 +59,28 @@ const findClosestDate = (dates: string[], target: Dayjs, dateFormat: DateFormat)
   return distance(next) < distance(previous) ? next : previous;
 };
 
+interface FindNearestDateOptions {
+  /** Current wall-clock hour (0-23); injectable for testing (default: dayjs().hour()) */
+  nowHour?: number;
+  /** True when the target already has a time of day (e.g. the URL date was YYYYMMDDHH) */
+  hasTime?: boolean;
+}
+
 /**
  * Find the nearest available date to a target within a search window.
- * Prefers dates at or before the target over future dates.
- * For hourly products, among candidates on the same calendar day as the target,
- * prefers the entry whose hour-of-day is closest to nowHour (prefer earlier time on tie).
+ *
+ * - Hourly products with a target that has a time (e.g. switching region or 4h sub-product):
+ *   the map closest in time to the target, the earlier one on a tie.
+ * - Hourly products with a day-only target (e.g. switching from 6-day SST to 4h SST): among
+ *   candidates on the target's day, the map whose hour is closest to the current wall-clock
+ *   hour, the earlier one on a tie.
+ * - Otherwise, dates at or before the target are preferred over future dates.
  *
  * @param dates      Sorted array of date strings in the given dateFormat
  * @param targetDate The desired date to land on
  * @param windowSize Number of days to search either side (interpreted as months for MONTH format)
  * @param dateFormat The format used for parsing dates in the array
- * @param nowHour    Current wall-clock hour (0-23); injectable for testing (default: dayjs().hour())
+ * @param options    `nowHour` and `hasTime`, see FindNearestDateOptions
  * @returns          The best matching date string, or null if nothing found in window
  */
 const findNearestDateWithinWindow = (
@@ -77,7 +88,7 @@ const findNearestDateWithinWindow = (
   targetDate: Dayjs,
   windowSize: number,
   dateFormat: DateFormat,
-  nowHour: number = dayjs().hour(),
+  { nowHour = dayjs().hour(), hasTime = false }: FindNearestDateOptions = {},
 ): string | null => {
   if (dates.length === 0) return null;
 
@@ -95,6 +106,11 @@ const findNearestDateWithinWindow = (
 
   if (candidates.length === 0) return null;
 
+  // The target names a map time, so land on the map closest to it.
+  if (dateFormat === DateFormat.HOUR && hasTime) {
+    return findClosestDate(candidates, targetDate, dateFormat) ?? null;
+  }
+
   const pastOrEqual: string[] = [];
   const future: string[] = [];
 
@@ -111,8 +127,8 @@ const findNearestDateWithinWindow = (
   pastOrEqual.sort((a, b) => (a > b ? -1 : a < b ? 1 : 0));
   future.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
 
-  // Wall-clock-hour preference for hourly products: among all same-day candidates,
-  // pick the one whose hour is closest to nowHour (prefer earlier on tie).
+  // Wall-clock-hour preference for hourly products with a day-only target: among all same-day
+  // candidates, pick the one whose hour is closest to nowHour (prefer earlier on tie).
   // This runs before the past/future split because when transitioning from a DAY-format
   // product, the target is midnight (00:00) so later hours on the same day are "future".
   if (dateFormat === DateFormat.HOUR) {

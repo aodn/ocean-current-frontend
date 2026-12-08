@@ -94,3 +94,69 @@ test.describe('Product Date Transition — Nearest Date Search (#318)', () => {
     expect(setStateDuringRenderWarnings).toHaveLength(0);
   });
 });
+
+test.describe('Product Date Transition — 4h SST region switch (#374)', () => {
+  // East-coast maps are at 02/06/10/14/18/22h, west-coast maps at 00/04/08/12/16/20h
+  const hoursOf = (region: string, hours: string[]) => [
+    {
+      productId: 'fourHourSst-sstFilled',
+      region,
+      path: `/SST_4hr/SST_Filled/${region}`,
+      files: ['20251130', '20251201', '20251202'].flatMap((day) =>
+        hours.map((hour) => ({ name: `${day}${hour}.gif` })),
+      ),
+    },
+  ];
+  const lists: Record<string, ReturnType<typeof hoursOf>> = {
+    Brisbane: hoursOf('Brisbane', ['02', '06', '10', '14', '18', '22']),
+    Ningaloo: hoursOf('Ningaloo', ['00', '04', '08', '12', '16', '20']),
+  };
+  const path = '/product/four-hour-sst/sst-filled';
+
+  test.beforeEach(async ({ page }) => {
+    // 11am: the wall-clock rule for DAY → HOUR switches would pick the 12h map
+    await page.clock.setFixedTime(new Date(2025, 11, 8, 11, 0));
+    await page.route('**/metadata/image-list/fourHourSst-sstFilled?*', (route) => {
+      const region = new URL(route.request().url()).searchParams.get('region') ?? '';
+      return route.fulfill({ json: lists[region] ?? [] });
+    });
+    await page.route('**/resource/**.gif', (route) =>
+      route.fulfill({
+        contentType: 'image/gif',
+        body: Buffer.from('R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==', 'base64'),
+      }),
+    );
+  });
+
+  test('TC-374: switching region lands on the closest map, and Back keeps the previous map', async ({
+    page,
+    productPage,
+  }) => {
+    const urlParams = () =>
+      `${productPage.getSearchParamFromURL('region')} ${productPage.getSearchParamFromURL('date')}`;
+    // A client-side push, like a minimap region click, so the date lists stay cached
+    const switchRegion = (region: string, date: string) =>
+      page.evaluate((url) => {
+        window.history.pushState(null, '', url);
+        window.dispatchEvent(new PopStateEvent('popstate'));
+      }, `${path}?region=${region}&date=${date}`);
+
+    await productPage.goto(`${path}?region=Brisbane&date=2025120106`);
+    await expect(productPage.selectedDate).toHaveText('01 Dec 2025 06:00');
+    expect(urlParams()).toBe('Brisbane 2025120106');
+
+    await switchRegion('Ningaloo', '2025120106');
+    await expect.poll(urlParams).toBe('Ningaloo 2025120104');
+    await expect(productPage.selectedDate).toHaveText('01 Dec 2025 04:00');
+
+    await page.goBack();
+    await expect(productPage.selectedDate).toHaveText('01 Dec 2025 06:00');
+    // Give a stale list the chance to rewrite the date
+    await page.waitForTimeout(1000);
+    expect(urlParams()).toBe('Brisbane 2025120106');
+
+    await switchRegion('Ningaloo', productPage.getSearchParamFromURL('date')!);
+    await expect.poll(urlParams).toBe('Ningaloo 2025120104');
+    await expect(productPage.selectedDate).toHaveText('01 Dec 2025 04:00');
+  });
+});

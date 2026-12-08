@@ -128,7 +128,9 @@ const parseDateParamForList = (
     const searchConfig = productId ? NEAREST_DATE_SEARCH_CONFIG[productId] : undefined;
 
     if (searchConfig && dates.length > 0) {
-      const nearest = findNearestDateWithinWindow(dates, date, searchConfig.windowSize, dateFormat);
+      const nearest = findNearestDateWithinWindow(dates, date, searchConfig.windowSize, dateFormat, {
+        hasTime: isDateParamInTargetFormat,
+      });
       if (nearest) {
         return { date: dayjs(nearest, dateFormat), resolvedDateParam: nearest };
       }

@@ -149,3 +149,65 @@ describe('useDateList — Argo date range', () => {
     expect(result.current.isDateRangeEndFallback).toBe(true);
   });
 });
+
+describe('useDateList — region', () => {
+  const fourHourList = (region: string, ...hours: string[]) => [
+    {
+      path: `/SST_4hr/SST_Filled/${region}`,
+      productId: 'fourHourSst-sstFilled',
+      region,
+      files: hours.map((hour) => ({ name: `20251201${hour}.gif` })),
+    },
+  ];
+
+  const renderAt = (url: string, productId: 'fourHourSst-sstFilled' | 'tidalCurrents-spd') => {
+    const client = createTestQueryClient();
+    const wrapper = ({ children }: { children: React.ReactNode }) => (
+      <QueryClientProvider client={client}>
+        <MemoryRouter initialEntries={[url]}>{children}</MemoryRouter>
+      </QueryClientProvider>
+    );
+    return renderHook(() => useDateList({ productId }), { wrapper });
+  };
+
+  beforeEach(() => {
+    vi.resetAllMocks();
+    vi.mocked(fetchImageListByProductIdAndRegion).mockImplementation(async (_, region) =>
+      region === 'Ningaloo' ? fourHourList('Ningaloo', '00', '04', '08') : fourHourList('Brisbane', '02', '06', '10'),
+    );
+  });
+
+  it("uses the URL's region before the store catches up", async () => {
+    setRegionCode('Brisbane');
+
+    const { result } = renderAt(
+      '/product/four-hour-sst/sst-filled?region=Ningaloo&date=2025120106',
+      'fourHourSst-sstFilled',
+    );
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(fetchImageListByProductIdAndRegion).toHaveBeenCalledWith('fourHourSst-sstFilled', 'Ningaloo');
+    expect(fetchImageListByProductIdAndRegion).not.toHaveBeenCalledWith('fourHourSst-sstFilled', 'Brisbane');
+    expect(result.current.dateList).toEqual([{ date: '2025120100' }, { date: '2025120104' }, { date: '2025120108' }]);
+  });
+
+  it("falls back to the store's region when the URL has no known region", async () => {
+    setRegionCode('Brisbane');
+
+    const { result } = renderAt(
+      '/product/four-hour-sst/sst-filled?region=Unknown&date=2025120106',
+      'fourHourSst-sstFilled',
+    );
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(fetchImageListByProductIdAndRegion).toHaveBeenCalledWith('fourHourSst-sstFilled', 'Brisbane');
+  });
+
+  it("uses a Tidal Currents map's region code from the URL as it is", async () => {
+    setRegionCode('Au');
+
+    renderAt('/product/tidal-currents/speed?region=Aust', 'tidalCurrents-spd');
+
+    await waitFor(() => expect(fetchImageListByProductIdAndRegion).toHaveBeenCalledWith('tidalCurrents-spd', 'Aust'));
+  });
+});
