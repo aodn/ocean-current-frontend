@@ -1,4 +1,6 @@
+import type { Page } from '@playwright/test';
 import { test, expect } from '../../fixtures/base-test';
+import type { ProductPage } from '../../pages/ProductPage';
 
 test.describe('Product Date Transition — Nearest Date Search (#318)', () => {
   test('TC-318-1: Switching from 6-day SST (DAY) to 4-hour SST (HOUR) resolves to a nearby date', async ({
@@ -96,29 +98,42 @@ test.describe('Product Date Transition — Nearest Date Search (#318)', () => {
 });
 
 test.describe('Product Date Transition — 4h SST region switch (#374)', () => {
-  // East-coast maps are at 02/06/10/14/18/22h, west-coast maps at 00/04/08/12/16/20h
-  const hoursOf = (region: string, hours: string[]) => [
-    {
-      productId: 'fourHourSst-sstFilled',
-      region,
-      path: `/SST_4hr/SST_Filled/${region}`,
-      files: ['20251130', '20251201', '20251202'].flatMap((day) =>
-        hours.map((hour) => ({ name: `${day}${hour}.gif` })),
-      ),
-    },
-  ];
-  const lists: Record<string, ReturnType<typeof hoursOf>> = {
-    Brisbane: hoursOf('Brisbane', ['02', '06', '10', '14', '18', '22']),
-    Ningaloo: hoursOf('Ningaloo', ['00', '04', '08', '12', '16', '20']),
+  // 4h SST map times are UTC. West-coast regions have maps at 00/04/08/12/16/20h, the others
+  // (east coast and SA) at 02/06/10/14/18/22h.
+  const WEST_HOURS = ['00', '04', '08', '12', '16', '20'];
+  const EAST_HOURS = ['02', '06', '10', '14', '18', '22'];
+  const hoursByRegion: Record<string, string[]> = {
+    Ningaloo: WEST_HOURS,
+    Brisbane: EAST_HOURS,
+    Adelaide: EAST_HOURS,
   };
-  const path = '/product/four-hour-sst/sst-filled';
+  const DAYS = ['20251130', '20251201', '20251202'];
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const PRODUCT_PATH = '/product/four-hour-sst';
+
+  type Map = { region: string; date: string };
+
+  // As the date picker shows it, e.g. 2025120106 → 01 Dec 2025 06:00
+  const toDisplayDate = (date: string) =>
+    `${date.slice(6, 8)} ${MONTHS[Number(date.slice(4, 6)) - 1]} ${date.slice(0, 4)} ${date.slice(8, 10)}:00`;
+
+  const urlOf = ({ region, date }: Map, subProduct = 'sst-filled') =>
+    `${PRODUCT_PATH}/${subProduct}?region=${region}&date=${date}`;
 
   test.beforeEach(async ({ page }) => {
-    // 11am: the wall-clock rule for DAY → HOUR switches would pick the 12h map
+    // 11am: the wall-clock rule for day-only dates would pick the 10h (east) or 12h (west) map
     await page.clock.setFixedTime(new Date(2025, 11, 8, 11, 0));
-    await page.route('**/metadata/image-list/fourHourSst-sstFilled?*', (route) => {
-      const region = new URL(route.request().url()).searchParams.get('region') ?? '';
-      return route.fulfill({ json: lists[region] ?? [] });
+    // Every 4h SST sub-product has the same map times as the region
+    await page.route('**/metadata/image-list/fourHourSst-*?*', (route) => {
+      const url = new URL(route.request().url());
+      const region = url.searchParams.get('region') ?? '';
+      const productId = url.pathname.split('/').pop();
+      const hours = hoursByRegion[region] ?? [];
+      return route.fulfill({
+        json: [
+          { productId, region, path: region, files: DAYS.flatMap((d) => hours.map((h) => ({ name: `${d}${h}.gif` }))) },
+        ],
+      });
     });
     await page.route('**/resource/**.gif', (route) =>
       route.fulfill({
@@ -126,42 +141,201 @@ test.describe('Product Date Transition — 4h SST region switch (#374)', () => {
         body: Buffer.from('R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==', 'base64'),
       }),
     );
+    // Record every URL write, to check that nothing rewrites the date after Back or Forward
+    await page.addInitScript(() => {
+      const writes: string[] = [];
+      (window as unknown as { urlWrites: string[] }).urlWrites = writes;
+      for (const method of ['pushState', 'replaceState'] as const) {
+        const original = history[method].bind(history);
+        history[method] = (data, unused, url) => {
+          const params = new URL(url ?? location.href, location.href).searchParams;
+          writes.push(`${method} ${params.get('region')} ${params.get('date')}`);
+          return original(data, unused, url);
+        };
+      }
+    });
   });
 
-  test('TC-374: switching region lands on the paired map, and Back keeps the previous map', async ({
+  const helpersFor = (page: Page, productPage: ProductPage) => {
+    const currentMap = () => ({
+      region: productPage.getSearchParamFromURL('region') ?? '',
+      date: productPage.getSearchParamFromURL('date') ?? '',
+    });
+    return {
+      currentMap,
+      urlWrites: () => page.evaluate(() => (window as unknown as { urlWrites: string[] }).urlWrites.splice(0)),
+      // A client-side push, as a minimap region click does, so the date lists stay cached
+      switchTo: (region: string, subProduct?: string) =>
+        page.evaluate(
+          (url) => {
+            window.history.pushState(null, '', url);
+            window.dispatchEvent(new PopStateEvent('popstate'));
+          },
+          urlOf({ region, date: currentMap().date }, subProduct),
+        ),
+      expectMap: async ({ region, date }: Map, imageFolder = 'SST_Filled') => {
+        await expect.poll(() => `${currentMap().region} ${currentMap().date}`).toBe(`${region} ${date}`);
+        await expect(productPage.selectedDate).toHaveText(toDisplayDate(date));
+        await expect(page.locator(`img[src*="/SST_4hr/${imageFolder}/${region}/${date}.gif"]`).first()).toBeAttached();
+      },
+    };
+  };
+
+  for (const [from, to] of [
+    [
+      { region: 'Brisbane', date: '2025120102' },
+      { region: 'Ningaloo', date: '2025120100' },
+    ],
+    [
+      { region: 'Brisbane', date: '2025120106' },
+      { region: 'Ningaloo', date: '2025120104' },
+    ],
+    [
+      { region: 'Brisbane', date: '2025120122' },
+      { region: 'Ningaloo', date: '2025120120' },
+    ],
+    [
+      { region: 'Adelaide', date: '2025120114' },
+      { region: 'Ningaloo', date: '2025120112' },
+    ],
+  ]) {
+    test(`TC-374-1: east to west, ${from.region} ${from.date} lands on the earlier map ${to.date}`, async ({
+      page,
+      productPage,
+    }) => {
+      const { switchTo, expectMap } = helpersFor(page, productPage);
+      await productPage.goto(urlOf(from));
+      await expectMap(from);
+
+      await switchTo(to.region);
+      await expectMap(to);
+    });
+  }
+
+  for (const [from, to] of [
+    [
+      { region: 'Ningaloo', date: '2025120100' },
+      { region: 'Brisbane', date: '2025120102' },
+    ],
+    [
+      { region: 'Ningaloo', date: '2025120104' },
+      { region: 'Brisbane', date: '2025120106' },
+    ],
+    [
+      { region: 'Ningaloo', date: '2025120120' },
+      { region: 'Brisbane', date: '2025120122' },
+    ],
+    // The paired map is on the same day, not the 22h map of the day before
+    [
+      { region: 'Ningaloo', date: '2025120200' },
+      { region: 'Brisbane', date: '2025120202' },
+    ],
+    [
+      { region: 'Ningaloo', date: '2025120112' },
+      { region: 'Adelaide', date: '2025120114' },
+    ],
+  ]) {
+    test(`TC-374-2: west to east, ${from.region} ${from.date} lands on the later map ${to.date}`, async ({
+      page,
+      productPage,
+    }) => {
+      const { switchTo, expectMap } = helpersFor(page, productPage);
+      await productPage.goto(urlOf(from));
+      await expectMap(from);
+
+      await switchTo(to.region);
+      await expectMap(to);
+    });
+  }
+
+  test('TC-374-3: switching back and forth returns to the same maps without drifting', async ({
     page,
     productPage,
   }) => {
-    const urlParams = () =>
-      `${productPage.getSearchParamFromURL('region')} ${productPage.getSearchParamFromURL('date')}`;
-    // A client-side push, like a minimap region click, so the date lists stay cached
-    const switchRegion = (region: string, date: string) =>
-      page.evaluate((url) => {
-        window.history.pushState(null, '', url);
-        window.dispatchEvent(new PopStateEvent('popstate'));
-      }, `${path}?region=${region}&date=${date}`);
+    const { switchTo, expectMap } = helpersFor(page, productPage);
+    const brisbane = { region: 'Brisbane', date: '2025120106' };
+    const ningaloo = { region: 'Ningaloo', date: '2025120104' };
+    await productPage.goto(urlOf(brisbane));
+    await expectMap(brisbane);
 
-    await productPage.goto(`${path}?region=Brisbane&date=2025120106`);
-    await expect(productPage.selectedDate).toHaveText('01 Dec 2025 06:00');
-    expect(urlParams()).toBe('Brisbane 2025120106');
+    for (let round = 0; round < 3; round++) {
+      await switchTo('Ningaloo');
+      await expectMap(ningaloo);
+      await switchTo('Brisbane');
+      await expectMap(brisbane);
+    }
+  });
 
-    await switchRegion('Ningaloo', '2025120106');
-    await expect.poll(urlParams).toBe('Ningaloo 2025120104');
-    await expect(productPage.selectedDate).toHaveText('01 Dec 2025 04:00');
+  test('TC-374-4: Back and Forward return to the maps that were shown, without rewriting the URL', async ({
+    page,
+    productPage,
+  }) => {
+    const { switchTo, expectMap, urlWrites } = helpersFor(page, productPage);
+    const brisbane = { region: 'Brisbane', date: '2025120106' };
+    const ningaloo = { region: 'Ningaloo', date: '2025120104' };
+    await productPage.goto(urlOf(brisbane));
+    await expectMap(brisbane);
+    await urlWrites(); // the router's own write on page load
+
+    await switchTo('Ningaloo');
+    await expectMap(ningaloo);
+    // The resolved date replaces the pushed entry, so one Back returns to Brisbane
+    expect(await urlWrites()).toEqual(['pushState Ningaloo 2025120106', 'replaceState Ningaloo 2025120104']);
 
     await page.goBack();
-    await expect(productPage.selectedDate).toHaveText('01 Dec 2025 06:00');
-    // Give a stale list the chance to rewrite the date
+    await expectMap(brisbane);
+    await page.waitForTimeout(1000); // give a stale date list the chance to rewrite the date
+    await expectMap(brisbane);
+
+    await page.goForward();
+    await expectMap(ningaloo);
     await page.waitForTimeout(1000);
-    expect(urlParams()).toBe('Brisbane 2025120106');
-
-    await switchRegion('Ningaloo', productPage.getSearchParamFromURL('date')!);
-    await expect.poll(urlParams).toBe('Ningaloo 2025120104');
-    await expect(productPage.selectedDate).toHaveText('01 Dec 2025 04:00');
-
-    // Switching back lands on the later east-coast map, the one the user started from
-    await switchRegion('Brisbane', productPage.getSearchParamFromURL('date')!);
-    await expect.poll(urlParams).toBe('Brisbane 2025120106');
-    await expect(productPage.selectedDate).toHaveText('01 Dec 2025 06:00');
+    await expectMap(ningaloo);
+    expect(await urlWrites()).toEqual([]);
   });
+
+  test('TC-374-5: switching region again after Back still lands on the paired map', async ({ page, productPage }) => {
+    const { switchTo, expectMap } = helpersFor(page, productPage);
+    const brisbane = { region: 'Brisbane', date: '2025120106' };
+    const ningaloo = { region: 'Ningaloo', date: '2025120104' };
+    await productPage.goto(urlOf(brisbane));
+
+    await switchTo('Ningaloo');
+    await expectMap(ningaloo);
+    await page.goBack();
+    await expectMap(brisbane);
+
+    await switchTo('Ningaloo');
+    await expectMap(ningaloo);
+    await switchTo('Brisbane');
+    await expectMap(brisbane);
+  });
+
+  test('TC-374-6: switching 4h SST sub-product in the same region keeps the map', async ({ page, productPage }) => {
+    const { switchTo, expectMap, urlWrites } = helpersFor(page, productPage);
+    const ningaloo = { region: 'Ningaloo', date: '2025120104' };
+    await productPage.goto(urlOf(ningaloo));
+    await expectMap(ningaloo);
+    await urlWrites(); // the router's own write on page load
+
+    await switchTo('Ningaloo', 'sst');
+    await expectMap(ningaloo, 'SST');
+    expect(new URL(productPage.url()).pathname).toBe(`${PRODUCT_PATH}/sst`);
+    expect(await urlWrites()).toEqual(['pushState Ningaloo 2025120104']);
+  });
+
+  for (const [region, date] of [
+    ['Brisbane', '2025120110'],
+    ['Ningaloo', '2025120112'],
+  ]) {
+    test(`TC-374-7: a date without an hour still lands on the map nearest the clock (#318), ${region} ${date}`, async ({
+      page,
+      productPage,
+    }) => {
+      const { expectMap } = helpersFor(page, productPage);
+      await productPage.goto(urlOf({ region, date: '20251201' }));
+
+      await expectMap({ region, date });
+    });
+  }
 });
