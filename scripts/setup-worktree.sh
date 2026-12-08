@@ -22,16 +22,11 @@ for arg in "$@"; do
 done
 
 echo "Setting up worktree config files..." >&2
-# Resolve the repository from this script so an explicit target also works from outside Git.
-SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd -P)
-COMMON_DIR=$(git -C "$SCRIPT_DIR" rev-parse --path-format=absolute --git-common-dir)
+# Everything is resolved from the target worktree, not from where this script lives, so a
+# copy kept outside the repo works too.
 TARGET_DIR=$(cd "${WORKTREE_ARG:-.}" && pwd -P)
 CURRENT_DIR=$(git -C "$TARGET_DIR" rev-parse --show-toplevel)
-TARGET_COMMON=$(git -C "$CURRENT_DIR" rev-parse --path-format=absolute --git-common-dir)
-if [ "$COMMON_DIR" != "$TARGET_COMMON" ]; then
-  echo "Target belongs to another repository: $TARGET_DIR" >&2
-  exit 1
-fi
+COMMON_DIR=$(git -C "$CURRENT_DIR" rev-parse --path-format=absolute --git-common-dir)
 if [ -n "$WORKTREE_ARG" ] && [ "$TARGET_DIR" != "$CURRENT_DIR" ]; then
   echo "Expected a worktree root: $TARGET_DIR" >&2
   exit 1
