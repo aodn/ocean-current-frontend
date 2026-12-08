@@ -49,7 +49,7 @@ export const productInfoList: ProductInfo[] = [
   },
   {
     id: 'swotGsla',
-    title: 'SWOT and GSLA',
+    title: 'SWOT and SSH',
     // TODO: No summary text until the client provides one; the popup still shows their full about content.
     summary: null,
     description: SwotGslaModalData,
