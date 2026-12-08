@@ -82,7 +82,7 @@ Product dates are local, not UTC. Use Day.js `.format(...)` (configured in `src/
 Linked worktrees live at `../ocean-current-frontend.worktrees/<type>/<branch-name>/`. If the current directory is one of these:
 
 - File edits affect only this branch — not the main worktree at `../ocean-current-frontend/`.
-- `scripts/setup-worktree.sh` (run by the Husky `post-checkout` hook and `postinstall`) copies `.env.local` and symlinks `.claude`, `.agents`, `CLAUDE.md`, and `AGENTS.md` from the main worktree. Run `yarn install` in a new worktree.
+- `scripts/setup-worktree.sh` (run by `postinstall`) copies `.env.local` and symlinks `.claude` and `.agents` from the main worktree, plus any extra paths listed in `.worktree-setup.local` (see `.worktree-setup.local.example`). Run `yarn install` in a new worktree.
 
 ## Development Workflow
 

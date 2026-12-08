@@ -1,0 +1,21 @@
+# Files and folders to set up in each new git worktree.
+# Copy this file to .worktree-setup.local in the main worktree and edit it.
+#
+# Format: <copy|link> <path>, one per line, path relative to the repo root.
+#   copy  each worktree gets its own copy (e.g. local config you may change per branch)
+#   link  symlink to the main worktree, shared by all worktrees (e.g. notes)
+# Paths missing from the main worktree, or tracked by git, are skipped.
+#
+# scripts/setup-worktree.sh always sets up .env.local (copy), .claude (link) and
+# .agents (link). Listing one of them here with the other method overrides it,
+# e.g. "copy .agents"; listing it with the same method changes nothing.
+
+# Built-in defaults (same method, so no change)
+copy .env.local
+link .claude
+link .agents
+
+# Extras
+link .notes
+link reviews
+copy playwright.local.config.ts

@@ -23,22 +23,22 @@ run `yarn install` inside the new worktree to install dependencies.
 
 ### Automatic setup
 
-A Husky `post-checkout` hook runs `scripts/setup-worktree.sh` automatically whenever a
-new worktree is created. It sets up files that are not tracked by git but are needed to
+Running `yarn install` in a new worktree also runs `scripts/setup-worktree.sh` (from the
+`postinstall` script). It sets up files that are not tracked by git but are needed to
 work:
 
 | File         | Method                     | Reason                                    |
 | ------------ | -------------------------- | ----------------------------------------- |
 | `.env.local` | Copied from main worktree  | Each worktree may need different env vars |
 | `.claude`    | Symlinked to main worktree | Shared Claude Code project settings       |
-| `CLAUDE.md`  | Symlinked to main worktree | Shared AI guidance                        |
+| `.agents`    | Symlinked to main worktree | Shared agent skills                       |
 
-The `postinstall` script also runs setup as a fallback, so files are guaranteed to be in
-place after `yarn install` regardless of hook timing.
+A git hook can't do this here: husky points `core.hooksPath` at `.husky/_`, which is
+generated per worktree, so a new worktree has no hooks until `yarn install` runs.
 
 ### Running setup manually
 
-If the hook didn't fire or you need to re-run:
+To re-run setup without `yarn install`:
 
 ```bash
 # From inside the worktree
@@ -52,34 +52,29 @@ scripts/setup-worktree.sh --force
 scripts/setup-worktree.sh /path/to/worktree --force
 ```
 
-### Extending the setup script
+### Adding your own files
 
-To automatically provision additional files or directories into new worktrees, edit
-`scripts/setup-worktree.sh`.
+To provision extra untracked files or folders into your worktrees, copy
+`.worktree-setup.local.example` to `.worktree-setup.local` in the main worktree and list
+one `<copy|link> <path>` per line:
 
-**Copy a file** (independent per worktree, e.g. local config):
-
-```sh
-src="$MAIN_REPO/.my-config"
-dst="$CURRENT_DIR/.my-config"
-if [ ! -e "$src" ]; then
-  echo "  skip: .my-config (not in main worktree)" >&2
-elif [ -e "$dst" ] || [ -L "$dst" ]; then
-  echo "  skip: .my-config (already exists)" >&2
-else
-  cp "$src" "$dst"
-  echo "  copied: .my-config" >&2
-fi
+```
+link .notes
+copy playwright.local.config.ts
 ```
 
-**Symlink a file or directory** (shared across worktrees, e.g. shared agent definitions):
+- `copy` gives each worktree its own copy, for local config you may change per branch.
+- `link` symlinks to the main worktree, so all worktrees share it.
 
-```sh
-# Add to the existing loop in the script:
-for item in ".claude" "CLAUDE.md" ".agents"; do
-  ...
-done
-```
+The file is gitignored (it matches `*.local`), so the list is personal. Paths that are
+missing from the main worktree, tracked by git, or outside the repo are skipped.
+
+You can also list the built-in items. Each path is set up only once, and the method in
+your file wins: `copy .agents` gives the worktree its own copy of `.agents` instead of a
+symlink, while `copy .env.local` and `link .claude` match the defaults and change nothing.
+
+To add a file for everyone, add a line to `DEFAULTS` in `scripts/setup-worktree.sh`
+instead.
 
 The script is idempotent — safe to run multiple times. The `--force` flag overrides the
 skip-if-exists check for all items.
