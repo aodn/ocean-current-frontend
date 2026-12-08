@@ -6,11 +6,11 @@ describe('getProductInfoByKey', () => {
     expect(getProductInfoByKey('notAProduct')).toBeNull();
   });
 
-  it('returns the SWOT and GSLA product info with a popup description but no summary', () => {
+  it('returns the SWOT and SSH product info with a popup description but no summary', () => {
     const info = getProductInfoByKey('swotGsla');
 
     expect(info).not.toBeNull();
-    expect(info?.title).toBe('SWOT and GSLA');
+    expect(info?.title).toBe('SWOT and SSH');
     // No summary text until the client provides one.
     expect(info?.summary).toBeNull();
     // The popup content (the client's about text) is still available.
@@ -19,11 +19,11 @@ describe('getProductInfoByKey', () => {
   });
 
   it.each(['swotGsla-ssh', 'swotGsla-mdt'])(
-    'falls back to the parent SWOT and GSLA info for the %s sub-product',
+    'falls back to the parent SWOT and SSH info for the %s sub-product',
     (childKey) => {
       const info = getProductInfoByKey('swotGsla', childKey);
 
-      expect(info?.title).toBe('SWOT and GSLA');
+      expect(info?.title).toBe('SWOT and SSH');
       expect(info?.summary).toBeNull();
       expect(info?.description?.()).not.toBeNull();
     },

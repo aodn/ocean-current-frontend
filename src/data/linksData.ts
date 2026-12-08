@@ -86,9 +86,8 @@ export const linksData: LinkItem[] = [
       {
         id: 'swotGsla',
         Icon: SwotIcon,
-        title: 'SWOT and GSLA',
-        description:
-          'Wide-swath altimetry data over gridded Adj SLA intervals with location of in situ instruments overlaid',
+        title: 'SWOT (experimental)',
+        description: 'Wide-swath satellite altimetry data over gridded sea surface height',
         url: buildLandingUrl('swotGsla'),
       },
     ],
