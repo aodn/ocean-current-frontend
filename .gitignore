@@ -28,8 +28,8 @@ dist-ssr
 *.sln
 *.sw?
 
-tmp/
-.notes/
+tmp
+.notes
 
 .pnp.*
 .yarn/*
@@ -52,8 +52,9 @@ tests/screenshots/
 
 # AI
 .claude
+.agents
 .specstory
 .cursorindexingignore
 
 # Local code reviews
-reviews/
+/reviews
