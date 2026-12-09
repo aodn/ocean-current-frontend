@@ -17,6 +17,7 @@ import { RegionScope } from '@/constants/region';
 import { sharedQueryConfig } from '@/configs/query';
 import { useRegionLatestDates } from '@/services/hooks';
 import { removeDuplicatesByKey } from '@/utils/array-utils';
+import { getRegionByRegionCode } from '@/utils/region-utils/region';
 import { useTidalCurrentPoint } from '@/pages/DataView/product-content/hooks/useTidalCurrentPoint';
 import { useArgoProductValidQueryParams } from '../useArgoProductValidQueryParams/useArgoProductValidQueryParams';
 import { generateDateRange } from './mockData';
@@ -124,8 +125,12 @@ const useDateList = ({ productId, mode = 'list' }: UseDateListOptions) => {
   const wmoId = metaData.selectedArgoParams.worldMeteorologicalOrgId;
   const { isTidalCurrentsPointSelected, selectedPoint } = useTidalCurrentPoint(productId);
   const isTidalCurrentsMapProduct = isTidalCurrents(productId) && !isTidalCurrentsPointSelected;
-  // A regional link can change before the product store catches up. Resolve its date against its own index.
-  const region = (isTidalCurrentsMapProduct && searchParams.get('region')) || regionCodeFromStore;
+  // The store copies the region from the URL one render late. Build the list for the URL's region,
+  // or a cached list of the previous region would rewrite the URL date (e.g. on browser Back).
+  // Tidal Currents map regions aren't in the shared region list, so their raw code is used.
+  const regionParam = searchParams.get('region');
+  const regionFromUrl = isTidalCurrentsMapProduct ? regionParam : getRegionByRegionCode(regionParam, productId)?.code;
+  const region = regionFromUrl || regionCodeFromStore;
 
   const dateFormat = getDateFormatByProductIdAndRegionScope(productId, regionScope);
 

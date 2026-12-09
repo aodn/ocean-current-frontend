@@ -135,8 +135,63 @@ describe('useDateListNavigation — Tidal Currents map date fallback', () => {
     const HOURLY_DATES: DateItem[] = [{ date: '2026111000' }, { date: '2026111500' }, { date: '2026112000' }];
     renderAtUrl('/product/four-hour-sst/sst?date=2026111400', HOURLY_DATES, 'fourHourSst-sst', DateFormat.HOUR);
 
-    await waitFor(() => expect(screen.getByTestId('url-date')).toHaveTextContent('2026111000'));
-    expect(resolvedCurrentDate).toBe('2026111000');
+    // The date has an hour, so the closest map wins (15th, 1 day away), not the latest past one
+    await waitFor(() => expect(screen.getByTestId('url-date')).toHaveTextContent('2026111500'));
+    expect(resolvedCurrentDate).toBe('2026111500');
+  });
+});
+
+describe('useDateListNavigation — 4h SST closest map', () => {
+  // West-coast maps (e.g. Ningaloo) are at 00/04/08/12/16/20h
+  const WEST_COAST_DATES: DateItem[] = ['00', '04', '08', '12', '16', '20'].map((hour) => ({
+    date: `20251201${hour}`,
+  }));
+  const getUrlDate = () => screen.getByTestId('url-date');
+
+  beforeEach(() => {
+    // 11am, so the wall-clock rule would pick the 12h map. Only the clock is fixed, so waitFor keeps working.
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(2025, 11, 8, 11, 0) });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('lands on the earlier west-coast map when switching from the east coast', async () => {
+    renderAtUrl(
+      '/product/four-hour-sst/sst-filled?region=Ningaloo&date=2025120106',
+      WEST_COAST_DATES,
+      'fourHourSst-sstFilled',
+      DateFormat.HOUR,
+    );
+
+    await waitFor(() => expect(getUrlDate()).toHaveTextContent('2025120104'));
+    expect(resolvedCurrentDate).toBe('2025120104');
+  });
+
+  it('lands on the later east-coast map when switching from the west coast', async () => {
+    const EAST_COAST_DATES: DateItem[] = ['02', '06', '10', '14', '18', '22'].map((hour) => ({
+      date: `20251201${hour}`,
+    }));
+    renderAtUrl(
+      '/product/four-hour-sst/sst-filled?region=Brisbane&date=2025120104',
+      EAST_COAST_DATES,
+      'fourHourSst-sstFilled',
+      DateFormat.HOUR,
+    );
+
+    await waitFor(() => expect(getUrlDate()).toHaveTextContent('2025120106'));
+  });
+
+  it('still uses the wall-clock hour when the date has no time (6-day SST → 4h SST)', async () => {
+    renderAtUrl(
+      '/product/four-hour-sst/sst-filled?region=Ningaloo&date=20251201',
+      WEST_COAST_DATES,
+      'fourHourSst-sstFilled',
+      DateFormat.HOUR,
+    );
+
+    await waitFor(() => expect(getUrlDate()).toHaveTextContent('2025120112'));
   });
 });
 

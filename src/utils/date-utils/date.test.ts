@@ -202,33 +202,96 @@ describe('date utils', () => {
         const dates = ['2024051900', '2024051904', '2024051908'];
         const target = dayjs('20240519', DateFormat.DAY); // DAY-format target (product transition)
         // nowHour = 5 → closest to hour 4 (diff 1) vs hour 8 (diff 3) vs hour 0 (diff 5)
-        expect(findNearestDateWithinWindow(dates, target, 20, DateFormat.HOUR, 5)).toBe('2024051904');
+        expect(findNearestDateWithinWindow(dates, target, 20, DateFormat.HOUR, { nowHour: 5 })).toBe('2024051904');
       });
 
       it('prefers earlier time on tie for wall-clock preference', () => {
         // nowHour = 6, candidates at 4 (diff 2) and 8 (diff 2) — prefer 4 (earlier)
         const dates = ['2024051904', '2024051908'];
         const target = dayjs('20240519', DateFormat.DAY);
-        expect(findNearestDateWithinWindow(dates, target, 20, DateFormat.HOUR, 6)).toBe('2024051904');
+        expect(findNearestDateWithinWindow(dates, target, 20, DateFormat.HOUR, { nowHour: 6 })).toBe('2024051904');
       });
 
       it('returns nearest past day when no data on target day', () => {
         const dates = ['2024051800', '2024051804'];
         const target = dayjs('20240519', DateFormat.DAY);
         // No data on May 19 — falls back to most recent past (May 18 04:00)
-        expect(findNearestDateWithinWindow(dates, target, 20, DateFormat.HOUR, 12)).toBe('2024051804');
+        expect(findNearestDateWithinWindow(dates, target, 20, DateFormat.HOUR, { nowHour: 12 })).toBe('2024051804');
       });
 
       it('returns future hourly entry when only future data within window', () => {
         const dates = ['2024052002'];
         const target = dayjs('20240519', DateFormat.DAY);
-        expect(findNearestDateWithinWindow(dates, target, 20, DateFormat.HOUR, 12)).toBe('2024052002');
+        expect(findNearestDateWithinWindow(dates, target, 20, DateFormat.HOUR, { nowHour: 12 })).toBe('2024052002');
       });
 
       it('returns null when no hourly data within window', () => {
         const dates = ['2024040100', '2024062000'];
         const target = dayjs('20240519', DateFormat.DAY);
-        expect(findNearestDateWithinWindow(dates, target, 20, DateFormat.HOUR, 12)).toBeNull();
+        expect(findNearestDateWithinWindow(dates, target, 20, DateFormat.HOUR, { nowHour: 12 })).toBeNull();
+      });
+    });
+
+    describe('HOUR format — target has a time', () => {
+      const days = ['20251130', '20251201', '20251202'];
+      // 4h SST maps: west coast (e.g. Ningaloo) at 00/04/08/12/16/20h, the others (e.g. Brisbane) at 02/06/10/14/18/22h
+      const westCoastDates = days.flatMap((day) => ['00', '04', '08', '12', '16', '20'].map((hour) => day + hour));
+      const eastCoastDates = days.flatMap((day) => ['02', '06', '10', '14', '18', '22'].map((hour) => day + hour));
+      const target = dayjs('2025120106', DateFormat.HOUR, true);
+      const nearest = (dates: string[], date: string, nowHour?: number) =>
+        findNearestDateWithinWindow(dates, dayjs(date, DateFormat.HOUR, true), 20, DateFormat.HOUR, {
+          nowHour,
+          hasTime: true,
+        });
+
+      it.each([0, 6, 11, 12, 23])('returns the closest map whatever nowHour is (%i)', (nowHour) => {
+        expect(nearest(westCoastDates, '2025120106', nowHour)).toBe('2025120104');
+      });
+
+      it.each([
+        ['2025120102', '2025120100'],
+        ['2025120106', '2025120104'],
+        ['2025120122', '2025120120'],
+      ])('switching east to west, %s lands on the earlier map %s', (from, to) => {
+        expect(nearest(westCoastDates, from)).toBe(to);
+      });
+
+      it.each([
+        ['2025120100', '2025120102'],
+        ['2025120104', '2025120106'],
+        ['2025120120', '2025120122'],
+        ['2025120200', '2025120202'],
+      ])('switching west to east, %s lands on the later map %s', (from, to) => {
+        expect(nearest(eastCoastDates, from)).toBe(to);
+      });
+
+      it.each(eastCoastDates.slice(1, -1))('returns to the same map after switching west and back (%s)', (start) => {
+        const west = nearest(westCoastDates, start)!;
+        expect(nearest(eastCoastDates, west)).toBe(start);
+      });
+
+      it('prefers the earlier map on a tie outside the 4-hour pairing', () => {
+        expect(nearest(['2025120103', '2025120109'], '2025120106')).toBe('2025120103');
+      });
+
+      it('returns the closest later map when it is nearer than the earlier one', () => {
+        const dates = ['2025120100', '2025120108'];
+        expect(findNearestDateWithinWindow(dates, target, 20, DateFormat.HOUR, { nowHour: 0, hasTime: true })).toBe(
+          '2025120108',
+        );
+      });
+
+      it('returns the nearest map across midnight', () => {
+        const dates = ['2025120116', '2025120200', '2025120204'];
+        const lateTarget = dayjs('2025120122', DateFormat.HOUR, true);
+        expect(
+          findNearestDateWithinWindow(dates, lateTarget, 20, DateFormat.HOUR, { nowHour: 16, hasTime: true }),
+        ).toBe('2025120200');
+      });
+
+      it('returns null when no map is within the window', () => {
+        const dates = ['2025100100', '2026020100'];
+        expect(findNearestDateWithinWindow(dates, target, 20, DateFormat.HOUR, { hasTime: true })).toBeNull();
       });
     });
   });
