@@ -63,7 +63,8 @@ setup_item() {
   method=$1
   item=${2%/}
 
-  # Only plain relative paths inside the repo: --force runs rm -rf on the target
+  # Only plain relative paths, so the target stays inside the worktree (--force runs
+  # rm -rf on it). Symlinks in the main checkout's source path are followed on purpose.
   case "/$item/" in
     *//* | */./* | */../* | */.git/*)
       echo "  skip: '$2' (must be a relative path inside the repo)" >&2

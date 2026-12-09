@@ -67,7 +67,8 @@ copy playwright.local.config.ts
 - `link` symlinks to the main worktree, so all worktrees share it.
 
 The file is gitignored (it matches `*.local`), so the list is personal. Paths that are
-missing from the main worktree, tracked by git, or outside the repo are skipped.
+missing from the main worktree, tracked by git, absolute, or contain `..` are skipped.
+A symlink in the main worktree is followed, so `copy` copies what it points to.
 
 You can also list the built-in items. Each path is set up only once, and the method in
 your file wins: `copy .agents` gives the worktree its own copy of `.agents` instead of a
