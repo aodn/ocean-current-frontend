@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
-import { useLocation, useSearchParams } from 'react-router';
+import { useSearchParams } from 'react-router';
 import dayjs, { Dayjs } from 'dayjs';
 import { DateFormat, DateItem } from '@/types/date';
 import { ProductID, isTidalCurrents } from '@/types/product';
@@ -19,6 +19,13 @@ const isTidalMap = (productId: ProductID | undefined, format: DateFormat) =>
 
 const isTidalStation = (productId: ProductID | undefined, format: DateFormat) =>
   !!productId && isTidalCurrents(productId) && format === DateFormat.MONTH;
+
+/** The product the URL names. It changes one render before the product store's `productId` does. */
+const useUrlProductId = (): ProductID | undefined => {
+  const urlType = useUrlType();
+  const { mainProduct, subProduct } = useProductIdFromUrl(urlType) || {};
+  return subProduct || mainProduct;
+};
 
 interface UseDateListNavigationProps {
   dateFormat: DateFormat;
@@ -140,9 +147,8 @@ const parseDateParamForList = (
     }
 
     // Legacy path: products without a search config.
-    // For sub-day target formats (hourly, or second-precision like SWOT GSLA SSH),
-    // try the first entry on the exact target day.
-    if (!isDateParamInTargetFormat && (isHourlyFormat(dateFormat) || dateFormat === DateFormat.SECOND)) {
+    // For hourly target formats, try the first entry on the exact target day.
+    if (!isDateParamInTargetFormat && isHourlyFormat(dateFormat)) {
       const dayStr = date.format(DateFormat.DAY);
       const firstHourlyDate = findFirstDateTimeForSelectedDay(dates, dayStr, dateFormat);
       if (firstHourlyDate) {
@@ -222,10 +228,11 @@ export const useDateListNavigation = ({
   isDateListLoading = false,
 }: UseDateListNavigationProps) => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { pathname } = useLocation();
-  // The URL changes before the product store does. When switching to Tidal Currents, the list
-  // still belongs to the previous product, so its dates must not be written to the new URL.
-  const isSwitchingToTidal = pathname.includes('/tidal-currents/') && !!productId && !isTidalCurrents(productId);
+  // The URL changes before the product store does. While they differ, the list and format still
+  // belong to the previous product, so a date resolved from them must not be written to the new
+  // URL (e.g. 6-day SST would cut SWOT's 20260427190801 to 20260427, see #558).
+  const urlProductId = useUrlProductId();
+  const isSwitchingProduct = !!productId && !!urlProductId && urlProductId !== productId;
   // The `availableDates` array must be sorted by the backend API to ensure correct functionality.
   // A runtime assertion is added to verify this requirement during development and testing.
   if (process.env.NODE_ENV !== 'production') {
@@ -287,7 +294,7 @@ export const useDateListNavigation = ({
       // until the real list has loaded so we never persist a synthetic fallback date.
       // Side effect: every product that loads without a ?date= param will trigger a
       // setSearchParams call once the list resolves, making the URL canonical.
-      const shouldSyncDefaultToUrl = !isDateListLoading && !isSwitchingToTidal && !!defaultDate;
+      const shouldSyncDefaultToUrl = !isDateListLoading && !isSwitchingProduct && !!defaultDate;
       return {
         currentDate: defaultDate ? dayjs(defaultDate, dateFormat) : dayjs(),
         resolvedDateParam: (shouldSyncDefaultToUrl ? defaultDate : null) as string | null,
@@ -304,7 +311,7 @@ export const useDateListNavigation = ({
     if (result.date && result.date.isValid()) {
       return {
         currentDate: result.date,
-        resolvedDateParam: isDateListLoading ? null : result.resolvedDateParam,
+        resolvedDateParam: isDateListLoading || isSwitchingProduct ? null : result.resolvedDateParam,
       };
     }
 
@@ -312,7 +319,7 @@ export const useDateListNavigation = ({
       currentDate: dates.length > 0 ? dayjs(dates[0], dateFormat) : dayjs(),
       resolvedDateParam: null as string | null,
     };
-  }, [initialDate, searchParams, dates, dateFormat, productId, isDateListLoading, isSwitchingToTidal, argoProfiles]);
+  }, [initialDate, searchParams, dates, dateFormat, productId, isDateListLoading, isSwitchingProduct, argoProfiles]);
 
   // Sync the resolved date to the URL after render to avoid setState-during-render warnings
   const resolvedDateRef = useRef<string | null>(null);
@@ -631,9 +638,7 @@ export const useDateNavigation = ({
 
   // The URL changes before the product store does, so the range can still belong to the previous
   // product. Only correct the URL date when the range is for the product in the URL.
-  const urlType = useUrlType();
-  const { mainProduct, subProduct } = useProductIdFromUrl(urlType) || {};
-  const urlProductId: ProductID | undefined = subProduct || mainProduct;
+  const urlProductId = useUrlProductId();
   const rangeNav = useDateRangeNavigation({
     dateFormat,
     dateRange: dateRange || { startDate: new Date(), endDate: new Date() },

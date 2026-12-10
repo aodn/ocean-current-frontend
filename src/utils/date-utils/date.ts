@@ -84,6 +84,8 @@ interface FindNearestDateOptions {
  * - Hourly products with a day-only target (e.g. switching from 6-day SST to 4h SST): among
  *   candidates on the target's day, the map whose hour is closest to the current wall-clock
  *   hour, the earlier one on a tie.
+ * - Second-precision products (SWOT passes): the pass closest in time on the target's day, or,
+ *   when that day has none, the closest pass in the window. The earlier one on a tie.
  * - Otherwise, dates at or before the target are preferred over future dates.
  *
  * @param dates      Sorted array of date strings in the given dateFormat
@@ -115,6 +117,16 @@ const findNearestDateWithinWindow = (
   });
 
   if (candidates.length === 0) return null;
+
+  // SWOT passes are irregular and differ per region, so a region switch rarely finds the same
+  // pass. Stay on the target's day when it has a pass, so a late Au pass lands on the same day's
+  // Tas pass rather than a closer one the next morning. A day-only target is midnight, so it
+  // lands on the day's first pass.
+  if (dateFormat === DateFormat.SECOND) {
+    const targetDay = targetDate.format(DateFormat.DAY);
+    const sameDay = candidates.filter((str) => dayjs(str, dateFormat, true).format(DateFormat.DAY) === targetDay);
+    return findClosestDate(sameDay.length ? sameDay : candidates, targetDate, dateFormat) ?? null;
+  }
 
   // The target names a map time, so land on the map closest to it. 4h SST maps of west-coast
   // regions are at 00/04/08…h and the others at 02/06/10…h, so every switch between them is a
