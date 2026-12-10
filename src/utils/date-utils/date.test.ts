@@ -294,5 +294,56 @@ describe('date utils', () => {
         expect(findNearestDateWithinWindow(dates, target, 20, DateFormat.HOUR, { hasTime: true })).toBeNull();
       });
     });
+
+    describe('SECOND format (SWOT passes)', () => {
+      // Real SWOT SSH passes from edge: Tas has about one a day, Au several
+      const TAS_PASSES = ['20260425055909', '20260426055940', '20260427060011', '20260427190801'];
+      const AU_PASSES_26_APR = [
+        '20260426041646',
+        '20260426055940',
+        '20260426074233',
+        '20260426092527',
+        '20260426172436',
+        '20260426190730',
+        '20260426205024',
+        '20260426223317',
+      ];
+      const nearest = (dates: string[], date: string, format = DateFormat.SECOND) =>
+        findNearestDateWithinWindow(dates, dayjs(date, format, true), 20, DateFormat.SECOND);
+
+      it('stays on the same day rather than taking a closer pass the next day (#558)', () => {
+        // 26 Apr 05:59 is 14h50m earlier, 27 Apr 06:00 only 9h10m later
+        expect(nearest(TAS_PASSES, '20260426205024')).toBe('20260426055940');
+      });
+
+      it('takes a later pass on the same day rather than the previous day', () => {
+        expect(nearest(TAS_PASSES, '20260426041646')).toBe('20260426055940');
+      });
+
+      it('takes the closest of several passes on the target day', () => {
+        expect(nearest(AU_PASSES_26_APR, '20260426180000')).toBe('20260426172436');
+        expect(nearest(AU_PASSES_26_APR, '20260426200000')).toBe('20260426205024');
+      });
+
+      it('takes the earlier pass on a tie', () => {
+        expect(nearest(['20260426100000', '20260426140000'], '20260426120000')).toBe('20260426100000');
+      });
+
+      it("lands on the day's first pass when the target has no time", () => {
+        expect(nearest(AU_PASSES_26_APR, '20260426', DateFormat.DAY)).toBe('20260426041646');
+        expect(nearest(TAS_PASSES, '20260426', DateFormat.DAY)).toBe('20260426055940');
+      });
+
+      it('takes the closest pass in either direction when the target day has none', () => {
+        const passes = ['20260420204717', '20260425055909'];
+        expect(nearest(passes, '20260423120000')).toBe('20260425055909');
+        expect(nearest(passes, '20260422120000')).toBe('20260420204717');
+      });
+
+      it('returns null when no pass is within the window', () => {
+        expect(nearest(TAS_PASSES, '20260601120000')).toBeNull();
+        expect(nearest(TAS_PASSES, '20260301120000')).toBeNull();
+      });
+    });
   });
 });

@@ -1,4 +1,6 @@
+import type { Page } from '@playwright/test';
 import { test, expect } from '../../fixtures/base-test';
+import type { ProductPage } from '../../pages/ProductPage';
 import { PRODUCT_FILE_REGEX } from '../../utils/constants/regex-patterns';
 
 test.describe('SWOT GSLA', () => {
@@ -109,5 +111,179 @@ test.describe('SWOT GSLA', () => {
       sshHits.every((h) => h.status === 200),
       'transition image 200',
     ).toBeTruthy();
+  });
+});
+
+test.describe('SWOT SSH region switch (#558)', () => {
+  // Real passes from edge, 20–29 Apr 2026. Au has several a day, Tas about one; every Tas pass is also in Au.
+  const passesByRegion: Record<string, string[]> = {
+    Au: [
+      '20260420055634',
+      '20260420204717',
+      '20260421190455',
+      '20260421204748',
+      '20260425041615',
+      '20260425055909',
+      '20260425204953',
+      '20260426041646',
+      '20260426055940',
+      '20260426074233',
+      '20260426172436',
+      '20260426205024',
+      '20260426223317',
+      '20260427041717',
+      '20260427060011',
+      '20260427190801',
+      '20260428060042',
+    ],
+    Tas: [
+      '20260420204717',
+      '20260421190455',
+      '20260421204748',
+      '20260425055909',
+      '20260426055940',
+      '20260427060011',
+      '20260427190801',
+      '20260428060042',
+    ],
+  };
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  type Pass = { region: string; date: string };
+
+  // As the date picker shows it, e.g. 20260426055940 → 26 Apr 2026 05:59
+  const toDisplayDate = (date: string) =>
+    `${date.slice(6, 8)} ${MONTHS[Number(date.slice(4, 6)) - 1]} ${date.slice(0, 4)} ${date.slice(8, 10)}:${date.slice(10, 12)}`;
+
+  const urlOf = ({ region, date }: Pass) => `/product/swot-gsla/ssh?region=${region}&date=${date}`;
+
+  test.beforeEach(async ({ page }) => {
+    await page.route('**/metadata/image-list/swotGsla-ssh?*', (route) => {
+      const region = new URL(route.request().url()).searchParams.get('region') ?? '';
+      const files = (passesByRegion[region] ?? []).map((date) => ({ name: `${date}.gif` }));
+      return route.fulfill({ json: [{ productId: 'swotGsla-ssh', region, path: `/DR_SWOT/SSH/${region}`, files }] });
+    });
+    await page.route('**/resource/**.gif', (route) =>
+      route.fulfill({
+        contentType: 'image/gif',
+        body: Buffer.from('R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==', 'base64'),
+      }),
+    );
+    await page.route('**/DR_SWOT/TAGS/**.txt', (route) => route.fulfill({ contentType: 'text/plain', body: '' }));
+    // Record every URL write, to check that nothing rewrites the date after Back
+    await page.addInitScript(() => {
+      const writes: string[] = [];
+      (window as unknown as { urlWrites: string[] }).urlWrites = writes;
+      for (const method of ['pushState', 'replaceState'] as const) {
+        const original = history[method].bind(history);
+        history[method] = (data, unused, url) => {
+          const params = new URL(url ?? location.href, location.href).searchParams;
+          writes.push(`${method} ${params.get('region')} ${params.get('date')}`);
+          return original(data, unused, url);
+        };
+      }
+    });
+  });
+
+  const helpersFor = (page: Page, productPage: ProductPage) => {
+    const currentPass = () => ({
+      region: productPage.getSearchParamFromURL('region') ?? '',
+      date: productPage.getSearchParamFromURL('date') ?? '',
+    });
+    return {
+      urlWrites: () => page.evaluate(() => (window as unknown as { urlWrites: string[] }).urlWrites.splice(0)),
+      // A client-side push, as a minimap region click does, so the date lists stay cached
+      switchTo: (region: string) =>
+        page.evaluate(
+          (url) => {
+            window.history.pushState(null, '', url);
+            window.dispatchEvent(new PopStateEvent('popstate'));
+          },
+          urlOf({ region, date: currentPass().date }),
+        ),
+      expectPass: async ({ region, date }: Pass) => {
+        await expect.poll(() => `${currentPass().region} ${currentPass().date}`).toBe(`${region} ${date}`);
+        await expect(productPage.selectedDate).toHaveText(toDisplayDate(date));
+        await expect(page.locator(`img[src*="/DR_SWOT/SSH/${region}/${date}.gif"]`).first()).toBeAttached();
+        await expect(productPage.productNotAvailableError).not.toBeVisible();
+      },
+    };
+  };
+
+  for (const [from, to] of [
+    // The same day's pass, not the closer one the next morning
+    [
+      { region: 'Au', date: '20260426205024' },
+      { region: 'Tas', date: '20260426055940' },
+    ],
+    // The same day's later pass, not the one the day before
+    [
+      { region: 'Au', date: '20260426041646' },
+      { region: 'Tas', date: '20260426055940' },
+    ],
+  ]) {
+    test(`TC-558-1: Au ${from.date} → Tas lands on ${to.date}`, async ({ page, productPage }) => {
+      const { switchTo, expectPass } = helpersFor(page, productPage);
+      await productPage.goto(urlOf(from));
+      await expectPass(from);
+
+      await switchTo(to.region);
+      await expectPass(to);
+    });
+  }
+
+  test('TC-558-2: switching Tas → Au keeps the pass, as every Tas pass is in Au', async ({ page, productPage }) => {
+    const { switchTo, expectPass } = helpersFor(page, productPage);
+    const tas = { region: 'Tas', date: '20260426055940' };
+    await productPage.goto(urlOf(tas));
+    await expectPass(tas);
+
+    await switchTo('Au');
+    await expectPass({ region: 'Au', date: tas.date });
+    await switchTo('Tas');
+    await expectPass(tas);
+  });
+
+  test('TC-558-3: Back returns to the Au pass without rewriting the URL', async ({ page, productPage }) => {
+    const { switchTo, expectPass, urlWrites } = helpersFor(page, productPage);
+    const au = { region: 'Au', date: '20260426205024' };
+    const tas = { region: 'Tas', date: '20260426055940' };
+    await productPage.goto(urlOf(au));
+    await expectPass(au);
+    await urlWrites(); // the router's own write on page load
+
+    await switchTo('Tas');
+    await expectPass(tas);
+    // The resolved date replaces the pushed entry, so one Back returns to Au
+    expect(await urlWrites()).toEqual([`pushState Tas ${au.date}`, `replaceState Tas ${tas.date}`]);
+
+    await page.goBack();
+    await expectPass(au);
+    await page.waitForTimeout(1000); // give a stale date list the chance to rewrite the date
+    await expectPass(au);
+    expect(await urlWrites()).toEqual([]);
+  });
+
+  test("TC-558-4: switching from 6-day SST keeps SWOT's landing pass, and Back returns to 6-day SST", async ({
+    page,
+    productPage,
+  }) => {
+    const { expectPass, urlWrites } = helpersFor(page, productPage);
+    await productPage.goto('/product/six-day-sst/sst?region=Au&date=20260426');
+    await expect(productPage.selectedDate).toHaveText('26 Apr 2026');
+    await urlWrites();
+
+    await productPage.switchProductViaDropdown('SWOT (experimental)');
+    // The landing pass, not cut to 20260427 by 6-day SST's date list and then moved to that day's first pass
+    await expectPass({ region: 'Au', date: '20260427190801' });
+    await page.waitForTimeout(1000);
+    expect(await urlWrites()).toEqual(['pushState Au 20260427190801']);
+
+    await page.goBack();
+    await expect.poll(() => new URL(page.url()).pathname).toBe('/product/six-day-sst/sst');
+    await expect(productPage.selectedDate).toHaveText('26 Apr 2026');
+    await page.waitForTimeout(1000);
+    expect(productPage.getSearchParamFromURL('date')).toBe('20260426');
+    expect(await urlWrites()).toEqual([]);
   });
 });
