@@ -264,7 +264,7 @@ test.describe('SWOT SSH region switch (#558)', () => {
     expect(await urlWrites()).toEqual([]);
   });
 
-  test("TC-558-4: switching from 6-day SST keeps SWOT's landing pass, and Back returns to 6-day SST", async ({
+  test('TC-558-4: switching from 6-day SST carries its date to the first pass of that day, and Back returns', async ({
     page,
     productPage,
   }) => {
@@ -274,10 +274,11 @@ test.describe('SWOT SSH region switch (#558)', () => {
     await urlWrites();
 
     await productPage.switchProductViaDropdown('SWOT (experimental)');
-    // The landing pass, not cut to 20260427 by 6-day SST's date list and then moved to that day's first pass
-    await expectPass({ region: 'Au', date: '20260427190801' });
+    // 26 Apr, not SWOT's landing pass on 27 Apr, and not cut to a day by 6-day SST's date list
+    await expectPass({ region: 'Au', date: '20260426041646' });
     await page.waitForTimeout(1000);
-    expect(await urlWrites()).toEqual(['pushState Au 20260427190801']);
+    // The resolved pass replaces the pushed entry, so one Back returns to 6-day SST
+    expect(await urlWrites()).toEqual(['pushState Au 20260426000000', 'replaceState Au 20260426041646']);
 
     await page.goBack();
     await expect.poll(() => new URL(page.url()).pathname).toBe('/product/six-day-sst/sst');

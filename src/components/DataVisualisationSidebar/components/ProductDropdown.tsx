@@ -76,10 +76,12 @@ const ProductDropdown: React.FC<ProductDropdownProps> = ({ mainProductKey }) => 
       // path must stay relative (unlike PRODUCT_LANDING.path, which may point to /map for
       // other entry points such as the navbar or the /map sidebar).
       const targetPath = getProductPathWithSubProduct(id);
-      const { query: landingQuery, resetDate, noDate } = PRODUCT_LANDING[id];
+      const { query: landingQuery, resetDate, noDate, carryDate } = PRODUCT_LANDING[id];
+      const isCarryingDate = !!carryDate && !!getQueryParamsByKey('date');
 
-      // If the landing config has a hardcoded date or no date, skip date-carry logic
-      if (landingQuery?.date || noDate) {
+      // If the landing config has a hardcoded date or no date, skip date-carry logic. A product with
+      // carryDate uses its landing date only when the current page has no date to carry.
+      if ((landingQuery?.date && !isCarryingDate) || noDate) {
         const queryToUpdate: QueryParams = {
           region: landingQuery?.region ?? null,
           date: landingQuery?.date ?? null,

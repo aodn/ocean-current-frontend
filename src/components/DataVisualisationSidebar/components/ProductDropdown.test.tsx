@@ -188,3 +188,62 @@ describe('switching from a page with no date', () => {
     expect(new URLSearchParams(router.state.location.search).get('date')).toBeNull();
   });
 });
+
+describe('switching to SWOT', () => {
+  const renderAndSwitch = async (url: string, mainProductKey: RootProductID) => {
+    const user = userEvent.setup();
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const fetchQuery = vi.spyOn(queryClient, 'fetchQuery');
+    const router = createMemoryRouter(productLayoutRoutes(mainProductKey), { initialEntries: [url] });
+    render(
+      <QueryClientProvider client={queryClient}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>,
+    );
+
+    await user.click(screen.getByTestId('product-dropdown-toggle'));
+    await user.click(screen.getByRole('menuitem', { name: 'SWOT (experimental)' }));
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/product/swot-gsla/ssh'));
+    return { params: new URLSearchParams(router.state.location.search), fetchQuery };
+  };
+
+  afterEach(() => {
+    resetDateStore();
+  });
+
+  it.each([
+    ['6-day SST', 'sixDaySst-sst', 'sixDaySst', '/product/six-day-sst/sst?region=SE&date=20260426', '20260426000000'],
+    [
+      '4h SST',
+      'fourHourSst-sst',
+      'fourHourSst',
+      '/product/four-hour-sst/sst?region=SE&date=2026042614',
+      '20260426140000',
+    ],
+  ] as const)(
+    'carries the %s date, so the date list lands on the nearest pass',
+    async (_, productId, mainProductKey, url, expected) => {
+      setProductId(productId);
+      setRegionCode('SE');
+      const date = new URLSearchParams(url.split('?')[1]).get('date')!;
+      setDate(dayjs(date, date.length === 8 ? DateFormat.DAY : DateFormat.HOUR));
+
+      const { params, fetchQuery } = await renderAndSwitch(url, mainProductKey);
+
+      expect(params.get('date')).toBe(expected);
+      expect(params.get('region')).toBe('Au');
+      expect(fetchQuery).not.toHaveBeenCalled();
+    },
+  );
+
+  it('lands on the landing pass from a page with no date', async () => {
+    setProductId('tidalCurrents-spd');
+    setRegionCode('Aust');
+    resetDateStore();
+
+    const { params } = await renderAndSwitch('/product/tidal-currents/speed?region=Aust', 'tidalCurrents');
+
+    expect(params.get('date')).toBe('20260427190801');
+    expect(params.get('region')).toBe('Au');
+  });
+});
