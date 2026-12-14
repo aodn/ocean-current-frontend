@@ -668,5 +668,6 @@ export const NEAREST_DATE_SEARCH_CONFIG: Partial<Record<ProductID, NearestDateSe
   // Monthly means — ±1 month (windowSize interpreted as months for MONTH format)
   'monthlyMeans-30day': { windowSize: 1 },
   // SWOT SSH — ±20 days. Satellite passes are irregular and differ per region; the largest gap is 17 days.
+  // findNearestDateWithinWindow prioritises same-day passes for DateFormat.SECOND.
   'swotGsla-ssh': { windowSize: 20 },
 };

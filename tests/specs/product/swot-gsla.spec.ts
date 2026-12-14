@@ -264,6 +264,35 @@ test.describe('SWOT SSH region switch (#558)', () => {
     expect(await urlWrites()).toEqual([]);
   });
 
+  test('TC-558-5: an empty SWOT list keeps the requested pass', async ({ page, productPage }) => {
+    // Keep the request inside the search window of any dates generated relative to today.
+    await page.clock.setFixedTime(new Date(2026, 3, 27, 12));
+    await page.route('**/metadata/image-list/swotGsla-ssh?*', (route) => route.fulfill({ json: [] }));
+    await page.route('**/DR_SWOT/SSH/Tas/*.gif', (route) => route.fulfill({ status: 404 }));
+
+    await productPage.goto(urlOf({ region: 'Tas', date: '20260426205024' }));
+    await expect(productPage.selectedDate).toHaveText('26 Apr 2026 20:50');
+    await expect(productPage.productNotAvailableError).toBeVisible();
+    expect(productPage.getSearchParamFromURL('date')).toBe('20260426205024');
+  });
+
+  test('TC-558-6: a carried date outside the SWOT window stays unavailable', async ({ page, productPage }) => {
+    await page.route('**/metadata/image-list/sixDaySst-sst?*', (route) =>
+      route.fulfill({
+        json: [{ productId: 'sixDaySst-sst', region: 'Au', path: '/SST/Au', files: [{ name: '20220101.gif' }] }],
+      }),
+    );
+    await page.route('**/DR_SWOT/SSH/Au/20220101000000.gif', (route) => route.fulfill({ status: 404 }));
+
+    await productPage.goto('/product/six-day-sst/sst?region=Au&date=20220101');
+    await expect(productPage.selectedDate).toHaveText('01 Jan 2022');
+    await productPage.switchProductViaDropdown('SWOT (experimental)');
+
+    await expect(productPage.selectedDate).toHaveText('01 Jan 2022 00:00');
+    await expect(productPage.productNotAvailableError).toBeVisible();
+    expect(productPage.getSearchParamFromURL('date')).toBe('20220101000000');
+  });
+
   test('TC-558-4: switching from 6-day SST carries its date to the first pass of that day, and Back returns', async ({
     page,
     productPage,

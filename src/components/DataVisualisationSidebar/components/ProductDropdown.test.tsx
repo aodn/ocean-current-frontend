@@ -236,6 +236,20 @@ describe('switching to SWOT', () => {
     },
   );
 
+  it('uses the SWOT landing pass for Current Meters All time', async () => {
+    setProductId('currentMeters-mooredInstrumentArray');
+    setRegionCode('01_Aust');
+    setDate(dayjs('20220101', DateFormat.DAY));
+
+    const { params } = await renderAndSwitch(
+      '/product/current-meters/moored-instrument-array?region=01_Aust&date=0000',
+      'currentMeters',
+    );
+
+    expect(params.get('date')).toBe('20260427190801');
+    expect(params.get('region')).toBe('Au');
+  });
+
   it('lands on the landing pass from a page with no date', async () => {
     setProductId('tidalCurrents-spd');
     setRegionCode('Aust');

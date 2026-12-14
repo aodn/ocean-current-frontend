@@ -77,7 +77,9 @@ const ProductDropdown: React.FC<ProductDropdownProps> = ({ mainProductKey }) => 
       // other entry points such as the navbar or the /map sidebar).
       const targetPath = getProductPathWithSubProduct(id);
       const { query: landingQuery, resetDate, noDate, carryDate } = PRODUCT_LANDING[id];
-      const isCarryingDate = !!carryDate && !!getQueryParamsByKey('date');
+      const dateParam = getQueryParamsByKey('date');
+      // Current Meters uses 0000 for "All time", so there is no selected date to carry.
+      const isCarryingDate = !!carryDate && !!dateParam && dateParam !== '0000';
 
       // If the landing config has a hardcoded date or no date, skip date-carry logic. A product with
       // carryDate uses its landing date only when the current page has no date to carry.
@@ -130,7 +132,7 @@ const ProductDropdown: React.FC<ProductDropdownProps> = ({ mainProductKey }) => 
       // No hardcoded date — carry/convert the current date (SST family, etc.). Carry it only when
       // the URL has one: on a page with no date (e.g. the national Tidal map) the store still holds
       // its starting date, which the user never chose. The next product then opens on its latest date.
-      const convertedDate = getQueryParamsByKey('date') ? convertDateToTargetFormat(id) : null;
+      const convertedDate = dateParam ? convertDateToTargetFormat(id) : null;
 
       let queryToUpdate: QueryParams = {
         date: convertedDate,

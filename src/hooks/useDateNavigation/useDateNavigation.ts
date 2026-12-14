@@ -647,8 +647,10 @@ export const useDateNavigation = ({
   });
 
   const isTidal = isTidalMap(productId, dateFormat) || isTidalStation(productId, dateFormat);
+  // Keep the requested date when the indexed list is empty instead of using the default range ending today.
+  const useListWhenEmpty = isTidal || productId === 'swotGsla-ssh';
   const navigationMode: NavigationMode =
-    (availableDates.length > 0 || isTidal) && !dateRange ? 'dateList' : 'dateRange';
+    (availableDates.length > 0 || useListWhenEmpty) && !dateRange ? 'dateList' : 'dateRange';
 
   return useMemo(() => {
     return {
