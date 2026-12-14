@@ -17,6 +17,7 @@ import { RegionScope } from '@/constants/region';
 import useDateStore from '@/stores/date-store/dateStore';
 import { DateFormat } from '@/types/date';
 import { PRODUCT_LANDING, SidebarProductID } from '@/configs/products/landing';
+import { isCurrentYearOptionId } from '@/data/current-meter/sidebarOptions';
 import { ProductDropdownProps } from '../types';
 
 // Some products, such as Argo, have a single latest date that isn't tied to a region
@@ -78,8 +79,8 @@ const ProductDropdown: React.FC<ProductDropdownProps> = ({ mainProductKey }) => 
       const targetPath = getProductPathWithSubProduct(id);
       const { query: landingQuery, resetDate, noDate, carryDate } = PRODUCT_LANDING[id];
       const dateParam = getQueryParamsByKey('date');
-      // Current Meters uses 0000 for "All time", so there is no selected date to carry.
-      const isCarryingDate = !!carryDate && !!dateParam && dateParam !== '0000';
+      // Current Meters' "All time" (0000) and year options are filters, not dates, so there is nothing to carry.
+      const isCarryingDate = !!carryDate && !!dateParam && !isCurrentYearOptionId(dateParam);
 
       // If the landing config has a hardcoded date or no date, skip date-carry logic. A product with
       // carryDate uses its landing date only when the current page has no date to carry.

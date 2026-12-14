@@ -236,13 +236,18 @@ describe('switching to SWOT', () => {
     },
   );
 
-  it('uses the SWOT landing pass for Current Meters All time', async () => {
+  // Even 2024, which SWOT covers, is a filter rather than a date the user picked
+  it.each([
+    ['All time', '0000', '20220101'],
+    ['the 2007 filter', '2007', '20070101'],
+    ['the 2024 filter', '2024', '20240101'],
+  ])('uses the SWOT landing pass for Current Meters %s', async (_, dateParam, storeDate) => {
     setProductId('currentMeters-mooredInstrumentArray');
     setRegionCode('01_Aust');
-    setDate(dayjs('20220101', DateFormat.DAY));
+    setDate(dayjs(storeDate, DateFormat.DAY));
 
     const { params } = await renderAndSwitch(
-      '/product/current-meters/moored-instrument-array?region=01_Aust&date=0000',
+      `/product/current-meters/moored-instrument-array?region=01_Aust&date=${dateParam}`,
       'currentMeters',
     );
 
