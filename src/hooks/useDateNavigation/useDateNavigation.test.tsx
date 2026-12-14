@@ -108,7 +108,7 @@ describe('useDateListNavigation — Tidal Currents map date fallback', () => {
 
   it('keeps the requested date when it exists in the index', async () => {
     renderAtUrl(
-      '/product/tidal-currents/sl?region=Darwin&date=202611200100',
+      '/product/tidal-currents/sea-level?region=Darwin&date=202611200100',
       TIDAL_DATES,
       'tidalCurrents-sl',
       DateFormat.MINUTE,
@@ -195,6 +195,45 @@ describe('useDateListNavigation — 4h SST closest map', () => {
   });
 });
 
+describe('useDateListNavigation — SWOT SSH closest pass (#558)', () => {
+  // Real Tas passes from edge
+  const TAS_PASSES: DateItem[] = ['20260425055909', '20260426055940', '20260427060011', '20260427190801'].map(
+    (date) => ({ date }),
+  );
+  const getUrlDate = () => screen.getByTestId('url-date');
+
+  it('lands on the same-day pass when switching region from Au', async () => {
+    renderAtUrl('/product/swot-gsla/ssh?region=Tas&date=20260426205024', TAS_PASSES, 'swotGsla-ssh', DateFormat.SECOND);
+
+    await waitFor(() => expect(getUrlDate()).toHaveTextContent('20260426055940'));
+    expect(resolvedCurrentDate).toBe('20260426055940');
+  });
+
+  it('keeps a date that is in the list', async () => {
+    renderAtUrl('/product/swot-gsla/ssh?region=Tas&date=20260427190801', TAS_PASSES, 'swotGsla-ssh', DateFormat.SECOND);
+
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(getUrlDate()).toHaveTextContent('20260427190801');
+    expect(resolvedCurrentDate).toBe('20260427190801');
+  });
+
+  it("lands on the day's first pass when the date has no time", async () => {
+    renderAtUrl('/product/swot-gsla/ssh?region=Tas&date=20260426', TAS_PASSES, 'swotGsla-ssh', DateFormat.SECOND);
+
+    await waitFor(() => expect(getUrlDate()).toHaveTextContent('20260426055940'));
+    expect(resolvedCurrentDate).toBe('20260426055940');
+  });
+
+  it("does not cut the date to the previous product's format while switching from 6-day SST", async () => {
+    // The dropdown has pushed the SWOT URL, but the product store still says 6-day SST
+    const SST_DAYS: DateItem[] = ['20260425', '20260426', '20260427'].map((date) => ({ date }));
+    renderAtUrl('/product/swot-gsla/ssh?region=Au&date=20260427190801', SST_DAYS, 'sixDaySst-sst', DateFormat.DAY);
+
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(getUrlDate()).toHaveTextContent('20260427190801');
+  });
+});
+
 describe('useDateListNavigation — Tidal Currents station month fallback', () => {
   const MONTHS: DateItem[] = [{ date: '202601' }, { date: '202602' }, { date: '202603' }];
   const STATION_URL = '/product/tidal-currents/speed?region=Bass&point=UTas_ARENA_CW1&date=';
@@ -217,7 +256,12 @@ describe('useDateListNavigation — Tidal Currents station month fallback', () =
   });
 
   it('falls back to the newest month for a gap in the middle of the list', async () => {
-    renderAtUrl(STATION_URL + '202602', [{ date: '202601' }, { date: '202603' }], 'tidalCurrents-sl', DateFormat.MONTH);
+    renderAtUrl(
+      STATION_URL.replace('/speed', '/sea-level') + '202602',
+      [{ date: '202601' }, { date: '202603' }],
+      'tidalCurrents-sl',
+      DateFormat.MONTH,
+    );
 
     await waitFor(() => expect(screen.getByTestId('url-date')).toHaveTextContent('202603'));
   });
@@ -291,7 +335,7 @@ describe('useDateListNavigation — Tidal Currents default map date', () => {
 
   it('prefers the earlier map when two are equally close', async () => {
     vi.setSystemTime(new Date(2026, 10, 24, 10, 30));
-    renderAtUrl(url, TIDAL_DATES, 'tidalCurrents-sl', DateFormat.MINUTE);
+    renderAtUrl(url.replace('/speed', '/sea-level'), TIDAL_DATES, 'tidalCurrents-sl', DateFormat.MINUTE);
 
     await waitFor(() => expect(getUrlDate()).toHaveTextContent('202611241000'));
   });

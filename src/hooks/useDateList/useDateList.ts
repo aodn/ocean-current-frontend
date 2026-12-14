@@ -274,8 +274,8 @@ const useDateList = ({ productId, mode = 'list' }: UseDateListOptions) => {
     }
   }
 
-  // Never show made-up dates for Tidal Currents: an empty or failed list means there is no data.
-  if (dateList.length === 0 && !isTidalCurrents(productId)) {
+  // Generated dates would let the navigator rewrite the URL to a nonexistent map or satellite pass.
+  if (dateList.length === 0 && !isTidalCurrents(productId) && productId !== 'swotGsla-ssh') {
     if (!isArgo && !shouldUseApi && productId === 'monthlyMeans-30day') {
       const mockData = (monthlyMeansMockQuery.data as DateItem[] | undefined) || [];
       if (mockData.length > 0) {
