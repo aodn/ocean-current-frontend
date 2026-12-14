@@ -317,3 +317,113 @@ test.describe('SWOT SSH region switch (#558)', () => {
     expect(await urlWrites()).toEqual([]);
   });
 });
+
+test.describe('SWOT lands on the latest pass (#10132)', () => {
+  const LATEST = '20261208195650';
+  const AU_PASSES = ['20260426041646', '20261206184955', '20261207193310', LATEST];
+  const TIDAL_NATIONAL_MAP = '/product/tidal-currents/speed?region=Aust';
+  // SWOT is the last Maps item, below the fold of the default 720px viewport
+  test.use({ viewport: { width: 1280, height: 1000 } });
+
+  test.beforeEach(async ({ page }) => {
+    await page.clock.setFixedTime(new Date(2026, 11, 14, 10));
+    await page.route('**/metadata/image-list/**', (route) => {
+      const { pathname, searchParams } = new URL(route.request().url());
+      const region = searchParams.get('region') ?? '';
+      if (pathname.endsWith('/swotGsla-ssh')) {
+        const files = region === 'Au' ? AU_PASSES.map((date) => ({ name: `${date}.gif` })) : [];
+        return route.fulfill({ json: [{ productId: 'swotGsla-ssh', region, path: `/DR_SWOT/SSH/${region}`, files }] });
+      }
+      if (pathname.includes('tidalCurrents')) return route.fulfill({ json: [] });
+      // Other products run days past SWOT's latest pass, so writing their latest date would show up
+      const files = ['20260426', '20261211'].map((date) => ({ name: `${date}.gif` }));
+      return route.fulfill({ json: [{ path: '/', files }] });
+    });
+    // SWOT maps that are not in the list are missing on the server too
+    await page.route(/\.(gif|png)$/, (route) => {
+      const url = route.request().url();
+      if (url.includes('/DR_SWOT/SSH/') && !AU_PASSES.some((date) => url.endsWith(`/Au/${date}.gif`))) {
+        return route.fulfill({ status: 404 });
+      }
+      return route.fulfill({
+        contentType: 'image/gif',
+        body: Buffer.from('R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==', 'base64'),
+      });
+    });
+    await page.route('**/resource/**/*.txt', (route) => route.fulfill({ contentType: 'text/plain', body: '' }));
+  });
+
+  /** Records every SWOT URL date and any not-available error, including ones that only flash up. */
+  const watchTransitions = (page: Page) =>
+    page.evaluate(() => {
+      const seen = { dates: [] as (string | null)[], hasError: false };
+      Object.assign(window, { seen });
+      new MutationObserver(() => {
+        if (location.pathname.includes('swot-gsla')) {
+          const date = new URLSearchParams(location.search).get('date');
+          if (seen.dates.at(-1) !== date || !seen.dates.length) seen.dates.push(date);
+        }
+        if (document.body.innerText.includes('is not available for this product')) seen.hasError = true;
+      }).observe(document.body, { childList: true, subtree: true, attributes: true, characterData: true });
+    });
+  const getTransitions = (page: Page) =>
+    page.evaluate(() => (window as unknown as { seen: { dates: (string | null)[]; hasError: boolean } }).seen);
+
+  const viaNavbar = (productPage: ProductPage) => productPage.navbar.clickMenuItem('maps', 'SWOT (experimental)');
+  const viaDropdown = (productPage: ProductPage) => productPage.switchProductViaDropdown('SWOT (experimental)');
+
+  const cases = [
+    {
+      name: 'TC-10132-1: the navbar, from the national Tidal map',
+      start: TIDAL_NATIONAL_MAP,
+      ready: (productPage: ProductPage) => expect(productPage.selectedDate).toHaveText('2026'),
+      enter: viaNavbar,
+    },
+    {
+      name: 'TC-10132-2: the product switcher, from the national Tidal map',
+      start: TIDAL_NATIONAL_MAP,
+      ready: (productPage: ProductPage) => expect(productPage.selectedDate).toHaveText('2026'),
+      enter: viaDropdown,
+    },
+    {
+      // The navbar never carries a date
+      name: 'TC-10132-3: the navbar, from 6-day SST on 26 Apr',
+      start: '/product/six-day-sst/sst?region=Au&date=20260426',
+      ready: (productPage: ProductPage) => expect(productPage.selectedDate).toHaveText('26 Apr 2026'),
+      enter: viaNavbar,
+    },
+    {
+      // "All time" is a filter, not a date
+      name: 'TC-10132-4: the product switcher, from Current Meters "All time"',
+      start: '/product/current-meters/moored-instrument-array?region=01_Aust&date=0000',
+      ready: (productPage: ProductPage) => expect(productPage.regionLabel).toBeVisible(),
+      enter: viaDropdown,
+    },
+  ];
+
+  for (const { name, start, ready, enter } of cases) {
+    test(`${name} → the latest pass, and Back returns`, async ({ page, productPage }) => {
+      await productPage.goto(start);
+      await ready(productPage);
+      await page.waitForTimeout(500); // let the page settle its own URL first
+      const startUrl = page.url();
+      await watchTransitions(page);
+
+      await enter(productPage);
+
+      await expect.poll(() => new URL(page.url()).pathname).toBe('/product/swot-gsla/ssh');
+      await expect.poll(() => productPage.getSearchParamFromURL('date')).toBe(LATEST);
+      expect(productPage.getSearchParamFromURL('region')).toBe('Au');
+      await expect(productPage.selectedDate).toHaveText('08 Dec 2026 19:56');
+      await expect(page.locator(`img[src*="/DR_SWOT/SSH/Au/${LATEST}.gif"]`).first()).toBeAttached();
+      await expect(productPage.productNotAvailableError).not.toBeVisible();
+      expect(await getTransitions(page)).toEqual({ dates: [null, LATEST], hasError: false });
+
+      // The latest pass replaces the pushed entry, so one Back returns to the previous page
+      await page.goBack();
+      await expect.poll(() => page.url()).toBe(startUrl);
+      await page.waitForTimeout(1000); // give a stale date list the chance to rewrite the date
+      expect(page.url()).toBe(startUrl);
+    });
+  }
+});
