@@ -216,6 +216,37 @@ describe('switching from a page with no date', () => {
   });
 });
 
+// Seal CTD years look like the Current Meters year filters, but the user picked them as dates
+it.each([
+  ['Seal CTD timeseries', 'sealCtd-timeseriesTemperature', 'sealCtd', '/product/seal-ctd/timeseries-temperature'],
+  ['Seal CTD Tags', 'sealCtdTags-timeseries', 'sealCtdTags', '/product/seal-ctd-tags/timeseries'],
+] as const)('carries a %s year to 6-day SST', async (_, productId, mainProductKey, path) => {
+  const user = userEvent.setup();
+  setProductId(productId);
+  setRegionCode('POLAR');
+  setDate(dayjs('20240101', DateFormat.DAY));
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  queryClient.setQueryData<LatestRegionDatesResponse>(regionLatestDatesKeys.byProductId('sixDaySst-sst'), {
+    productId: 'sixDaySst-sst',
+    regionLatestDates: [{ region: 'SE', latestDate: '20261120', path: '' }],
+  });
+  const router = createMemoryRouter(productLayoutRoutes(mainProductKey), {
+    initialEntries: [`${path}?region=POLAR&date=2024`],
+  });
+  render(
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  );
+
+  await user.click(screen.getByTestId('product-dropdown-toggle'));
+  await user.click(screen.getByRole('menuitem', { name: 'Daily SST (6-day composite)' }));
+
+  await vi.waitFor(() => expect(router.state.location.pathname).toContain('six-day-sst'));
+  expect(new URLSearchParams(router.state.location.search).get('date')).toBe('20240101');
+  resetDateStore();
+});
+
 describe('switching to SWOT', () => {
   const renderAndSwitch = async (url: string, mainProductKey: RootProductID) => {
     const user = userEvent.setup();

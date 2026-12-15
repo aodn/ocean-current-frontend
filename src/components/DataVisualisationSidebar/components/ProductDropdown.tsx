@@ -131,7 +131,9 @@ const ProductDropdown: React.FC<ProductDropdownProps> = ({ mainProductKey }) => 
       // the URL has one: on a page with no date (e.g. the national Tidal map) the store still holds
       // its starting date, which the user never chose. The next product then opens on its latest date.
       // Current Meters' "All time" (0000) and year options are filters, not dates, so there is nothing to carry.
-      const isCarryableDate = !!dateParam && !isCurrentYearOptionId(dateParam);
+      // Other products, such as Seal CTD timeseries, use real year dates, so check the product too.
+      const isCurrentMetersFilter = mainProductKey === 'currentMeters' && isCurrentYearOptionId(dateParam);
+      const isCarryableDate = !!dateParam && !isCurrentMetersFilter;
       const convertedDate = isCarryableDate ? convertDateToTargetFormat(id) : null;
 
       let queryToUpdate: QueryParams = {
