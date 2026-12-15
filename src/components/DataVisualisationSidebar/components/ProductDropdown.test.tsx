@@ -187,6 +187,64 @@ describe('switching from a page with no date', () => {
     await vi.waitFor(() => expect(router.state.location.pathname).toContain('six-day-sst'));
     expect(new URLSearchParams(router.state.location.search).get('date')).toBeNull();
   });
+
+  // "All time" is a filter, not a date: the store's 1 Jan 2022 is a date the user never picked
+  it('treats Current Meters "All time" as no date, rather than carrying the store\'s date', async () => {
+    const user = userEvent.setup();
+    setProductId('currentMeters-mooredInstrumentArray');
+    setRegionCode('01_Aust');
+    setDate(dayjs('20220101', DateFormat.DAY));
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    queryClient.setQueryData<LatestRegionDatesResponse>(regionLatestDatesKeys.byProductId('sixDaySst-sst'), {
+      productId: 'sixDaySst-sst',
+      regionLatestDates: [{ region: 'SE', latestDate: '20261120', path: '' }],
+    });
+    const router = createMemoryRouter(productLayoutRoutes('currentMeters'), {
+      initialEntries: ['/product/current-meters/moored-instrument-array?region=01_Aust&date=0000'],
+    });
+    render(
+      <QueryClientProvider client={queryClient}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>,
+    );
+
+    await user.click(screen.getByTestId('product-dropdown-toggle'));
+    await user.click(screen.getByRole('menuitem', { name: 'Daily SST (6-day composite)' }));
+
+    await vi.waitFor(() => expect(router.state.location.pathname).toContain('six-day-sst'));
+    expect(new URLSearchParams(router.state.location.search).get('date')).toBeNull();
+  });
+});
+
+// Seal CTD years look like the Current Meters year filters, but the user picked them as dates
+it.each([
+  ['Seal CTD timeseries', 'sealCtd-timeseriesTemperature', 'sealCtd', '/product/seal-ctd/timeseries-temperature'],
+  ['Seal CTD Tags', 'sealCtdTags-timeseries', 'sealCtdTags', '/product/seal-ctd-tags/timeseries'],
+] as const)('carries a %s year to 6-day SST', async (_, productId, mainProductKey, path) => {
+  const user = userEvent.setup();
+  setProductId(productId);
+  setRegionCode('POLAR');
+  setDate(dayjs('20240101', DateFormat.DAY));
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  queryClient.setQueryData<LatestRegionDatesResponse>(regionLatestDatesKeys.byProductId('sixDaySst-sst'), {
+    productId: 'sixDaySst-sst',
+    regionLatestDates: [{ region: 'SE', latestDate: '20261120', path: '' }],
+  });
+  const router = createMemoryRouter(productLayoutRoutes(mainProductKey), {
+    initialEntries: [`${path}?region=POLAR&date=2024`],
+  });
+  render(
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  );
+
+  await user.click(screen.getByTestId('product-dropdown-toggle'));
+  await user.click(screen.getByRole('menuitem', { name: 'Daily SST (6-day composite)' }));
+
+  await vi.waitFor(() => expect(router.state.location.pathname).toContain('six-day-sst'));
+  expect(new URLSearchParams(router.state.location.search).get('date')).toBe('20240101');
+  resetDateStore();
 });
 
 describe('switching to SWOT', () => {
@@ -241,7 +299,7 @@ describe('switching to SWOT', () => {
     ['All time', '0000', '20220101'],
     ['the 2007 filter', '2007', '20070101'],
     ['the 2024 filter', '2024', '20240101'],
-  ])('uses the SWOT landing pass for Current Meters %s', async (_, dateParam, storeDate) => {
+  ])('lands on the latest SWOT pass from Current Meters %s', async (_, dateParam, storeDate) => {
     setProductId('currentMeters-mooredInstrumentArray');
     setRegionCode('01_Aust');
     setDate(dayjs(storeDate, DateFormat.DAY));
@@ -251,18 +309,20 @@ describe('switching to SWOT', () => {
       'currentMeters',
     );
 
-    expect(params.get('date')).toBe('20260427190801');
+    // No date, so the date list opens on the latest pass
+    expect(params.has('date')).toBe(false);
     expect(params.get('region')).toBe('Au');
   });
 
-  it('lands on the landing pass from a page with no date', async () => {
+  it('lands on the latest pass from a page with no date', async () => {
     setProductId('tidalCurrents-spd');
     setRegionCode('Aust');
     resetDateStore();
 
-    const { params } = await renderAndSwitch('/product/tidal-currents/speed?region=Aust', 'tidalCurrents');
+    const { params, fetchQuery } = await renderAndSwitch('/product/tidal-currents/speed?region=Aust', 'tidalCurrents');
 
-    expect(params.get('date')).toBe('20260427190801');
+    expect(params.has('date')).toBe(false);
     expect(params.get('region')).toBe('Au');
+    expect(fetchQuery).not.toHaveBeenCalled();
   });
 });

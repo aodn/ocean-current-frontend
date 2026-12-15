@@ -234,6 +234,27 @@ describe('useDateListNavigation — SWOT SSH closest pass (#558)', () => {
   });
 });
 
+describe('useDateListNavigation — SWOT SSH lands on the latest pass (#10132)', () => {
+  const AU_PASSES: DateItem[] = ['20261206184955', '20261207193310', '20261208195650'].map((date) => ({ date }));
+  const getUrlDate = () => screen.getByTestId('url-date');
+
+  it('writes the latest pass to a SWOT URL with no date', async () => {
+    renderAtUrl('/product/swot-gsla/ssh?region=Au', AU_PASSES, 'swotGsla-ssh', DateFormat.SECOND);
+
+    await waitFor(() => expect(getUrlDate()).toHaveTextContent('20261208195650'));
+    expect(resolvedCurrentDate).toBe('20261208195650');
+  });
+
+  it("does not write the previous product's latest date while switching from 6-day SST", async () => {
+    // The navbar link has pushed the SWOT URL, but the product store still says 6-day SST
+    const SST_DAYS: DateItem[] = ['20261209', '20261210', '20261211'].map((date) => ({ date }));
+    renderAtUrl('/product/swot-gsla/ssh?region=Au', SST_DAYS, 'sixDaySst-sst', DateFormat.DAY);
+
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(getUrlDate()).toHaveTextContent('none');
+  });
+});
+
 describe('useDateListNavigation — Tidal Currents station month fallback', () => {
   const MONTHS: DateItem[] = [{ date: '202601' }, { date: '202602' }, { date: '202603' }];
   const STATION_URL = '/product/tidal-currents/speed?region=Bass&point=UTas_ARENA_CW1&date=';

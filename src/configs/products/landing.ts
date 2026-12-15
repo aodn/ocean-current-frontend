@@ -28,12 +28,6 @@ export interface ProductLanding {
   resetDate?: boolean;
   /** When true, land without a date and don't carry the previous product's date across navigation. */
   noDate?: boolean;
-  /**
-   * When true, `query.date` is only a default. The LHS product switcher carries the current URL's
-   * date across instead, converted to this product's format, and the date list then lands on the
-   * nearest available date. Use when `query.date` stands in for the latest date, e.g. SWOT.
-   */
-  carryDate?: boolean;
 }
 
 /**
@@ -80,11 +74,10 @@ export const PRODUCT_LANDING: Record<SidebarProductID, ProductLanding> = {
     path: '/map/monthly-means/30-day',
   },
   swotGsla: {
-    // TODO: date should be updated to latest available once the API supports it
+    // No date, so the date list opens on the latest pass. The product dropdown still carries a date
+    // from the previous page.
     path: '/product/swot-gsla/ssh',
-    query: { region: 'Au', date: '20260427190801' },
-    // Passes are irregular, so the switcher carries the current date and lands on the nearest pass
-    carryDate: true,
+    query: { region: 'Au' },
   },
 
   // ── In-Water ─────────────────────────────────────────────────────────────

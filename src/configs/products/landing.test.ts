@@ -22,8 +22,8 @@ describe('buildLandingUrl — products that changed behaviour', () => {
     expect(PRODUCT_LANDING.surfaceWaves.resetDate).toBe(true);
   });
 
-  it('SWOT & GSLA → /product figure view with region=Au and hardcoded date', () => {
-    expect(buildLandingUrl('swotGsla')).toBe('/product/swot-gsla/ssh?region=Au&date=20260427190801');
+  it('SWOT & GSLA → /product figure view with region=Au and no date (latest pass)', () => {
+    expect(buildLandingUrl('swotGsla')).toBe('/product/swot-gsla/ssh?region=Au');
   });
 
   it('Tidal Currents → /product figure view with region=Aust and no date', () => {

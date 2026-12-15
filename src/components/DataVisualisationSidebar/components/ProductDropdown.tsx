@@ -77,14 +77,11 @@ const ProductDropdown: React.FC<ProductDropdownProps> = ({ mainProductKey }) => 
       // path must stay relative (unlike PRODUCT_LANDING.path, which may point to /map for
       // other entry points such as the navbar or the /map sidebar).
       const targetPath = getProductPathWithSubProduct(id);
-      const { query: landingQuery, resetDate, noDate, carryDate } = PRODUCT_LANDING[id];
+      const { query: landingQuery, resetDate, noDate } = PRODUCT_LANDING[id];
       const dateParam = getQueryParamsByKey('date');
-      // Current Meters' "All time" (0000) and year options are filters, not dates, so there is nothing to carry.
-      const isCarryingDate = !!carryDate && !!dateParam && !isCurrentYearOptionId(dateParam);
 
-      // If the landing config has a hardcoded date or no date, skip date-carry logic. A product with
-      // carryDate uses its landing date only when the current page has no date to carry.
-      if ((landingQuery?.date && !isCarryingDate) || noDate) {
+      // If the landing config has a hardcoded date or no date, skip date-carry logic
+      if (landingQuery?.date || noDate) {
         const queryToUpdate: QueryParams = {
           region: landingQuery?.region ?? null,
           date: landingQuery?.date ?? null,
@@ -133,7 +130,11 @@ const ProductDropdown: React.FC<ProductDropdownProps> = ({ mainProductKey }) => 
       // No hardcoded date — carry/convert the current date (SST family, etc.). Carry it only when
       // the URL has one: on a page with no date (e.g. the national Tidal map) the store still holds
       // its starting date, which the user never chose. The next product then opens on its latest date.
-      const convertedDate = dateParam ? convertDateToTargetFormat(id) : null;
+      // Current Meters' "All time" (0000) and year options are filters, not dates, so there is nothing to carry.
+      // Other products, such as Seal CTD timeseries, use real year dates, so check the product too.
+      const isCurrentMetersFilter = mainProductKey === 'currentMeters' && isCurrentYearOptionId(dateParam);
+      const isCarryableDate = !!dateParam && !isCurrentMetersFilter;
+      const convertedDate = isCarryableDate ? convertDateToTargetFormat(id) : null;
 
       let queryToUpdate: QueryParams = {
         date: convertedDate,

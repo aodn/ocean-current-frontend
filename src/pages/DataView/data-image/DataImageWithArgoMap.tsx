@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import dayjs, { Dayjs } from 'dayjs';
+import { useSearchParams } from 'react-router';
 import { useQueryClient, useIsFetching } from '@tanstack/react-query';
 import { fetchArgoProfileCyclesByWmoId } from '@/services/argo';
 import { sharedQueryConfig } from '@/configs/query';
@@ -54,6 +55,10 @@ const DataImageWithArgoMap: React.FC<DataImageWithArgoMapProps> = ({
   // tagDateFormat may therefore be coarser (shorter) than the image dateFormat.
   const tagDateFormat = productId === 'adjustedSeaLevelAnomaly-nonTidalSla' ? DateFormat.DAY : dateFormat;
   const { isLoading: isDateListLoading, dateList } = useDateList({ productId, mode: 'list' });
+  const [searchParams] = useSearchParams();
+  // With no date in the URL, the date list is about to write its latest date there. Until it does,
+  // the image is for the store's stale date (e.g. landing on SWOT from Current Meters, see #10132).
+  const isAwaitingListDate = !searchParams.get('date') && !!dateList?.length;
   // Only fetch tags once the date is confirmed to exist in the available dates list.
   // This prevents a spurious 404 when the date store holds the default "yesterday" value
   // before the real latest date (which may be weeks/months old) has been resolved from the API.
@@ -188,9 +193,9 @@ const DataImageWithArgoMap: React.FC<DataImageWithArgoMapProps> = ({
   }
 
   if (imgLoadError) {
-    // Date list is still loading — a valid date may be determined shortly.
-    // Show LinearProgress instead of ErrorImage to avoid a misleading error state.
-    if (isDateListLoading) {
+    // Date list is still loading, or its date hasn't reached the URL yet — a valid date may be
+    // determined shortly. Show LinearProgress instead of ErrorImage to avoid a misleading error state.
+    if (isDateListLoading || isAwaitingListDate) {
       return <LinearProgress className="absolute top-0 right-0 left-0" />;
     }
     return <ErrorImage productId={mainProduct!.key} date={date} />;

@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, waitFor, fireEvent, act } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { QueryClientProvider } from '@tanstack/react-query';
+import { MemoryRouter } from 'react-router';
 import dayjs from 'dayjs';
 import { featureFlags } from '@/configs/featureFlags';
 import { createTestQueryClient } from '@/configs/query';
@@ -52,11 +53,13 @@ const defaultProps = {
   argoTagFilePath: 'profiles',
 };
 
-const renderComponent = () =>
+const renderComponent = (url = `/product/six-day-sst/sst?region=Au&date=${MAP_DATE}`) =>
   render(
-    <QueryClientProvider client={createTestQueryClient()}>
-      <DataImageWithArgoMap {...defaultProps} />
-    </QueryClientProvider>,
+    <MemoryRouter initialEntries={[url]}>
+      <QueryClientProvider client={createTestQueryClient()}>
+        <DataImageWithArgoMap {...defaultProps} />
+      </QueryClientProvider>
+    </MemoryRouter>,
   );
 
 // Advances the 100ms useEffect timer (which adds the load listener) using fake timers,
@@ -191,4 +194,26 @@ it.each([true, false])('renders ANFOG as a native new-tab link when Gliders is %
   } finally {
     featureFlags.gliders = original;
   }
+});
+
+describe('DataImageWithArgoMap — image not found', () => {
+  beforeEach(() => {
+    vi.mocked(useImageTags).mockReturnValue({ data: [] } as unknown as ReturnType<typeof useImageTags>);
+  });
+
+  it('shows the not-available error for a date in the URL', () => {
+    renderComponent();
+    fireEvent.error(screen.getByRole('img'));
+
+    expect(screen.getByText(/is not available for this product/)).toBeInTheDocument();
+  });
+
+  // Landing with no date (e.g. SWOT): the image is for the store's stale date until the list writes its latest
+  it('shows progress, not the error, while the URL has no date yet', () => {
+    renderComponent('/product/swot-gsla/ssh?region=Au');
+    fireEvent.error(screen.getByRole('img'));
+
+    expect(screen.queryByText(/is not available for this product/)).not.toBeInTheDocument();
+    expect(screen.getByTestId('linear-progress')).toBeInTheDocument();
+  });
 });
