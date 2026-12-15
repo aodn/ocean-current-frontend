@@ -1,5 +1,13 @@
+const fs = require('node:fs');
+const path = require('node:path');
+
+// ESLint 8 doesn't read .gitignore. `ignorePatterns` uses the same syntax, so pass its lines through.
+// TODO: when upgrading to flat config, replace this with `includeIgnoreFile` from `eslint/config`:
+// https://eslint.org/docs/latest/use/configure/ignore#include-gitignore-files
+const gitignorePatterns = fs.readFileSync(path.join(__dirname, '.gitignore'), 'utf8').split(/\r?\n/);
+
 module.exports = {
-  ignorePatterns: ['dist/', 'node_modules/', 'public/'],
+  ignorePatterns: [...gitignorePatterns, 'public/'],
   env: {
     browser: true,
     es2021: true,
