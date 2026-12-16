@@ -18,7 +18,6 @@ import { DateFormat } from '@/types/date';
 import { useDateList, useResizeObserver } from '@/hooks';
 import useProductStore, { setIsProductImageLoading } from '@/stores/product-store/productStore';
 import { LinearProgress } from '@/components/Shared';
-import { glidersHref } from '@/utils/gliders-map-utils/links';
 import { cn } from '@/utils/classname-util/cn';
 
 type DataImageWithArgoMapProps = {
@@ -147,9 +146,7 @@ const DataImageWithArgoMap: React.FC<DataImageWithArgoMapProps> = ({
             type,
             shape: 'circle',
             coords: [coordX, coordY, 10],
-            href: glidersHref(
-              `/gliders/from-image-tag?${new URLSearchParams({ mission: item.shipName, glider: item.anfogUnknown, date: dateFormatted })}`,
-            ),
+            href: '/coming-soon?product=gliders',
             alt: `Open glider mission ${item.shipName}`,
             tooltip: item.anfogUnknown + item.shipName,
           });
@@ -162,7 +159,7 @@ const DataImageWithArgoMap: React.FC<DataImageWithArgoMapProps> = ({
       return acc;
     }, []);
     setCoords(convertCoordsBasedOnImageScale(originalCoords, scaleX, scaleY, naturalHeight) as ImageTagMapArea[]);
-  }, [data, dateFormatted]);
+  }, [data]);
 
   useResizeObserver('window', handleLoad);
 
