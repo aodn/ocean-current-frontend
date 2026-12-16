@@ -63,7 +63,7 @@ test('opens the December El Nino article from the home page and shows the figure
   );
   await expect(article.getByRole('link', { name: /Figure 5/ })).toHaveAttribute(
     'href',
-    'https://oceancurrent.aodn.org.au/gliders/4day.php?link=TwoRocks20110310_30d/latest.html',
+    '/product/gliders?missionId=TwoRocks20110310%405.01&window=30d',
   );
 
   for (const width of [1166, 390]) {
