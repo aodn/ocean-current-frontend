@@ -1,8 +1,7 @@
-import { featureFlags } from '@/configs/featureFlags';
 import { DateFormat } from '@/types/date';
 import { Product, ProductID } from '@/types/product';
 
-const products: Product[] = [
+export const OC_PRODUCTS: Product[] = [
   {
     title: 'Four hour SST',
     path: 'four-hour-sst',
@@ -636,8 +635,6 @@ const products: Product[] = [
     dateFormat: null,
   },
 ] as const;
-
-export const OC_PRODUCTS: Product[] = products.filter((product) => product.key !== 'gliders' || featureFlags.gliders);
 
 export type NearestDateSearchConfig = { windowSize: number };
 

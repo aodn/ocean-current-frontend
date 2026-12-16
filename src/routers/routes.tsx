@@ -1,10 +1,8 @@
 import { lazy, Suspense } from 'react';
 import { Navigate, type RouteObject } from 'react-router';
-import { featureFlags } from '@/configs/featureFlags';
 import { Home, MapView, DataView, ErrorPage, ComingSoonPage, AboutView, InfoView } from '@/pages';
 import { MainLayout, MapLayout, DataVisualisationLayout, ArticleLayout } from '@/layouts';
 import Loading from '@/components/Shared/Loading/Loading';
-import { GLIDERS_COMING_SOON } from '@/utils/gliders-map-utils/links';
 import { createProductRedirects, NewsPhpRedirect } from './utils';
 import { APP_ROUTES } from './appRoutes';
 
@@ -30,12 +28,10 @@ const routes: RouteObject[] = [
       },
       {
         path: '/gliders/from-image-tag',
-        element: featureFlags.gliders ? (
+        element: (
           <Suspense fallback={<Loading />}>
             <GliderImageTag />
           </Suspense>
-        ) : (
-          <Navigate to={GLIDERS_COMING_SOON} replace />
         ),
       },
       {
@@ -46,7 +42,7 @@ const routes: RouteObject[] = [
             path: 'gliders',
             element: (
               <Suspense fallback={<Loading />}>
-                {featureFlags.gliders ? <GliderMission /> : <Navigate to={APP_ROUTES.NOT_FOUND} replace />}
+                <GliderMission />
               </Suspense>
             ),
           },
@@ -73,7 +69,7 @@ const routes: RouteObject[] = [
             path: 'gliders',
             element: (
               <Suspense fallback={<Loading />}>
-                {featureFlags.gliders ? <GlidersMap /> : <Navigate to={APP_ROUTES.NOT_FOUND} replace />}
+                <GlidersMap />
               </Suspense>
             ),
           },
@@ -104,7 +100,7 @@ const routes: RouteObject[] = [
             path: 'gliders',
             element: (
               <Suspense fallback={<Loading />}>
-                {featureFlags.gliders ? <GlidersNotes /> : <Navigate to={APP_ROUTES.NOT_FOUND} replace />}
+                <GlidersNotes />
               </Suspense>
             ),
           },
