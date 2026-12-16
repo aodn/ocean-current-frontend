@@ -146,7 +146,7 @@ const DataImageWithArgoMap: React.FC<DataImageWithArgoMapProps> = ({
             type,
             shape: 'circle',
             coords: [coordX, coordY, 10],
-            href: '/coming-soon?product=gliders',
+            href: `/gliders/from-image-tag?${new URLSearchParams({ mission: item.shipName, glider: item.anfogUnknown, date: dateFormatted })}`,
             alt: `Open glider mission ${item.shipName}`,
             tooltip: item.anfogUnknown + item.shipName,
           });
@@ -159,7 +159,7 @@ const DataImageWithArgoMap: React.FC<DataImageWithArgoMapProps> = ({
       return acc;
     }, []);
     setCoords(convertCoordsBasedOnImageScale(originalCoords, scaleX, scaleY, naturalHeight) as ImageTagMapArea[]);
-  }, [data]);
+  }, [data, dateFormatted]);
 
   useResizeObserver('window', handleLoad);
 

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter, Route, Routes } from 'react-router';
 import ComingSoonPage from './ComingSoonPage';
 
 vi.mock('@/layouts/AppLayout', () => ({
@@ -10,16 +10,18 @@ vi.mock('@/layouts/AppLayout', () => ({
 const renderAt = (url: string) =>
   render(
     <MemoryRouter initialEntries={[url]}>
-      <ComingSoonPage />
+      <Routes>
+        <Route path="/coming-soon" element={<ComingSoonPage />} />
+        <Route path="/map/gliders" element={<div>Gliders map</div>} />
+      </Routes>
     </MemoryRouter>,
   );
 
 describe('ComingSoonPage', () => {
-  it('names a known product', () => {
+  it('redirects old Gliders bookmarks to the map', () => {
     renderAt('/coming-soon?product=gliders');
 
-    expect(screen.getByText('Gliders is coming soon')).toBeInTheDocument();
-    expect(screen.getByText(/The Gliders page is not available/)).toBeInTheDocument();
+    expect(screen.getByText('Gliders map')).toBeInTheDocument();
   });
 
   it('shows a generic message without a product', () => {

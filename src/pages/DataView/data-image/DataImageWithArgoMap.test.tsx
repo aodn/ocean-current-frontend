@@ -171,13 +171,18 @@ describe('DataImageWithArgoMap — Argo area click', () => {
   });
 });
 
-it('opens the existing ANFOG placeholder in a new tab', async () => {
+it('opens the Gliders mission from ANFOG in a new tab', async () => {
   vi.mocked(useImageTags).mockReturnValue({
     data: [{ type: 'ANFOG', coordX: 50, coordY: 50, shipName: 'LizardSlope20210317', anfogUnknown: 'SL502' }],
   } as ReturnType<typeof useImageTags>);
   const { container } = renderComponent();
   triggerImageLoad();
-  await waitFor(() => expect(container.querySelector('area')).toHaveAttribute('href', '/coming-soon?product=gliders'));
+  await waitFor(() =>
+    expect(container.querySelector('area')).toHaveAttribute(
+      'href',
+      '/gliders/from-image-tag?mission=LizardSlope20210317&glider=SL502&date=20250115',
+    ),
+  );
   expect(container.querySelector('area')).toHaveAttribute('target', '_blank');
   expect(container.querySelector('area')).toHaveAttribute('rel', 'noopener noreferrer');
 });

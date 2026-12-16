@@ -1,4 +1,5 @@
 import { useSearchParams } from 'react-router';
+import { gliderProfileHref } from '@/utils/gliders-map-utils/links';
 import { cn } from '@/utils/classname-util/cn';
 import { useScrollToHash } from '@/hooks/useScrollToHash/useScrollToHash';
 /* eslint-disable jsx-a11y/alt-text */
@@ -176,11 +177,7 @@ const News = () => {
                     Figure 4, Our January 2011 map of La Nina sea level anomaly
                   </a>{' '}
                   and{' '}
-                  <a
-                    href="https://oceancurrent.aodn.org.au/gliders/4day.php?link=TwoRocks20110310_30d/latest.html"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
+                  <a href={gliderProfileHref('TwoRocks20110310@5.01', '30d')} target="_blank" rel="noreferrer">
                     Figure 5, glider data off Two Rocks, WA, 10 March 2011
                   </a>
                   .
@@ -1218,8 +1215,8 @@ const News = () => {
                   <br />
                   The 2024 subsurface cooling event was also sampled during a glider survey a bit farther north, off Two
                   Rocks, from 26 to 30 January 2024 (fast forward from&nbsp;
-                  <a href="/coming-soon?product=gliders">here</a>, or click&nbsp;
-                  <a href="/coming-soon?product=gliders">here for the entire glider track</a>
+                  <a href={gliderProfileHref('TwoRocks20240115@5.01', '4d', '2024012800')}>here</a>, or click&nbsp;
+                  <a href={gliderProfileHref('TwoRocks20240115@5.01', '30d')}>here for the entire glider track</a>
                   ). The glider measurements from 27-29 January (Figure 3) show bottom waters cooler than 18oC
                   encroaching upon the shelf, but not reaching the surface, and high values of chlorophyll-<em>a</em>
                   &nbsp;concentration.
@@ -1462,7 +1459,7 @@ const News = () => {
                   exceeded 2°C above the seasonal mean (i.e., the average temperature for that time of the year, at that
                   location). In that region, by December, the temperature was 3°C over the seasonal mean at the sea
                   surface (Figure 3b), and 26°C waters were observed down to 100 metres by&nbsp;
-                  <a href="/coming-soon?product=gliders">a glider off Onslow</a>
+                  <a href={gliderProfileHref('Onslow20241119@5.01', '12d', '2024120400')}>a glider off Onslow</a>
                   . An intense Leeuwin Current, acompannied by&nbsp;strong winds from&nbsp;tropical cyclone Sean,
                   carried that hot water southward along the WA shelf break&nbsp;(Figure 3b, c).
                   <br />
@@ -1481,11 +1478,10 @@ const News = () => {
                   &nbsp;and&nbsp;
                   <a href="https://imos.org.au/facility/ocean-gliders/event-based-sampling">Event-based</a>
                   &nbsp;facilities have deployed three gliders to monitor this MHW. One glider is currently off Perth
-                  doing a routine on-off shelf transect, and two other were&nbsp;deployed off Onslow,
-                  <a href="/coming-soon?product=gliders">one</a>
-                  doing on-off shelf transects, and
-                  <a href="/coming-soon?product=gliders">the other</a>
-                  sampling southward along the Ningaloo Coast to be collected in Shark Bay.
+                  doing a routine on-off shelf transect, and two other were&nbsp;deployed off Onslow,{' '}
+                  <a href={gliderProfileHref('Onslow20250129@5.01', '4d')}>one</a> doing on-off shelf transects, and{' '}
+                  <a href={gliderProfileHref('Ningaloo20250129@5.01', '4d')}>the other</a> sampling southward along the
+                  Ningaloo Coast to be collected in Shark Bay.
                   <br />
                   <br />
                   This year's MHW has a different onset and timing&nbsp;than the 2011 WA MHW, which had devastating
@@ -4050,9 +4046,9 @@ const News = () => {
                   instance of two such eddies colliding? I can't, but this is what seems to have happened.&nbsp;The next
                   3&nbsp;weeks were&nbsp;extraordinary. By 13 April (image 3) we see an elongated body of cold water had
                   extended&nbsp;north from 34S off Sydney&nbsp;to 32S where the frontal eddy had been. The black dots on
-                  the image show the trajectory of an
-                  <a href="/coming-soon?product=gliders">IMOS glider</a>
-                  that was swept north in this flow (after having a very interesting time sampling the record-breaking
+                  the image show the trajectory of an{' '}
+                  <a href={gliderProfileHref('ForsterA20210329@5.01', '30d', '2021041400')}>IMOS glider</a> that was
+                  swept north in this flow (after having a very interesting time sampling the record-breaking
                   floodwaters in the inner shelf - but that's another story). An Argo float also made some observations,
                   a few times&nbsp;
                   <a
@@ -5343,10 +5339,10 @@ const News = () => {
                   <br />
                   While cloud cover provides great protection for the reef, particularly during this time when reef
                   waters are already at their hottest, it clearly blocks observations using satellite AVHRR SST.
-                  In-water observations, however, are ongoing and
-                  <a href="/coming-soon?product=gliders" target="_blank" rel="noreferrer">
+                  In-water observations, however, are ongoing and{' '}
+                  <a href={gliderProfileHref('GBR20200123@5.00', '4d')} target="_blank" rel="noreferrer">
                     the latest glider observations
-                  </a>
+                  </a>{' '}
                   from the central GBR offshore from Hinchinbrook Island indicate that surface waters have certainly
                   cooled by at least 1°C down to about 15m. The heating looks like it may be spatially patchy, however,
                   the moving glider platform makes interpretation difficult. A more complete&nbsp; understanding of
@@ -7858,13 +7854,12 @@ const News = () => {
                       style={{ height: '255px', width: '400px' }}
                     />
                   </a>
-                  The
-                  <a href="http://anfog.ecm.uwa.edu.au/index.php">IMOS Ocean Glider Facility</a>
-                  has launched the
-                  <a href="/coming-soon?product=gliders">third annual glider across Bass Strait</a>. It has just
+                  The <a href="http://anfog.ecm.uwa.edu.au/index.php">IMOS Ocean Glider Facility</a> has launched the{' '}
+                  <a href="/map/gliders?year=2018&platform=sl&mode=delayed">third annual glider across Bass Strait</a>.
+                  It has just{' '}
                   <a href="http://oceancurrent.imos.org.au/daily.php?link=DR_SST_daily/SST/Adelaide/20180309.gif">
                     completed the transect,
-                  </a>
+                  </a>{' '}
                   and the presence of a dense cold pool in the deepest part of Bass Strait is evident. The centre of
                   Bass Strait (right) is deeper than its surrounds and would have formed a large fresh-water lake
                   <a href="http://www.utas.edu.au/library/companion_to_tasmanian_history/A/Aboriginal%20languages.htm">
@@ -9224,12 +9219,12 @@ const News = () => {
                       the GBR waters. Glider pilots remotely navigate the gliders through complex pathways between
                       reefs, which can be challenging with strong currents and tides. Gliders are capable of making
                       observations in places difficult for ships and can stay at sea for several weeks. By sampling the
-                      water in see-saw manner, the gliders can reveal how deep the warming extends. By April 2016,
+                      water in see-saw manner, the gliders can reveal how deep the warming extends. By April 2016,{' '}
                       <a href="http://oceancurrent.imos.org.au/gliders/Cairns20160324_nrt_4d/Cairns20160324_nrt_4d.fli">
                         glider observations
-                      </a>
-                      indicated water throughout the water column on the inner shelf was still warmer than
-                      <a href="/coming-soon?product=gliders">historical observations</a>.
+                      </a>{' '}
+                      indicated water throughout the water column on the inner shelf was still warmer than{' '}
+                      <a href="/product/gliders?view=ts&diagramId=sl_Cooktown20160322_nrt">historical observations</a>.
                     </p>
                   </div>
 
@@ -9247,10 +9242,10 @@ const News = () => {
                       <br />
                       While revealing where the warming occurs, the gliders can also show where cooling occurs. A glider
                       transect in Palm Passage, on the outer Central GBR,&nbsp;
-                      <a href="/coming-soon?product=gliders">detected upwelling</a>, in which cooler water lifts up onto
-                      the shelf from offshore. This cool water may provide relief to marine ecosystems sensitive to the
-                      marine heatwave. SST from 27 March (below) indicate the outer reef of the Northern GBR, 2-3
-                      degrees cooler, than the inner reef, may be buffered by a
+                      <a href={gliderProfileHref('GBR20151103@4.00', '12d')}>detected upwelling</a>, in which cooler
+                      water lifts up onto the shelf from offshore. This cool water may provide relief to marine
+                      ecosystems sensitive to the marine heatwave. SST from 27 March (below) indicate the outer reef of
+                      the Northern GBR, 2-3 degrees cooler, than the inner reef, may be buffered by a
                       <a href="http://www.gbrmpa.gov.au/__data/assets/pdf_file/0016/4444/chpt-3-Steinberg-2007.pdf">
                         combination of upwelling and tidal mixing
                       </a>
@@ -9265,11 +9260,10 @@ const News = () => {
                       for the first time in the Central and Northern GBR. These cascades can occur when heat loss during
                       autumn causes waters to cool and become more dense near the coast. Both cascades occurred nearly
                       at the same time off&nbsp;
-                      <a href="/coming-soon?product=gliders">Port Douglas</a>
-                      and the other off
-                      <a href="/coming-soon?product=gliders">Mission Beach</a>
-                      south of Cairns. These cascades flow offshore and can cool the communities living near the sea
-                      bed. Ongoing glider deployments into winter will inform how long the warming lasts.
+                      <a href={gliderProfileHref('Cooktown20160503@5.00', '12d')}>Port Douglas</a> and the other off{' '}
+                      <a href={gliderProfileHref('Cooktown20160503@5.00', '12d')}>Mission Beach</a> south of Cairns.
+                      These cascades flow offshore and can cool the communities living near the sea bed. Ongoing glider
+                      deployments into winter will inform how long the warming lasts.
                     </p>
                   </div>
 
@@ -9607,22 +9601,26 @@ const News = () => {
 
               <div className="rounded-b bg-white p-4">
                 <div className="row">
-                  <a href="/coming-soon?product=gliders">
-                    <img src="/resource/gliders/Portland20160128_nrt_12d/2016021312.gif" style={{ width: '350px' }} />
+                  <a href={gliderProfileHref('Portland20160128@5.00', '12d', '2016021312')}>
+                    <img
+                      src="/resource/gliders/Portland20160128_nrt_12d/2016021312.gif"
+                      alt="Portland glider 12-day profile, 13 February 2016"
+                      style={{ width: '350px' }}
+                    />
                   </a>
                   <p>
                     &nbsp;An IMOS Slocum glider is presently making the most detailed survey ever conducted of the
                     bio-physical properties of a&nbsp;Bonney Coast upwelling event. The dissolved oxygen data are
                     perhaps the most exciting: percent saturation values exceeded 150 within the upwelled water on 3
                     Feb, confirming that the phytoplankton were very actively photo-synthesizing, producing much more
-                    oxygen than was lost to the atmosphere. You can step through the mission seeing either
-                    <a href="/coming-soon?product=gliders" target="blank">
+                    oxygen than was lost to the atmosphere. You can step through the mission seeing either{' '}
+                    <a href={gliderProfileHref('Portland20160128@5.00', '4d')} target="_blank" rel="noreferrer">
                       4 days
-                    </a>
-                    or
-                    <a href="/coming-soon?product=gliders" target="blank">
+                    </a>{' '}
+                    or{' '}
+                    <a href={gliderProfileHref('Portland20160128@5.00', '12d')} target="_blank" rel="noreferrer">
                       12 days
-                    </a>
+                    </a>{' '}
                     of the mission track at a time.
                   </p>
 
@@ -10083,8 +10081,12 @@ const News = () => {
                 <a href="https://oceancurrent.aodn.org.au/sst.php?link=SNSW_chl/2015/2015042504.html" target="blank">
                   <img src="/resource/SNSW_chl/2015/2015042504.gif" style={{ height: '200px' }} />
                 </a>
-                <a href="/coming-soon?product=gliders" target="blank">
-                  <img src="/resource/gliders/Yamba20150416_4d/2015050100.gif" style={{ height: '200px' }} />
+                <a href={gliderProfileHref('Yamba20150416@4.00', '4d', '2015050100')} target="_blank" rel="noreferrer">
+                  <img
+                    src="/resource/gliders/Yamba20150416_4d/2015050100.gif"
+                    alt="Yamba glider 4-day profile, 1 May 2015"
+                    style={{ height: '200px' }}
+                  />
                 </a>
                 <p>
                   The storms that hit the Hunter Valley region of NSW on 21-22 April 2015 caused much flooding as well
@@ -10110,15 +10112,23 @@ const News = () => {
                   </a>
                   An IMOS Slocum glider was also on the job. Its track is shown in magenta overlain on the MODIS images.
                   Its sensors very clearly distinguish the floodwaters from the ocean waters, especially through the
-                  impact on the water's salinity and fluorescence. Click forward from
-                  <a href="/coming-soon?product=gliders" target="blank">
+                  impact on the water's salinity and fluorescence. Click forward from{' '}
+                  <a
+                    href={gliderProfileHref('Yamba20150416@4.00', '4d', '2015042612')}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
                     26 April
-                  </a>
+                  </a>{' '}
                   to see the glider encounter, then depart from, the buoyant pool of floodwaters. The observations
-                  during the latter half of
-                  <a href="/coming-soon?product=gliders" target="blank">
+                  during the latter half of{' '}
+                  <a
+                    href={gliderProfileHref('Yamba20150416@4.00', '4d', '2015050100')}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
                     30 April
-                  </a>
+                  </a>{' '}
                   show how the seaward edge of the plume is over-ridden by the EAC water because the temperature effect
                   on density is winning against the freshness effect. High estimates of Coloured Dissolved Organic
                   Matter (CDOM, shown on the
@@ -10216,13 +10226,21 @@ const News = () => {
                 </p>
                 <p>
                   Off Perth, the coastal waters were being drawn into a large anticyclonic Leewin Current eddy on 27 Mar
-                  2009. Two IMOS Slocum gliders
-                  <a href="/coming-soon?product=gliders" target="blank">
+                  2009. Two IMOS Slocum gliders{' '}
+                  <a
+                    href={gliderProfileHref('TwoRocks20090313@4.00', '4d', '2009032700')}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
                     [1]
-                  </a>
-                  <a href="/coming-soon?product=gliders" target="blank">
+                  </a>{' '}
+                  <a
+                    href={gliderProfileHref('TwoRocks20090327@4.00', '4d', '2009033100')}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
                     [2]
-                  </a>
+                  </a>{' '}
                   sampled the water over the continental shelf out to the front, confirming that what we see from the
                   surface is indicative of the higher chlorophyll at depth (measured via fluorescence) but certainly not
                   the whole story.
