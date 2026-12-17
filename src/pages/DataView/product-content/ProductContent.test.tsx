@@ -1,3 +1,4 @@
+import '@/configs/dayjs';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
@@ -10,6 +11,9 @@ import { fetchCurrentMetersCalendarList } from '@/services/imageList';
 import { useProductContentData } from './hooks/useProductContentData';
 import ProductContent from './ProductContent';
 
+vi.mock('../data-image/DataImageWithArgoMap', () => ({
+  default: ({ src }: { src: string }) => <img src={src} alt="SST map" />,
+}));
 vi.mock('@/services/argo');
 vi.mock('@/services/imageList');
 vi.mock('./hooks/useProductContentData');
@@ -156,5 +160,44 @@ describe('ProductContent — Current Meters calendar view', () => {
 
     expect(screen.queryByRole('button', { name: 'Enlarge deployment calendar' })).not.toBeInTheDocument();
     expect(fetchCurrentMetersCalendarList).not.toHaveBeenCalled();
+  });
+});
+
+describe('ProductContent — Filled SST date resolution', () => {
+  it('uses the indexed URL hour while the date store catches up', () => {
+    const client = createTestQueryClient();
+    const product = 'fourHourSst-sstFilled';
+    const latest = '2026030112';
+    client.setQueryData(['dateList', product, 'Dongara'], [{ files: [{ name: latest + '.gif' }] }]);
+    const view = (date: string | null, hour: number) => {
+      vi.mocked(useProductContentData).mockReturnValue({
+        ...mockArgoData,
+        productChecks: { ...mockArgoData.productChecks, isArgo: false },
+        mainProduct: { key: 'fourHourSst' },
+        subProduct: { key: product },
+        useProductId: product,
+        useRegionCode: 'Dongara',
+        regionData: { path: 'Dongara', scope: 'local', targetPath: 'local' },
+        urlParams: { date },
+        useDate: dayjs('2026-03-01').hour(hour),
+      } as unknown as ReturnType<typeof useProductContentData>);
+      return (
+        <QueryClientProvider client={client}>
+          <MemoryRouter initialEntries={['/product/four-hour-sst/sst-filled?region=Dongara']}>
+            <ProductContent />
+          </MemoryRouter>
+        </QueryClientProvider>
+      );
+    };
+
+    const { rerender } = render(view(null, 0));
+    expect(screen.getByTestId('loading-component')).toBeInTheDocument();
+    rerender(view('2026030100', 0));
+    expect(screen.queryByAltText('SST map')).not.toBeInTheDocument();
+    rerender(view(latest, 0));
+    const map = screen.getByAltText('SST map');
+    expect(map).toHaveAttribute('src', expect.stringContaining('/Dongara/2026030112.gif'));
+    rerender(view(latest, 12));
+    expect(screen.getByAltText('SST map')).toBe(map);
   });
 });

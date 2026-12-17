@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router';
 import dayjs from 'dayjs';
 import { getDateFormatByProductIdAndRegionScope } from '@/utils/date-utils/date';
@@ -11,6 +11,7 @@ import { ArgoProfileCycle } from '@/types/argo';
 import { DateFormat, DateItem } from '@/types/date';
 import useProductStore from '@/stores/product-store/productStore';
 import useArgoStore from '@/stores/argo-store/argoStore';
+import { imageExists } from '@/utils/data-image-builder-utils/imageExists';
 import { buildStaticImageUrl } from '@/utils/data-image-builder-utils/dataImgBuilder';
 import { FISHSOOP_FINDER_START_DATE } from '@/constants/fishSoop';
 import { RegionScope } from '@/constants/region';
@@ -113,6 +114,45 @@ const shouldUseSealCtdProcessor = (productId: ProductID, files: ImageFile[]): bo
   return files?.some(({ name }) => SEAL_CTD_FILENAME_REGEX.test(name)) || false;
 };
 
+// The index can skip a whole day even when the requested map exists
+const getMissingSstDate = (requested: string | null, groups: ImageListResponse[] | undefined) => {
+  if (!groups?.length || !requested) return null;
+  if (!dayjs(requested, DateFormat.HOUR, true).isValid()) return null;
+
+  // East and west coast maps have different hours. If the day is listed,
+  // let date navigation pick the closest available hour.
+  const day = requested.slice(0, DateFormat.DAY.length);
+  const dayIsListed = groups.some(({ files }) => files.some(({ name }) => name.startsWith(day)));
+  return dayIsListed ? null : requested;
+};
+
+const addVerifiedSstMap = (groups: ImageListResponse[] | undefined, date: string) => {
+  if (!groups?.length) return groups;
+
+  const name = date + '.gif';
+  const alreadyListed = groups.some(({ files }) => files.some((file) => file.name === name));
+  if (alreadyListed) return groups;
+
+  // Filled SST stores all maps for a region in the first group.
+  const [first, ...rest] = groups;
+  const files = [...first.files, { name }].sort((a, b) => a.name.localeCompare(b.name));
+  return [{ ...first, files }, ...rest];
+};
+
+// Check the file off screen so a failed request never appears as a broken map.
+// Bound the wait before falling back to the nearest indexed date.
+const checkSstMap = (region: string, date: string) => {
+  const url = buildStaticImageUrl(
+    'fourHourSst-sstFilled',
+    dayjs(date, DateFormat.HOUR),
+    region,
+    RegionScope.Local,
+    RegionScope.Local,
+    region,
+  );
+  return imageExists(url, 5000);
+};
+
 const useDateList = ({ productId, mode = 'list' }: UseDateListOptions) => {
   const isRangeMode = mode === 'range';
   const shouldUseApi =
@@ -149,12 +189,35 @@ const useDateList = ({ productId, mode = 'list' }: UseDateListOptions) => {
     ...sharedQueryConfig,
   });
 
+  const dateListKey = ['dateList', productId, region];
   const standardQuery = useQuery({
-    queryKey: ['dateList', productId, region],
+    queryKey: dateListKey,
     queryFn: () => fetchImageListByProductIdAndRegion(productId, region!),
     enabled:
       !isRangeMode && shouldUseApi && !isArgo && !isFishSoopFinder && Boolean(region) && !isTidalCurrentsPointSelected,
     ...sharedQueryConfig,
+  });
+
+  const queryClient = useQueryClient();
+  const isFilledSstList = productId === 'fourHourSst-sstFilled' && !isRangeMode;
+  const dateToCheck =
+    isFilledSstList && region ? getMissingSstDate(searchParams.get('date'), standardQuery.data) : null;
+
+  const sstMapQuery = useQuery({
+    queryKey: ['sstGap', productId, region, dateToCheck],
+    enabled: !!dateToCheck,
+    queryFn: async () => {
+      if (!region || !dateToCheck) return false;
+
+      const mapExists = await checkSstMap(region, dateToCheck);
+      if (mapExists) {
+        queryClient.setQueryData<ImageListResponse[]>(dateListKey, (groups) => addVerifiedSstMap(groups, dateToCheck));
+      }
+      return mapExists;
+    },
+    // Verified maps stay in the date list. Retry failed checks on the next visit.
+    gcTime: 0,
+    refetchOnWindowFocus: false,
   });
 
   const tidalCurrentsPointQuery = useQuery({
@@ -193,13 +256,7 @@ const useDateList = ({ productId, mode = 'list' }: UseDateListOptions) => {
         region!,
       );
 
-      const exists = await new Promise<boolean>((resolve) => {
-        const img = new Image();
-        img.onload = () => resolve(true);
-        img.onerror = () => resolve(false);
-        img.decoding = 'async';
-        img.src = candidateUrl;
-      });
+      const exists = await imageExists(candidateUrl);
 
       const endDateOverride = exists ? firstCandidate : firstCandidate.subtract(1, 'month');
       return generateDateRange(productId, dateFormat, regionScope, endDateOverride);
@@ -298,7 +355,7 @@ const useDateList = ({ productId, mode = 'list' }: UseDateListOptions) => {
     // (e.g. when the region hasn't been set in the store yet). Using isLoading alone would
     // return false while the query is disabled, causing the synthetic fallback date list
     // (generateDateRange) to be incorrectly treated as resolved real data and written to the URL.
-    if (shouldUseApi) return standardQuery.isPending;
+    if (shouldUseApi) return standardQuery.isPending || sstMapQuery.isLoading;
     return monthlyMeansMockQuery.isLoading;
   };
 

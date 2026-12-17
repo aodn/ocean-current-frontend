@@ -32,6 +32,7 @@ import { TidalCurrentsRegion } from '@/constants/tidalCurrents';
 import { CurrentMetersDeploymentPlotNames } from '@/types/currentMeters';
 import { RegionScope } from '@/constants/region';
 import useProductStore from '@/stores/product-store/productStore';
+import { parseDateParamForList } from '@/hooks/useDateNavigation/useDateNavigation';
 import { useDateList } from '@/hooks';
 import DataImageWithArgoMap from '../data-image/DataImageWithArgoMap';
 import DataImageWithCurrentMetersMap from '../data-image/DataImageWithCurrentMetersMap';
@@ -127,6 +128,13 @@ const ProductContent: React.FC = () => {
     ...sharedQueryConfig,
   });
 
+  // The URL changes one render before the store. Use the indexed hour for both the map and its Argo tags.
+  const isFilledSst = useProductId === 'fourHourSst-sstFilled';
+  const requested = urlParams.date;
+  const isIndexedHour = isFilledSst && requested && dateList.some((item) => item.date === requested);
+  const mapDate =
+    isIndexedHour && useDate.format(DateFormat.HOUR) !== requested ? dayjs(requested, DateFormat.HOUR, true) : useDate;
+
   // Build image URL
   const chooseImg = useCallback((): string | undefined => {
     try {
@@ -159,7 +167,7 @@ const ProductContent: React.FC = () => {
         default:
           return buildStaticImageUrl(
             useProductId,
-            useDate,
+            mapDate,
             regionData.path ?? 'Au',
             regionData.scope,
             regionData.targetPath,
@@ -184,6 +192,7 @@ const ProductContent: React.FC = () => {
     fishSoopAnomalyResolved,
     useProductId,
     useDate,
+    mapDate,
     regionData,
     useRegionCode,
     argoParams,
@@ -290,12 +299,26 @@ const ProductContent: React.FC = () => {
     );
   }
 
+  // Wait for date corrections, but keep the map mounted on ordinary date steps.
+  if (isFilledSst) {
+    if (isProductDateListLoading || !requested || isDateResolving) return <Loading />;
+    if (!isIndexedHour) {
+      const { resolvedDateParam } = parseDateParamForList(
+        requested,
+        DateFormat.HOUR,
+        dateList.map((item) => item.date),
+        useProductId,
+      );
+      if (resolvedDateParam) return <Loading />;
+    }
+  }
+
   // Render with Argo tags: eac-mooring-array, four-hour-sst, six-hour-sst, and ocean-colour-chl-a, adjusted-sea-level-anomaly
   if (shouldRenderDataImageWithArgoTags) {
     return (
       <DataImageWithArgoMap
         src={chooseImg()!}
-        date={useDate}
+        date={mapDate}
         productId={useProductId}
         regionCode={regionData.path ?? 'Au'}
         regionScope={regionData.scope}

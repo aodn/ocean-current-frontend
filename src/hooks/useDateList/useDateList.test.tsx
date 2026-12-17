@@ -1,7 +1,7 @@
 import '@/configs/dayjs';
 import React from 'react';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { renderHook, waitFor } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { QueryClientProvider } from '@tanstack/react-query';
 import dayjs from 'dayjs';
@@ -160,8 +160,11 @@ describe('useDateList — region', () => {
     },
   ];
 
-  const renderAt = (url: string, productId: 'fourHourSst-sstFilled' | 'tidalCurrents-spd') => {
-    const client = createTestQueryClient();
+  const renderAt = (
+    url: string,
+    productId: 'fourHourSst-sstFilled' | 'tidalCurrents-spd',
+    client = createTestQueryClient(),
+  ) => {
     const wrapper = ({ children }: { children: React.ReactNode }) => (
       <QueryClientProvider client={client}>
         <MemoryRouter initialEntries={[url]}>{children}</MemoryRouter>
@@ -175,6 +178,69 @@ describe('useDateList — region', () => {
     vi.mocked(fetchImageListByProductIdAndRegion).mockImplementation(async (_, region) =>
       region === 'Ningaloo' ? fourHourList('Ningaloo', '00', '04', '08') : fourHourList('Brisbane', '02', '06', '10'),
     );
+  });
+
+  describe('Filled SST index gaps', () => {
+    const product = 'fourHourSst-sstFilled';
+    const key = ['dateList', product, 'Dongara'];
+    const indexed = ['2026022808', '2026030316'];
+    const requested = '2026030100';
+
+    const renderGap = (date = requested) => {
+      const client = createTestQueryClient();
+      const files = indexed.map((time) => ({ name: time + '.gif' }));
+      client.setQueryData(key, [{ ...fourHourList('Dongara')[0], files }]);
+      const image = document.createElement('img');
+      const ImageMock = vi.fn(function () {
+        return image;
+      });
+      vi.stubGlobal('Image', ImageMock);
+      const { result } = renderAt('/product/four-hour-sst/sst-filled?region=Dongara&date=' + date, product, client);
+      return { client, image, ImageMock, result };
+    };
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      vi.useRealTimers();
+    });
+
+    it('waits for the map and inserts the verified hour into the correct region in date order', async () => {
+      setRegionCode('Brisbane');
+      const { client, image, result } = renderGap();
+      expect(result.current.isLoading).toBe(true);
+      expect(image.src).toContain('/SST_4hr/SST_Filled/Dongara/2026030100.gif');
+      image.dispatchEvent(new Event('load'));
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+      const dates = ['2026022808', requested, '2026030316'];
+      expect(result.current.dateList.map((item) => item.date)).toEqual(dates);
+      expect(client.getQueryData(key)).toMatchObject([{ files: dates.map((date) => ({ name: date + '.gif' })) }]);
+      expect(client.getQueryData(['dateList', product, 'Brisbane'])).toBeUndefined();
+    });
+
+    it('leaves the index unchanged on an image error', async () => {
+      const { image, result } = renderGap();
+      image.dispatchEvent(new Event('error'));
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+      expect(result.current.dateList.map((item) => item.date)).toEqual(indexed);
+    });
+
+    it('falls back after five seconds and ignores a late load', async () => {
+      vi.useFakeTimers();
+      const { image, result } = renderGap();
+      await act(() => vi.advanceTimersByTimeAsync(4999));
+      expect(result.current.isLoading).toBe(true);
+      await act(() => vi.advanceTimersByTimeAsync(10));
+      expect(result.current.isLoading).toBe(false);
+      expect(image.onload).toBeNull();
+      expect(image.onerror).toBeNull();
+      expect(result.current.dateList.map((item) => item.date)).toEqual(indexed);
+    });
+
+    it.each(['20260301', '2026022806', '2026030316'])('skips the image check for %s', (date) => {
+      const { ImageMock, result } = renderGap(date);
+      expect(result.current.isLoading).toBe(false);
+      expect(ImageMock).not.toHaveBeenCalled();
+    });
   });
 
   it("uses the URL's region before the store catches up", async () => {

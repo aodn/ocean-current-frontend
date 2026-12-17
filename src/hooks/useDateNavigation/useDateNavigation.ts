@@ -96,7 +96,7 @@ const parseBasicDate = (dateParam: string, dateFormat: DateFormat): Dayjs | null
  * Returns the resolved date string (which may differ from dateParam) so the caller
  * can sync it to the URL in a useEffect.
  */
-const parseDateParamForList = (
+export const parseDateParamForList = (
   dateParam: string,
   dateFormat: DateFormat,
   dates: string[],

@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Layer, MapMouseEvent, Source, useMap } from 'react-map-gl/mapbox';
 import dayjs from 'dayjs';
 import { mapboxLayerIds, mapboxSourceIds } from '@/constants/mapboxId';
+import { imageExists } from '@/utils/data-image-builder-utils/imageExists';
 import { buildStaticImageUrl } from '@/utils/data-image-builder-utils/dataImgBuilder';
 import { useProductSearchParam, useQueryParams } from '@/hooks';
 import useProductPath from '@/stores/product-store/hooks/useProductPath';
@@ -84,16 +85,6 @@ const RegionPolygonLayer: React.FC<RegionPolygonLayerProps> = ({ isMiniMap, disa
     } else {
       return today.date(15).format('YYYYMMDD');
     }
-  }, []);
-
-  const validateImageExists = useCallback((url: string): Promise<boolean> => {
-    return new Promise((resolve) => {
-      const img = new Image();
-      img.onload = () => resolve(true);
-      img.onerror = () => resolve(false);
-      img.decoding = 'async';
-      img.src = url;
-    });
   }, []);
 
   const mapFitBounds = useCallback(
@@ -272,7 +263,7 @@ const RegionPolygonLayer: React.FC<RegionPolygonLayerProps> = ({ isMiniMap, disa
                 RegionScope.State,
                 regionCode,
               );
-              const exists = await validateImageExists(candidateUrl);
+              const exists = await imageExists(candidateUrl);
               if (!exists) {
                 monthlyMeansDate = dayjs(monthlyMeansDate, 'YYYYMMDD').subtract(1, 'month').date(15).format('YYYYMMDD');
               }
@@ -330,7 +321,6 @@ const RegionPolygonLayer: React.FC<RegionPolygonLayerProps> = ({ isMiniMap, disa
       fallbackLatestDate,
       dateFromUrl,
       getMonthlyMeansDate,
-      validateImageExists,
       isSealCtdRelatedProduct,
       isFishSoopAnomaly,
     ],
