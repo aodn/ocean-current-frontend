@@ -92,7 +92,8 @@ Linked worktrees live at `../ocean-current-frontend.worktrees/<type>/<branch-nam
 - **Commits:** gitmoji prefix in `:shortcode:` form (e.g. `:bug:`, `:sparkles:`, `:lipstick:`, `:white_check_mark:`, `:fire:`), enforced by commitlint; header max 72 characters.
 - **Pre-commit (Husky):** lint-staged (ESLint + Prettier on staged files) then the full `yarn test` suite.
 - **CI** (`.github/workflows/ci.yml`): lint, coverage, production build, and Playwright E2E.
-- **PRs:** keep changes focused, link the relevant issue (`aodn/backlog#11164` for backlog issues or `#440` for issues in this repository), describe user-visible behaviour and how it was validated, and include screenshots for UI changes. Before requesting review, run `yarn lint`, `yarn prettier`, `yarn test`, and the relevant Playwright specs.
+- **Issue references:** Always use the full `owner/repository#number` format, including for this repository. Examples include `aodn/backlog#11164` and `aodn/ocean-current-frontend#440`.
+- **PRs:** keep changes focused, link the relevant issue, describe user-visible behaviour and how it was validated, and include screenshots for UI changes. Before requesting review, run `yarn lint`, `yarn prettier`, `yarn test`, and the relevant Playwright specs.
 
 ## Coding Principles
 
