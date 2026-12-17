@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router';
 import dayjs from 'dayjs';
 import { getDateFormatByProductIdAndRegionScope } from '@/utils/date-utils/date';
@@ -113,6 +113,30 @@ const shouldUseSealCtdProcessor = (productId: ProductID, files: ImageFile[]): bo
   return files?.some(({ name }) => SEAL_CTD_FILENAME_REGEX.test(name)) || false;
 };
 
+// Check the file off screen so a failed request never appears as a broken map.
+// Bound the wait before falling back to the nearest indexed date.
+const checkSstMap = (region: string, date: string) => {
+  const url = buildStaticImageUrl(
+    'fourHourSst-sstFilled',
+    dayjs(date, DateFormat.HOUR),
+    region,
+    RegionScope.Local,
+    RegionScope.Local,
+    region,
+  );
+  return new Promise<boolean>((resolve) => {
+    const image = new Image();
+    const timeout = setTimeout(() => resolve(false), 5000);
+    const finish = (exists: boolean) => {
+      clearTimeout(timeout);
+      resolve(exists);
+    };
+    image.onload = () => finish(true);
+    image.onerror = () => finish(false);
+    image.src = url;
+  });
+};
+
 const useDateList = ({ productId, mode = 'list' }: UseDateListOptions) => {
   const isRangeMode = mode === 'range';
   const shouldUseApi =
@@ -149,12 +173,53 @@ const useDateList = ({ productId, mode = 'list' }: UseDateListOptions) => {
     ...sharedQueryConfig,
   });
 
+  const dateListKey = ['dateList', productId, region];
   const standardQuery = useQuery({
-    queryKey: ['dateList', productId, region],
+    queryKey: dateListKey,
     queryFn: () => fetchImageListByProductIdAndRegion(productId, region!),
     enabled:
       !isRangeMode && shouldUseApi && !isArgo && !isFishSoopFinder && Boolean(region) && !isTidalCurrentsPointSelected,
     ...sharedQueryConfig,
+  });
+
+  // The 4h SST index can skip whole days even when the map exists (#440).
+  // Check only the requested map in a gap, never ordinary east/west hour differences.
+  const queryClient = useQueryClient();
+  const requested = searchParams.get('date');
+  const requestedDay = requested?.slice(0, DateFormat.DAY.length);
+  const gapDate =
+    productId === 'fourHourSst-sstFilled' &&
+    !isRangeMode &&
+    region &&
+    requestedDay &&
+    dayjs(requested, DateFormat.HOUR, true).isValid() &&
+    standardQuery.data?.length &&
+    !standardQuery.data.some((group) => group.files.some((file) => file.name.startsWith(requestedDay)))
+      ? requested
+      : null;
+  const gapQuery = useQuery({
+    queryKey: ['sstGap', productId, region, gapDate],
+    enabled: !!gapDate,
+    queryFn: async () => {
+      if (!gapDate || !region) return false;
+      if (!(await checkSstMap(region, gapDate))) return false;
+
+      // Keep the verified map available when stepping away and back. Filled SST
+      // has one flat file group per region.
+      const name = gapDate + '.gif';
+      queryClient.setQueryData<ImageListResponse[]>(dateListKey, (groups) => {
+        if (!groups?.length || groups.some((group) => group.files.some((file) => file.name === name))) {
+          return groups;
+        }
+        const [first, ...rest] = groups;
+        const files = [...first.files, { name }].sort((a, b) => a.name.localeCompare(b.name));
+        return [{ ...first, files }, ...rest];
+      });
+      return true;
+    },
+    // The list retains successful checks. Retry transient failures on a later visit.
+    gcTime: 0,
+    refetchOnWindowFocus: false,
   });
 
   const tidalCurrentsPointQuery = useQuery({
@@ -298,7 +363,7 @@ const useDateList = ({ productId, mode = 'list' }: UseDateListOptions) => {
     // (e.g. when the region hasn't been set in the store yet). Using isLoading alone would
     // return false while the query is disabled, causing the synthetic fallback date list
     // (generateDateRange) to be incorrectly treated as resolved real data and written to the URL.
-    if (shouldUseApi) return standardQuery.isPending;
+    if (shouldUseApi) return standardQuery.isPending || gapQuery.isLoading;
     return monthlyMeansMockQuery.isLoading;
   };
 

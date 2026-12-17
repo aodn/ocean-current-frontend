@@ -32,6 +32,7 @@ import { TidalCurrentsRegion } from '@/constants/tidalCurrents';
 import { CurrentMetersDeploymentPlotNames } from '@/types/currentMeters';
 import { RegionScope } from '@/constants/region';
 import useProductStore from '@/stores/product-store/productStore';
+import { parseDateParamForList } from '@/hooks/useDateNavigation/useDateNavigation';
 import { useDateList } from '@/hooks';
 import DataImageWithArgoMap from '../data-image/DataImageWithArgoMap';
 import DataImageWithCurrentMetersMap from '../data-image/DataImageWithCurrentMetersMap';
@@ -288,6 +289,23 @@ const ProductContent: React.FC = () => {
         </video>
       </div>
     );
+  }
+
+  // Do not mount a provisional map while the picker is correcting the URL (#440).
+  if (useProductId === 'fourHourSst-sstFilled') {
+    const requested = urlParams.date;
+    if (isProductDateListLoading || !requested || isDateResolving) return <Loading />;
+    if (!dateList.some((item) => item.date === requested)) {
+      const { resolvedDateParam } = parseDateParamForList(
+        requested,
+        DateFormat.HOUR,
+        dateList.map((item) => item.date),
+        useProductId,
+      );
+      if (resolvedDateParam) return <Loading />;
+    } else if (useDate.format(DateFormat.HOUR) !== requested) {
+      return <Loading />;
+    }
   }
 
   // Render with Argo tags: eac-mooring-array, four-hour-sst, six-hour-sst, and ocean-colour-chl-a, adjusted-sea-level-anomaly

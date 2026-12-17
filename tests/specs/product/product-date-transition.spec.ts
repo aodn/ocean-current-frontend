@@ -339,3 +339,59 @@ test.describe('Product Date Transition — 4h SST region switch (#374)', () => {
     });
   }
 });
+
+test.describe('Daily to four-hour SST in Dongara (#440)', () => {
+  for (const scenario of ['indexed', 'unindexed', 'missing'] as const) {
+    test(`switches directly to the resolved map when midnight is ${scenario}`, async ({ page, productPage }) => {
+      await page.clock.setFixedTime(new Date(2026, 2, 26, 11));
+      const midnight = '2026030100';
+      const expected = scenario === 'missing' ? '2026022808' : midnight;
+      const hours = scenario === 'indexed' ? [midnight, '2026030112'] : ['2026022808', '2026030316'];
+      await page.route('**/metadata/latest-dates/**', (route) => route.fulfill({ json: { regionLatestDates: [] } }));
+      await page.route('**/metadata/image-list/**', async (route) => {
+        const productId = new URL(route.request().url()).pathname.split('/').pop();
+        const dates = productId === 'sixDaySst-sst' ? ['20260301'] : hours;
+        await route.fulfill({
+          json: [
+            { productId, region: 'Dongara', path: 'Dongara', files: dates.map((date) => ({ name: date + '.gif' })) },
+          ],
+        });
+      });
+      await page.route('**/Dongara/*.gif', (route) => {
+        const url = route.request().url();
+        if (scenario === 'missing' && url.endsWith(midnight + '.gif')) {
+          return route.fulfill({ status: 404 });
+        }
+        return route.fulfill({
+          contentType: 'image/gif',
+          body: Buffer.from('R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==', 'base64'),
+        });
+      });
+      await productPage.goto('/product/six-day-sst/sst?region=Dongara&date=20260301');
+      await expect(productPage.selectedDate).toHaveText('01 Mar 2026');
+      const maps = await page.evaluateHandle(() => {
+        const seen = new Set<string>();
+        new MutationObserver(() => {
+          for (const img of document.images) {
+            if (img.src.includes('/SST_4hr/SST_Filled/Dongara/')) seen.add(img.src.split('/').pop()!);
+          }
+        }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
+        return seen;
+      });
+      await productPage.switchProductViaDropdown('Four-hour SST');
+      await expect(productPage.selectedDate).toHaveText(
+        scenario === 'missing' ? '28 Feb 2026 08:00' : '01 Mar 2026 00:00',
+      );
+      await expect(page.locator(`img[src$="/SST_4hr/SST_Filled/Dongara/${expected}.gif"]`).first()).toBeVisible();
+      expect(productPage.getSearchParamFromURL('date')).toBe(expected);
+      expect(await maps.evaluate((seen) => [...seen])).toEqual([expected + '.gif']);
+
+      if (scenario === 'unindexed') {
+        await productPage.datePreviousButton.click();
+        await expect(productPage.selectedDate).toHaveText('28 Feb 2026 08:00');
+        await productPage.dateNextButton.click();
+        await expect(productPage.selectedDate).toHaveText('01 Mar 2026 00:00');
+      }
+    });
+  }
+});
