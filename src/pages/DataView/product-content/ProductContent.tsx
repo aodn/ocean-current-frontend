@@ -128,6 +128,13 @@ const ProductContent: React.FC = () => {
     ...sharedQueryConfig,
   });
 
+  // The URL changes one render before the store. Use the indexed hour for both the map and its Argo tags.
+  const isFilledSst = useProductId === 'fourHourSst-sstFilled';
+  const requested = urlParams.date;
+  const isIndexedHour = isFilledSst && requested && dateList.some((item) => item.date === requested);
+  const mapDate =
+    isIndexedHour && useDate.format(DateFormat.HOUR) !== requested ? dayjs(requested, DateFormat.HOUR, true) : useDate;
+
   // Build image URL
   const chooseImg = useCallback((): string | undefined => {
     try {
@@ -160,7 +167,7 @@ const ProductContent: React.FC = () => {
         default:
           return buildStaticImageUrl(
             useProductId,
-            useDate,
+            mapDate,
             regionData.path ?? 'Au',
             regionData.scope,
             regionData.targetPath,
@@ -185,6 +192,7 @@ const ProductContent: React.FC = () => {
     fishSoopAnomalyResolved,
     useProductId,
     useDate,
+    mapDate,
     regionData,
     useRegionCode,
     argoParams,
@@ -291,11 +299,10 @@ const ProductContent: React.FC = () => {
     );
   }
 
-  // Do not mount a provisional map while the picker is correcting the URL (#440).
-  if (useProductId === 'fourHourSst-sstFilled') {
-    const requested = urlParams.date;
+  // Wait for date corrections, but keep the map mounted on ordinary date steps.
+  if (isFilledSst) {
     if (isProductDateListLoading || !requested || isDateResolving) return <Loading />;
-    if (!dateList.some((item) => item.date === requested)) {
+    if (!isIndexedHour) {
       const { resolvedDateParam } = parseDateParamForList(
         requested,
         DateFormat.HOUR,
@@ -303,8 +310,6 @@ const ProductContent: React.FC = () => {
         useProductId,
       );
       if (resolvedDateParam) return <Loading />;
-    } else if (useDate.format(DateFormat.HOUR) !== requested) {
-      return <Loading />;
     }
   }
 
@@ -313,7 +318,7 @@ const ProductContent: React.FC = () => {
     return (
       <DataImageWithArgoMap
         src={chooseImg()!}
-        date={useDate}
+        date={mapDate}
         productId={useProductId}
         regionCode={regionData.path ?? 'Au'}
         regionScope={regionData.scope}

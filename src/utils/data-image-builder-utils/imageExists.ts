@@ -12,7 +12,12 @@ export const imageExists = (url: string, timeoutMs?: number): Promise<boolean> =
 
     image.onload = () => finish(true);
     image.onerror = () => finish(false);
-    if (timeoutMs !== undefined) timer = setTimeout(() => finish(false), timeoutMs);
+    if (timeoutMs !== undefined) {
+      timer = setTimeout(() => {
+        finish(false);
+        image.removeAttribute('src');
+      }, timeoutMs);
+    }
     image.decoding = 'async';
     image.src = url;
   });

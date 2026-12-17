@@ -164,7 +164,7 @@ describe('ProductContent — Current Meters calendar view', () => {
 });
 
 describe('ProductContent — Filled SST date resolution', () => {
-  it('waits for the URL and store to agree before mounting the resolved map', () => {
+  it('uses the indexed URL hour while the date store catches up', () => {
     const client = createTestQueryClient();
     const product = 'fourHourSst-sstFilled';
     const latest = '2026030112';
@@ -195,8 +195,9 @@ describe('ProductContent — Filled SST date resolution', () => {
     rerender(view('2026030100', 0));
     expect(screen.queryByAltText('SST map')).not.toBeInTheDocument();
     rerender(view(latest, 0));
-    expect(screen.queryByAltText('SST map')).not.toBeInTheDocument();
+    const map = screen.getByAltText('SST map');
+    expect(map).toHaveAttribute('src', expect.stringContaining('/Dongara/2026030112.gif'));
     rerender(view(latest, 12));
-    expect(screen.getByAltText('SST map')).toHaveAttribute('src', expect.stringContaining('/Dongara/2026030112.gif'));
+    expect(screen.getByAltText('SST map')).toBe(map);
   });
 });

@@ -411,6 +411,18 @@ test.describe('Daily to four-hour SST in Dongara (#440)', () => {
       expect(productPage.getSearchParamFromURL('date')).toBe(expected);
       expect(await maps.evaluate((seen) => [...seen])).toEqual([expected + '.gif']);
 
+      if (scenario === 'indexed') {
+        const map = page.locator('img[src*="/SST_4hr/SST_Filled/Dongara/"]').first();
+        const original = await map.elementHandle();
+        await productPage.dateNextButton.click();
+        await expect(map).toHaveAttribute('src', /2026030112\.gif$/);
+        await expect(map).toHaveAttribute('alt', /2026030112$/);
+        expect(await map.evaluate((image, previous) => image === previous, original)).toBe(true);
+        await productPage.datePreviousButton.click();
+        await expect(map).toHaveAttribute('src', /2026030100\.gif$/);
+        expect(await map.evaluate((image, previous) => image === previous, original)).toBe(true);
+      }
+
       if (scenario === 'unindexed') {
         await productPage.datePreviousButton.click();
         await expect(productPage.selectedDate).toHaveText('28 Feb 2026 08:00');
