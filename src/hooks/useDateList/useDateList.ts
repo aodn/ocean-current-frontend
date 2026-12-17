@@ -11,6 +11,7 @@ import { ArgoProfileCycle } from '@/types/argo';
 import { DateFormat, DateItem } from '@/types/date';
 import useProductStore from '@/stores/product-store/productStore';
 import useArgoStore from '@/stores/argo-store/argoStore';
+import { imageExists } from '@/utils/data-image-builder-utils/imageExists';
 import { buildStaticImageUrl } from '@/utils/data-image-builder-utils/dataImgBuilder';
 import { FISHSOOP_FINDER_START_DATE } from '@/constants/fishSoop';
 import { RegionScope } from '@/constants/region';
@@ -124,17 +125,7 @@ const checkSstMap = (region: string, date: string) => {
     RegionScope.Local,
     region,
   );
-  return new Promise<boolean>((resolve) => {
-    const image = new Image();
-    const timeout = setTimeout(() => resolve(false), 5000);
-    const finish = (exists: boolean) => {
-      clearTimeout(timeout);
-      resolve(exists);
-    };
-    image.onload = () => finish(true);
-    image.onerror = () => finish(false);
-    image.src = url;
-  });
+  return imageExists(url, 5000);
 };
 
 const useDateList = ({ productId, mode = 'list' }: UseDateListOptions) => {
@@ -258,13 +249,7 @@ const useDateList = ({ productId, mode = 'list' }: UseDateListOptions) => {
         region!,
       );
 
-      const exists = await new Promise<boolean>((resolve) => {
-        const img = new Image();
-        img.onload = () => resolve(true);
-        img.onerror = () => resolve(false);
-        img.decoding = 'async';
-        img.src = candidateUrl;
-      });
+      const exists = await imageExists(candidateUrl);
 
       const endDateOverride = exists ? firstCandidate : firstCandidate.subtract(1, 'month');
       return generateDateRange(productId, dateFormat, regionScope, endDateOverride);

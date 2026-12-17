@@ -341,6 +341,31 @@ test.describe('Product Date Transition — 4h SST region switch (#374)', () => {
 });
 
 test.describe('Daily to four-hour SST in Dongara (#440)', () => {
+  test('an undated link resolves to the latest indexed Dongara map', async ({ page, productPage }) => {
+    await page.route('**/metadata/image-list/fourHourSst-sstFilled?*', (route) =>
+      route.fulfill({
+        json: [
+          {
+            productId: 'fourHourSst-sstFilled',
+            region: 'Dongara',
+            path: 'Dongara',
+            files: [{ name: '2026030100.gif' }, { name: '2026030112.gif' }],
+          },
+        ],
+      }),
+    );
+    await page.route('**/Dongara/*.gif', (route) =>
+      route.fulfill({
+        contentType: 'image/gif',
+        body: Buffer.from('R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==', 'base64'),
+      }),
+    );
+    await productPage.goto('/product/four-hour-sst/sst-filled?region=Dongara');
+    await expect(productPage.selectedDate).toHaveText('01 Mar 2026 12:00');
+    await expect(page.locator('img[src$="/SST_4hr/SST_Filled/Dongara/2026030112.gif"]').first()).toBeVisible();
+    expect(productPage.getSearchParamFromURL('date')).toBe('2026030112');
+  });
+
   for (const scenario of ['indexed', 'unindexed', 'missing'] as const) {
     test(`switches directly to the resolved map when midnight is ${scenario}`, async ({ page, productPage }) => {
       await page.clock.setFixedTime(new Date(2026, 2, 26, 11));
