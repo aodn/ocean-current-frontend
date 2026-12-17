@@ -114,6 +114,31 @@ const shouldUseSealCtdProcessor = (productId: ProductID, files: ImageFile[]): bo
   return files?.some(({ name }) => SEAL_CTD_FILENAME_REGEX.test(name)) || false;
 };
 
+// The index can skip a whole day even when the requested map exists
+const getMissingSstDate = (requested: string | null, groups: ImageListResponse[] | undefined) => {
+  if (!groups?.length || !requested) return null;
+  if (!dayjs(requested, DateFormat.HOUR, true).isValid()) return null;
+
+  // East and west coast maps have different hours. If the day is listed,
+  // let date navigation pick the closest available hour.
+  const day = requested.slice(0, DateFormat.DAY.length);
+  const dayIsListed = groups.some(({ files }) => files.some(({ name }) => name.startsWith(day)));
+  return dayIsListed ? null : requested;
+};
+
+const addVerifiedSstMap = (groups: ImageListResponse[] | undefined, date: string) => {
+  if (!groups?.length) return groups;
+
+  const name = date + '.gif';
+  const alreadyListed = groups.some(({ files }) => files.some((file) => file.name === name));
+  if (alreadyListed) return groups;
+
+  // Filled SST stores all maps for a region in the first group.
+  const [first, ...rest] = groups;
+  const files = [...first.files, { name }].sort((a, b) => a.name.localeCompare(b.name));
+  return [{ ...first, files }, ...rest];
+};
+
 // Check the file off screen so a failed request never appears as a broken map.
 // Bound the wait before falling back to the nearest indexed date.
 const checkSstMap = (region: string, date: string) => {
@@ -173,42 +198,24 @@ const useDateList = ({ productId, mode = 'list' }: UseDateListOptions) => {
     ...sharedQueryConfig,
   });
 
-  // The 4h SST index can skip whole days even when the map exists (#440).
-  // Check only the requested map in a gap, never ordinary east/west hour differences.
   const queryClient = useQueryClient();
-  const requested = searchParams.get('date');
-  const requestedDay = requested?.slice(0, DateFormat.DAY.length);
-  const gapDate =
-    productId === 'fourHourSst-sstFilled' &&
-    !isRangeMode &&
-    region &&
-    requestedDay &&
-    dayjs(requested, DateFormat.HOUR, true).isValid() &&
-    standardQuery.data?.length &&
-    !standardQuery.data.some((group) => group.files.some((file) => file.name.startsWith(requestedDay)))
-      ? requested
-      : null;
-  const gapQuery = useQuery({
-    queryKey: ['sstGap', productId, region, gapDate],
-    enabled: !!gapDate,
-    queryFn: async () => {
-      if (!gapDate || !region) return false;
-      if (!(await checkSstMap(region, gapDate))) return false;
+  const isFilledSstList = productId === 'fourHourSst-sstFilled' && !isRangeMode;
+  const dateToCheck =
+    isFilledSstList && region ? getMissingSstDate(searchParams.get('date'), standardQuery.data) : null;
 
-      // Keep the verified map available when stepping away and back. Filled SST
-      // has one flat file group per region.
-      const name = gapDate + '.gif';
-      queryClient.setQueryData<ImageListResponse[]>(dateListKey, (groups) => {
-        if (!groups?.length || groups.some((group) => group.files.some((file) => file.name === name))) {
-          return groups;
-        }
-        const [first, ...rest] = groups;
-        const files = [...first.files, { name }].sort((a, b) => a.name.localeCompare(b.name));
-        return [{ ...first, files }, ...rest];
-      });
-      return true;
+  const sstMapQuery = useQuery({
+    queryKey: ['sstGap', productId, region, dateToCheck],
+    enabled: !!dateToCheck,
+    queryFn: async () => {
+      if (!region || !dateToCheck) return false;
+
+      const mapExists = await checkSstMap(region, dateToCheck);
+      if (mapExists) {
+        queryClient.setQueryData<ImageListResponse[]>(dateListKey, (groups) => addVerifiedSstMap(groups, dateToCheck));
+      }
+      return mapExists;
     },
-    // The list retains successful checks. Retry transient failures on a later visit.
+    // Verified maps stay in the date list. Retry failed checks on the next visit.
     gcTime: 0,
     refetchOnWindowFocus: false,
   });
@@ -348,7 +355,7 @@ const useDateList = ({ productId, mode = 'list' }: UseDateListOptions) => {
     // (e.g. when the region hasn't been set in the store yet). Using isLoading alone would
     // return false while the query is disabled, causing the synthetic fallback date list
     // (generateDateRange) to be incorrectly treated as resolved real data and written to the URL.
-    if (shouldUseApi) return standardQuery.isPending || gapQuery.isLoading;
+    if (shouldUseApi) return standardQuery.isPending || sstMapQuery.isLoading;
     return monthlyMeansMockQuery.isLoading;
   };
 
