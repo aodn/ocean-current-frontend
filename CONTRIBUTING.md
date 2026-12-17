@@ -93,7 +93,14 @@ Branch names follow the pattern `<prefix>/<issue-number>-<brief-description>`:
 - `test/` — experimentation or POC
 - `chore/` — maintenance (cleanup, docs, etc.)
 
-Example: `feature/5348-navbar-date-picker`
+Choose the issue number format based on where the issue was opened.
+
+- `aodn/backlog` (default) uses the issue number alone, e.g. `feature/5348-navbar-date-picker`.
+- `aodn/ocean-current-frontend` uses the `fe-` prefix, e.g. `bugfix/fe-440-sst-product-date-flash`.
+
+The `fe-` prefix is only for branch names. When referencing an issue in a PR, commit,
+comment or document, always use the full `owner/repository#number` format, even for
+issues in this repository. Examples include `aodn/backlog#11164` and `aodn/ocean-current-frontend#440`.
 
 ## Making a commit
 
