@@ -6,12 +6,10 @@ export const useArgoProductValidQueryParams = () => {
   const { searchParams } = useQueryParams();
   const { mainProduct, subProduct } = useProductIdFromUrl('product') || {};
 
-  if (
-    !(
-      (isProductGroupId(mainProduct as AnyProductID) && isChildProductId(subProduct as AnyProductID)) ||
-      isStandaloneProductId(mainProduct as AnyProductID)
-    )
-  ) {
+  if (!(
+    (isProductGroupId(mainProduct as AnyProductID) && isChildProductId(subProduct as AnyProductID)) ||
+    isStandaloneProductId(mainProduct as AnyProductID)
+  )) {
     return { isArgoValid: false };
   }
 

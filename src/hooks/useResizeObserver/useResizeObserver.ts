@@ -27,9 +27,7 @@ export function useResizeObserver<T extends HTMLElement>(
 export function useResizeObserver<T extends HTMLElement>(
   ref: React.RefObject<T | null> | 'window' | T | null,
   callback:
-    | ((entry: ResizeObserverEntry) => void)
-    | ((entry: { width: number; height: number }) => void)
-    | (() => void),
+    ((entry: ResizeObserverEntry) => void) | ((entry: { width: number; height: number }) => void) | (() => void),
   debounceMs: number = 200,
 ): void {
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
