@@ -14,6 +14,8 @@ export default defineConfig(
   globalIgnores(['public/', '.yarn/']),
   {
     files: ['**/*.{js,jsx,ts,tsx}'],
+    // lint and lint-staged opt in via CLI. The dev checker turns off no-console, making its directives look unused.
+    linterOptions: { reportUnusedDisableDirectives: 'off' },
     extends: [
       js.configs.recommended,
       react.configs.flat.recommended,
