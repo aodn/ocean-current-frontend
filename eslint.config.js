@@ -2,7 +2,7 @@ import { includeIgnoreFile } from '@eslint/compat';
 import js from '@eslint/js';
 import { defineConfig, globalIgnores } from 'eslint/config';
 import prettier from 'eslint-config-prettier/flat';
-import importPlugin from 'eslint-plugin-import';
+import importPlugin from 'eslint-plugin-import-x';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
 import react from 'eslint-plugin-react';
 import hooks from 'eslint-plugin-react-hooks';
@@ -20,7 +20,7 @@ export default defineConfig(
       js.configs.recommended,
       react.configs.flat.recommended,
       react.configs.flat['jsx-runtime'],
-      // The TypeScript import preset changes extension handling and disables import/named.
+      // The TypeScript import preset changes extension handling and disables import-x/named.
       importPlugin.flatConfigs.recommended,
       jsxA11y.flatConfigs.recommended,
       tseslint.configs.recommended,
@@ -35,7 +35,7 @@ export default defineConfig(
       react: {
         version: 'detect',
       },
-      'import/resolver': {
+      'import-x/resolver': {
         typescript: true,
         node: {
           paths: ['src'],
@@ -58,7 +58,9 @@ export default defineConfig(
       ],
       quotes: ['error', 'single', { avoidEscape: true }],
       'no-undef': 'off',
-      'import/order': [
+      // The original import preset did not check for self-imports.
+      'import-x/no-self-import': 'off',
+      'import-x/order': [
         'warn',
         {
           'newlines-between': 'never',
@@ -71,7 +73,7 @@ export default defineConfig(
           ],
         },
       ],
-      'import/newline-after-import': 'error',
+      'import-x/newline-after-import': 'error',
       'no-restricted-syntax': [
         'error',
         {
