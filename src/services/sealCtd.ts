@@ -41,7 +41,7 @@ const getSealCtdGraphTags = async (imageUrl: string) => {
     }
   } catch (error) {
     console.error(error);
-    throw new Error('Unable to fetch SealCTD graph image TAG file.');
+    throw new Error('Unable to fetch SealCTD graph image TAG file.', { cause: error });
   }
 };
 
@@ -61,7 +61,7 @@ const getSealCtdMapTags = async (regionCode: string, date: string) => {
     }
   } catch (error) {
     console.error(error);
-    throw new Error('Unable to fetch SealCTD map image TAG file.');
+    throw new Error('Unable to fetch SealCTD map image TAG file.', { cause: error });
   }
 };
 

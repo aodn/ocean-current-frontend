@@ -215,7 +215,7 @@ const RegionPolygonLayer: React.FC<RegionPolygonLayerProps> = ({ isMiniMap, disa
           await waitForMapAnimationAsync(map);
 
           let targetPath = `/product/${baseProductPath}`;
-          let queryObject: Record<string, unknown> = {};
+          let queryObject: Record<string, unknown>;
           let replaceExistingParams = false;
 
           if (isCurrentMetersMooredInstrumentArray) {

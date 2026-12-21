@@ -1,11 +1,10 @@
-import { FlatProduct, MainProductWithSubProduct, Product, SubProduct } from '@/types/product';
+import { FlatProduct, Product, SubProduct } from '@/types/product';
 import { findFlatProductById, getProductByKey } from '@/utils/product-utils/product';
 import useProductStore from '../productStore';
 
 const useProductConvert = () => {
   const useProductId = useProductStore((state) => state.productParams.productId);
 
-  let product: MainProductWithSubProduct | null = null;
   let mainProduct: Product | null = null;
   let subProduct: SubProduct | null = null;
   let subProducts: SubProduct[] = [];
@@ -37,7 +36,7 @@ const useProductConvert = () => {
   const { mainProductId, subProductId } = checkMainProductKeyAndSubProductKey(flatProduct);
 
   if (mainProductId && subProductId) {
-    product = getProductByKey(mainProductId, subProductId);
+    const product = getProductByKey(mainProductId, subProductId);
     mainProduct = product.mainProduct;
     subProducts = product.mainProduct.children || [];
     if (product.subProduct) {
@@ -46,7 +45,7 @@ const useProductConvert = () => {
   }
 
   if (mainProductId && !subProductId) {
-    product = getProductByKey(mainProductId);
+    const product = getProductByKey(mainProductId);
     mainProduct = product.mainProduct;
   }
 
