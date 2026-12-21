@@ -11,7 +11,7 @@ Welcome to our project, aimed at redefining the user experience and accessibilit
 
 ### Prerequisites
 
-- Node.js 24 or later — use a version manager (e.g. fnm, nvm) with the `.nvmrc` file.
+- Node.js 24.11.0 or later — use a version manager (e.g. fnm, nvm) with the `.nvmrc` file.
 
 ### Installation
 
