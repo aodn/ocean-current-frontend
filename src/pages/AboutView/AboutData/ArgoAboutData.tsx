@@ -64,7 +64,7 @@ export const ArgoAboutData = () => {
         <li>
           The seasonal ocean climatology to which the Argo data is compared is{' '}
           <a
-            href="https://www.marine.csiro.au/~dunn/cars2009/"
+            href="https://www.cmar.csiro.au/cars/"
             target="_blank"
             rel="noreferrer noopener"
             className="text-imos-sea-blue"

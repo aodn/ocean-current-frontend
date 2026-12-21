@@ -10,6 +10,15 @@ vi.mock('@/components/DataVisualisationSidebar/components/WmoListPopup', () => (
 }));
 
 describe('ArgoAboutData', () => {
+  it('links CARS2009 to the CSIRO Atlas of Regional Seas in a new tab', () => {
+    render(<ArgoAboutData />);
+
+    const link = screen.getByRole('link', { name: 'CARS2009' });
+    expect(link).toHaveAttribute('href', 'https://www.cmar.csiro.au/cars/');
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link.getAttribute('rel')?.split(/\s+/)).toEqual(expect.arrayContaining(['noopener', 'noreferrer']));
+  });
+
   it('renders the [WMO numbers] button', () => {
     render(<ArgoAboutData />);
     expect(screen.getByRole('button', { name: /WMO numbers/i })).toBeInTheDocument();
