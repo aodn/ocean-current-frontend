@@ -38,7 +38,7 @@ const getCurrentMetersPlotsList = async (
     return listItems;
   } catch (error) {
     console.error('Error fetching and parsing HTML:', error);
-    throw new Error('Failed to fetch or parse the HTML content.');
+    throw new Error('Failed to fetch or parse the HTML content.', { cause: error });
   }
 };
 

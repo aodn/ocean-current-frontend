@@ -1,6 +1,6 @@
-import { includeIgnoreFile } from '@eslint/compat';
+import { fixupConfigRules } from '@eslint/compat';
 import js from '@eslint/js';
-import { defineConfig, globalIgnores } from 'eslint/config';
+import { defineConfig, globalIgnores, includeIgnoreFile } from 'eslint/config';
 import prettier from 'eslint-config-prettier/flat';
 import importPlugin from 'eslint-plugin-import-x';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
@@ -18,8 +18,8 @@ export default defineConfig(
     linterOptions: { reportUnusedDisableDirectives: 'off' },
     extends: [
       js.configs.recommended,
-      react.configs.flat.recommended,
-      react.configs.flat['jsx-runtime'],
+      // Remove the compatibility wrapper once eslint-plugin-react supports ESLint 10.
+      ...fixupConfigRules([react.configs.flat.recommended, react.configs.flat['jsx-runtime']]),
       // The TypeScript import preset changes extension handling and disables import-x/named.
       importPlugin.flatConfigs.recommended,
       jsxA11y.flatConfigs.recommended,

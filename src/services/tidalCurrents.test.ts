@@ -1,5 +1,6 @@
-import { describe, it, expect } from 'vitest';
-import { createTagsObjArray } from './tidalCurrents';
+import { describe, it, expect, vi } from 'vitest';
+import { ec2ProxyClient } from './httpClient';
+import { createTagsObjArray, getTidalCurrentsTagsData } from './tidalCurrents';
 
 // Helper function to create a mock RegExpStringIterator
 function createMockIterator(matches: [string, string][]): RegExpStringIterator<RegExpExecArray> {
@@ -85,4 +86,19 @@ describe('createTagsObjArray', () => {
     const result = createTagsObjArray(matches);
     expect(result).toEqual([]);
   });
+});
+
+it('preserves the request failure as the cause of the Tidal Currents error', async () => {
+  const cause = new Error('Request failed');
+  const request = vi.spyOn(ec2ProxyClient, 'get').mockRejectedValueOnce(cause);
+  const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+  try {
+    await expect(getTidalCurrentsTagsData('/test.tag')).rejects.toMatchObject({
+      message: 'Error fetching and parsing Tidal Currents TAG data',
+      cause,
+    });
+  } finally {
+    request.mockRestore();
+    log.mockRestore();
+  }
 });
