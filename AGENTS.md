@@ -8,7 +8,7 @@ Guidance for AI coding agents working in this repository.
 
 ## Common Commands
 
-Requires Node 24+ (`.nvmrc`) and Yarn 4 via Corepack (`corepack enable`). Copy `.env.local.example` → `.env.local`; only `VITE_MAPBOX_ACCESS_TOKEN` is required.
+Requires Node 24.11.0 or later and Yarn 4 via Corepack (`corepack enable`). Copy `.env.local.example` → `.env.local`; only `VITE_MAPBOX_ACCESS_TOKEN` is required.
 
 - `yarn dev` — dev server (port from `VITE_PORT`, default 5173); `yarn dev:log` also logs proxied requests
 - `yarn build` / `yarn build:edge` — `tsc` then `vite build` (edge uses `--mode edge`)
