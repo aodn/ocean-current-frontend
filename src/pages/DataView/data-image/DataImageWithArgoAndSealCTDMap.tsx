@@ -12,6 +12,7 @@ import { LinearProgress } from '@/components/Shared';
 import { cn } from '@/utils/classname-util/cn';
 
 type Marker = {
+  type: 'argo' | 'seal';
   x: number;
   y: number;
   label: string;
@@ -25,6 +26,9 @@ const LOCAL_TAG_Y_FITS: Record<string, { scale: number; offset: number }> = {
   NSW: { scale: 0.966, offset: -261.1 },
   GAB: { scale: 0.988, offset: -276.7 },
 };
+
+// Radius of the coloured part of a seal dot, in source pixels.
+const SEAL_DOT_RADIUS = 4;
 
 type DataImageWithArgoAndSealCTDMapProps = {
   src: string;
@@ -64,11 +68,13 @@ const DataImageWithArgoAndSealCTDMap: React.FC<DataImageWithArgoAndSealCTDMapPro
 
   const radius = useMediaQuery('(pointer: coarse)') ? 12 : 8;
   const markers: Marker[] = [];
+  let sealDotRadius = 0;
   if (tags && size?.src === src) {
     const { naturalWidth, naturalHeight, width, height } = size;
     const { scaleX, scaleY } = calculateImageScales(naturalWidth, naturalHeight, width, height);
     // object-contain centres the bitmap and scales both axes by the smaller ratio.
     const scale = Math.min(scaleX, scaleY);
+    sealDotRadius = SEAL_DOT_RADIUS * scale;
     const localFit = LOCAL_TAG_Y_FITS[regionCode === 'GAB-Seal' ? 'GAB' : regionCode];
     // Offsets from the bitmap centre in source pixels, with positive y pointing up.
     const getCentreOffset = ([x, y]: number[]) => {
@@ -101,6 +107,7 @@ const DataImageWithArgoAndSealCTDMap: React.FC<DataImageWithArgoAndSealCTDMapPro
     // Keep unlinked dot centres for hit testing so a nearby link cannot capture their taps.
     for (const item of tags.argoTags) {
       markers.push({
+        type: 'argo',
         ...projectMarker(item.coords),
         label: `Argo wmoId ${item.wmoId}`,
         href: profileLinks.get(`${item.wmoId}:${item.cycle}`),
@@ -108,6 +115,7 @@ const DataImageWithArgoAndSealCTDMap: React.FC<DataImageWithArgoAndSealCTDMapPro
     }
     for (const item of tags.sealTags) {
       markers.push({
+        type: 'seal',
         ...projectMarker(item.coords),
         label: `Seal tag ${item.name}`,
         href: `/product/seal-ctd-tags/10days?sealId=${item.name}&region=${regionCode}&date=${formattedDate}`,
@@ -124,14 +132,21 @@ const DataImageWithArgoAndSealCTDMap: React.FC<DataImageWithArgoAndSealCTDMapPro
     const y = event.clientY - bounds.top;
     let nearest = target;
     let distance = Math.hypot(target.x - x, target.y - y);
+    let coveringSeal: Marker | undefined;
+    let sealDistance = sealDotRadius;
     for (const marker of markers) {
       const candidate = Math.hypot(marker.x - x, marker.y - y);
       if (candidate < distance) {
         nearest = marker;
         distance = candidate;
       }
+      if (marker.type === 'seal' && candidate <= sealDistance) {
+        coveringSeal = marker;
+        sealDistance = candidate;
+      }
     }
-    return nearest;
+    // Seals are drawn over floats, so an unlinked float must not block a visible seal dot.
+    return nearest.href ? nearest : (coveringSeal ?? nearest);
   };
 
   const openMarker = (marker: Marker) => {

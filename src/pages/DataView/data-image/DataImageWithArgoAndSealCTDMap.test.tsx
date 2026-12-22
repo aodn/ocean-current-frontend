@@ -246,6 +246,30 @@ describe('daily Argo availability', () => {
     );
   });
 
+  it('opens a visible seal drawn over a float without a profile', async () => {
+    // A real pair from 25 February 2022, with the seal dot covering the float.
+    fetchTags.mockResolvedValue(`SealCTD 0.40401 0.07660 Q9901572
+Argo 0.41068 0.07522 7900925 016 csiro R7900925_016.nc`);
+    const { client } = setup();
+    const area = await screen.findByTitle('Seal tag Q9901572');
+    await waitFor(() => expect(client.isFetching()).toBe(0));
+    vi.spyOn(screen.getByRole('img'), 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 750, 780));
+
+    // On the seal dot, although the hidden float's centre is nearer.
+    fireEvent(area, new MouseEvent('pointermove', { bubbles: true, clientX: 542, clientY: 343 }));
+    expect(area).toHaveAttribute('title', 'Seal tag Q9901572');
+    fireEvent.click(area, { detail: 1, clientX: 542, clientY: 343 });
+    expect(window.open).toHaveBeenCalledExactlyOnceWith(
+      '/product/seal-ctd-tags/10days?sealId=Q9901572&region=POLAR&date=20220225',
+      '_blank',
+      'noopener,noreferrer',
+    );
+
+    // Past the seal dot, the float is still the nearest marker.
+    fireEvent.click(area, { detail: 1, clientX: 546, clientY: 343 });
+    expect(window.open).toHaveBeenCalledOnce();
+  });
+
   it('reuses cached daily profiles and keeps the indexed cycle spelling in the URL', async () => {
     const client = createTestQueryClient();
     client.setQueryData(
