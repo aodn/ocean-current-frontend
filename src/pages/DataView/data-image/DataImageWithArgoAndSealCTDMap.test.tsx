@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import dayjs from 'dayjs';
 import { createQueryWrapper } from '@/test/queryClientUtils';
 import { getSealCtdMapTags } from '@/services/sealCtd';
@@ -83,6 +83,31 @@ it('ignores late POLAR tags after switching to NSW', async () => {
   });
   expect(screen.getByTitle('Seal tag Q9900588')).toBeInTheDocument();
   expect(screen.queryByTitle('Seal tag Q9901553')).toBeNull();
+});
+
+it('removes the previous links when the next date has no tag file', async () => {
+  vi.mocked(getSealCtdMapTags)
+    .mockResolvedValueOnce('SealCTD 319 340 Q9900588')
+    .mockRejectedValueOnce(new Error('Unable to fetch'));
+  const view = (date: string) => (
+    <DataImageWithArgoAndSealCTDMap
+      productId="sealCtd-sealTracks"
+      src="/tracks.gif"
+      regionCode="NSW"
+      date={dayjs(date)}
+    />
+  );
+  const { rerender } = render(view('20130605'), { wrapper: createQueryWrapper() });
+  const image = screen.getByRole<HTMLImageElement>('img');
+  Object.defineProperties(image, { naturalWidth: { value: 700 }, naturalHeight: { value: 540 } });
+  image.width = 700;
+  image.height = 540;
+  fireEvent.load(image);
+  await screen.findByTitle('Seal tag Q9900588');
+  // Keep src unchanged so only the failed tags can remove the links.
+  rerender(view('20130606'));
+  await waitFor(() => expect(getSealCtdMapTags).toHaveBeenLastCalledWith('NSW', '20130606'));
+  await waitFor(() => expect(screen.queryByTitle('Seal tag Q9900588')).toBeNull());
 });
 
 it('chooses the nearest overlapping seal or float while keyboard activation follows focus', async () => {
