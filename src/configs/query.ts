@@ -19,7 +19,9 @@ export const defaultQueryClientConfig = {
           // eslint-disable-next-line no-console
           console.log('retry', failureCount, error);
         }
-        if (isAxiosError(error) && error.response?.status === 404) {
+        // Some services wrap the request error and keep the original as the cause.
+        const requestError = error instanceof Error && isAxiosError(error.cause) ? error.cause : error;
+        if (isAxiosError(requestError) && requestError.response?.status === 404) {
           return false;
         }
         return failureCount < 3;

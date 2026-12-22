@@ -1,19 +1,30 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import dayjs, { Dayjs } from 'dayjs';
+import React, { useCallback, useRef, useState } from 'react';
+import { Dayjs } from 'dayjs';
 import { calculateImageScales } from '@/utils/general-utils/general';
-import { ImageTagMapArea } from '@/types/argo';
-import { convertCoordsBasedOnImageScale } from '@/utils/argo-utils/argoTag';
 import ErrorImage from '@/components/Shared/ErrorImage/ErrorImage';
-import { MapImageAreas } from '@/types/dataImage';
 import { ProductID } from '@/types/product';
-import { getSealCtdMapTags } from '@/services/sealCtd';
-import { parseArgoAndSealLocationsTagData } from '@/utils/seal-ctd-utils/sealStdTags';
+import { useSealCtdMapTags } from '@/services/hooks';
 import { ArgoDepths } from '@/constants/argo';
 import { DateFormat } from '@/types/date';
-import { useResizeObserver } from '@/hooks';
+import { useMediaQuery, useResizeObserver } from '@/hooks';
 import useProductStore, { setIsProductImageLoading } from '@/stores/product-store/productStore';
 import { LinearProgress } from '@/components/Shared';
 import { cn } from '@/utils/classname-util/cn';
+
+type Marker = {
+  x: number;
+  y: number;
+  label: string;
+  href: string;
+};
+
+// The local Tracks images are not drawn to exactly the same scale as their tag coordinates.
+// These values were fitted to isolated markers on images from many dates.
+const LOCAL_TAG_X_OFFSET = -1.4;
+const LOCAL_TAG_Y_FITS: Record<string, { scale: number; offset: number }> = {
+  NSW: { scale: 0.966, offset: -261.1 },
+  GAB: { scale: 0.988, offset: -276.7 },
+};
 
 type DataImageWithArgoAndSealCTDMapProps = {
   src: string;
@@ -28,119 +39,88 @@ const DataImageWithArgoAndSealCTDMap: React.FC<DataImageWithArgoAndSealCTDMapPro
   regionCode,
   date,
 }) => {
-  const formattedDate = dayjs(date).format(DateFormat.DAY);
+  const formattedDate = date.format(DateFormat.DAY);
   const imgRef = useRef<HTMLImageElement | null>(null);
-  const [argoData, setArgoData] = useState<ImageTagMapArea[]>([]);
-  const [sealData, setSealData] = useState<MapImageAreas[]>([]);
-  const [argoCoords, setArgoCoords] = useState<ImageTagMapArea[]>([]);
-  const [sealCoords, setSealCoords] = useState<MapImageAreas[]>([]);
+  const { data: tags } = useSealCtdMapTags(regionCode, date);
+  const [size, setSize] = useState<{
+    src: string;
+    width: number;
+    height: number;
+    naturalWidth: number;
+    naturalHeight: number;
+  }>();
   const [imgErrorSrc, setImgErrorSrc] = useState<string | null>(null);
   const imgLoadError = imgErrorSrc === src;
   const isProductImageLoading = useProductStore((state) => state.isProductImageLoading);
 
-  const handleLoad = useCallback(() => {
-    setIsProductImageLoading(false);
-    if (!imgRef.current) return;
-    if (argoData.length === 0 && sealData.length === 0) return;
-
+  const measureImage = useCallback(() => {
+    if (!imgRef.current?.naturalWidth) return;
     const { naturalWidth, naturalHeight, width, height } = imgRef.current;
+    setSize({ src, naturalWidth, naturalHeight, width, height });
+  }, [src]);
+
+  useResizeObserver(imgRef, measureImage, 0);
+
+  const radius = useMediaQuery('(pointer: coarse)') ? 12 : 8;
+  const markers: Marker[] = [];
+  if (tags && size?.src === src) {
+    const { naturalWidth, naturalHeight, width, height } = size;
     const { scaleX, scaleY } = calculateImageScales(naturalWidth, naturalHeight, width, height);
-
-    // numbers/calculations below are based on the original php code in handling edge case - POLAR region
-    const xcentre = width / 2;
-    const ycentre = height / 2 - 17.5;
-    const originalScaleX = 403;
-    const originalScaleY = 411;
-
-    if (argoData.length > 0) {
-      const originalArgoCoords = argoData.map((item) => ({
-        ...item,
-        coords:
-          regionCode === 'POLAR'
-            ? [
-                Math.floor(item.coords[0] * originalScaleX * scaleX + xcentre),
-                Math.floor(-item.coords[1] * originalScaleY * scaleY + ycentre),
-                5,
-              ]
-            : item.coords,
-        href: `/product/argo?wmoid=${item.wmoId}&cycle=${item.cycle}&depth=${ArgoDepths['2000M']}&date=${formattedDate}`,
-      }));
-
-      if (regionCode === 'POLAR') {
-        setArgoCoords(originalArgoCoords as ImageTagMapArea[]);
-      } else {
-        const convertedArgoCoords = convertCoordsBasedOnImageScale(originalArgoCoords, scaleX, scaleY, naturalHeight);
-        setArgoCoords(convertedArgoCoords as ImageTagMapArea[]);
+    // object-contain centres the bitmap and scales both axes by the smaller ratio.
+    const scale = Math.min(scaleX, scaleY);
+    const localFit = LOCAL_TAG_Y_FITS[regionCode === 'GAB-Seal' ? 'GAB' : regionCode];
+    // Offsets from the bitmap centre in source pixels, with positive y pointing up.
+    const getCentreOffset = ([x, y]: number[]) => {
+      // One POLAR tag unit spans ~407.5 pixels and the pole is 16 pixels above centre.
+      if (regionCode === 'POLAR') return { dx: x * 407.5, dy: y * 407.5 + 16 };
+      // Local tags use pixels from the bottom left.
+      if (localFit) {
+        return { dx: x - naturalWidth / 2 + LOCAL_TAG_X_OFFSET, dy: y * localFit.scale + localFit.offset };
       }
-    }
-
-    if (sealData.length > 0) {
-      const originalSealCoords = sealData.map((item) => ({
-        ...item,
-        coords:
-          regionCode === 'POLAR'
-            ? [
-                Math.floor(item.coords[0] * originalScaleX * scaleX + xcentre),
-                Math.floor(-item.coords[1] * originalScaleY * scaleY + ycentre),
-                5,
-              ]
-            : item.coords,
-        href: `/product/seal-ctd-tags/10days?sealId=${item.name}&region=${regionCode}&date=${formattedDate}`,
-      }));
-
-      if (regionCode === 'POLAR') {
-        setSealCoords(originalSealCoords as MapImageAreas[]);
-      } else {
-        const convertedSealCoords = convertCoordsBasedOnImageScale(originalSealCoords, scaleX, scaleY, naturalHeight);
-
-        setSealCoords(convertedSealCoords as MapImageAreas[]);
-      }
-    }
-  }, [argoData, formattedDate, regionCode, sealData]);
-
-  useResizeObserver('window', handleLoad);
-
-  useEffect(() => {
-    const fetchTagsData = async () => {
-      const mapTags = await getSealCtdMapTags(regionCode, formattedDate);
-      if (mapTags) {
-        const { argoTags, sealTags } = parseArgoAndSealLocationsTagData(mapTags);
-        setArgoData(argoTags);
-        setSealData(sealTags);
-      }
+      return { dx: x - naturalWidth / 2, dy: y - naturalHeight / 2 };
+    };
+    const projectMarker = (coords: number[]) => {
+      const { dx, dy } = getCentreOffset(coords);
+      return { x: Math.round(width / 2 + dx * scale), y: Math.round(height / 2 - dy * scale) };
     };
 
-    fetchTagsData();
-  }, [formattedDate, regionCode]);
+    for (const item of tags.argoTags) {
+      markers.push({
+        ...projectMarker(item.coords),
+        label: `Argo wmoId ${item.wmoId}`,
+        href: `/product/argo?wmoid=${item.wmoId}&cycle=${item.cycle}&depth=${ArgoDepths['2000M']}&date=${formattedDate}`,
+      });
+    }
+    for (const item of tags.sealTags) {
+      markers.push({
+        ...projectMarker(item.coords),
+        label: `Seal tag ${item.name}`,
+        href: `/product/seal-ctd-tags/10days?sealId=${item.name}&region=${regionCode}&date=${formattedDate}`,
+      });
+    }
+  }
 
-  const handleCircleClick = (area: ImageTagMapArea | MapImageAreas) => {
-    window.open(area.href, '_blank', 'noopener,noreferrer');
+  // Overlapping image-map circles send clicks to the first area in DOM order.
+  const nearestMarker = (event: React.MouseEvent, target: Marker) => {
+    const bounds = imgRef.current?.getBoundingClientRect();
+    if (!bounds) return target;
+
+    const x = event.clientX - bounds.left;
+    const y = event.clientY - bounds.top;
+    let nearest = target;
+    let distance = Math.hypot(target.x - x, target.y - y);
+    for (const marker of markers) {
+      const candidate = Math.hypot(marker.x - x, marker.y - y);
+      if (candidate < distance) {
+        nearest = marker;
+        distance = candidate;
+      }
+    }
+    return nearest;
   };
 
-  useEffect(() => {
-    handleLoad();
-
-    const imageElement = imgRef.current;
-    if (imageElement) {
-      if (imageElement.complete) {
-        handleLoad();
-      } else {
-        imageElement.addEventListener('load', handleLoad);
-      }
-    }
-
-    return () => {
-      if (imageElement) {
-        imageElement.removeEventListener('load', handleLoad);
-      }
-    };
-  }, [argoData, formattedDate, handleLoad, regionCode, sealData]);
-
-  const handleKeyDown = (e: React.KeyboardEvent, area: ImageTagMapArea | MapImageAreas) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      handleCircleClick(area);
-    }
+  const openMarker = (marker: Marker) => {
+    window.open(marker.href, '_blank', 'noopener,noreferrer');
   };
 
   if (imgLoadError) {
@@ -156,7 +136,12 @@ const DataImageWithArgoAndSealCTDMap: React.FC<DataImageWithArgoAndSealCTDMapPro
       )}
       <div className={cn('relative inline-block h-full w-full')}>
         <img
+          key={src}
           ref={imgRef}
+          onLoad={() => {
+            setIsProductImageLoading(false);
+            measureImage();
+          }}
           src={src}
           alt={`Argo and Seal locations in ${regionCode}`}
           useMap="#argo-and-seal-tag-map"
@@ -167,30 +152,29 @@ const DataImageWithArgoAndSealCTDMap: React.FC<DataImageWithArgoAndSealCTDMapPro
           }}
         />
         <map name="argo-and-seal-tag-map">
-          {argoCoords.map((area, index) => (
+          {markers.map((marker) => (
             <area
-              key={area.wmoId ?? index}
-              shape={area.shape}
-              coords={area.coords.join(',')}
-              alt={`Argo wmoId ${area.wmoId}`}
-              onClick={() => handleCircleClick(area)}
-              onKeyDown={(e) => handleKeyDown(e, area)}
+              key={marker.href}
+              shape="circle"
+              coords={`${marker.x},${marker.y},${radius}`}
+              alt={marker.label}
+              title={marker.label}
+              onPointerMove={(event) => {
+                if (event.pointerType === 'touch') return;
+                const label = nearestMarker(event, marker).label;
+                if (event.currentTarget.title !== label) event.currentTarget.title = label;
+              }}
+              onPointerLeave={(event) => {
+                event.currentTarget.title = marker.label;
+              }}
+              onClick={(event) => openMarker(event.detail === 0 ? marker : nearestMarker(event, marker))}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
+                  openMarker(marker);
+                }
+              }}
               tabIndex={0}
-              title={`Argo wmoId ${area.wmoId}`}
-              role="link"
-              className="cursor-pointer"
-            />
-          ))}
-          {sealCoords.map((area) => (
-            <area
-              key={area.name}
-              shape={area.shape}
-              coords={area.coords.join(',')}
-              alt={`Seal tag ${area.name}`}
-              onClick={() => handleCircleClick(area)}
-              onKeyDown={(e) => handleKeyDown(e, area)}
-              tabIndex={0}
-              title={`Seal tag ${area.name}`}
               role="link"
               className="cursor-pointer"
             />
