@@ -18,6 +18,14 @@ type Marker = {
   href: string;
 };
 
+// The local Tracks images are not drawn to exactly the same scale as their tag coordinates.
+// These values were fitted to isolated markers on images from many dates.
+const LOCAL_TAG_X_OFFSET = -1.4;
+const LOCAL_TAG_Y_FITS: Record<string, { scale: number; offset: number }> = {
+  NSW: { scale: 0.966, offset: -261.1 },
+  GAB: { scale: 0.988, offset: -276.7 },
+};
+
 type DataImageWithArgoAndSealCTDMapProps = {
   src: string;
   productId: ProductID;
@@ -60,12 +68,19 @@ const DataImageWithArgoAndSealCTDMap: React.FC<DataImageWithArgoAndSealCTDMapPro
     const { scaleX, scaleY } = calculateImageScales(naturalWidth, naturalHeight, width, height);
     // object-contain centres the bitmap and scales both axes by the smaller ratio.
     const scale = Math.min(scaleX, scaleY);
-    const projectMarker = ([x, y]: number[]) => {
-      // Offsets from the bitmap centre, with positive y pointing up.
-      // NSW and GAB tags use pixels from the bottom left. On POLAR GIFs,
-      // one tag unit spans ~407.5 pixels and the pole is 16 pixels above centre.
-      const dx = regionCode === 'POLAR' ? x * 407.5 : x - naturalWidth / 2;
-      const dy = regionCode === 'POLAR' ? y * 407.5 + 16 : y - naturalHeight / 2;
+    const localFit = LOCAL_TAG_Y_FITS[regionCode === 'GAB-Seal' ? 'GAB' : regionCode];
+    // Offsets from the bitmap centre in source pixels, with positive y pointing up.
+    const getCentreOffset = ([x, y]: number[]) => {
+      // One POLAR tag unit spans ~407.5 pixels and the pole is 16 pixels above centre.
+      if (regionCode === 'POLAR') return { dx: x * 407.5, dy: y * 407.5 + 16 };
+      // Local tags use pixels from the bottom left.
+      if (localFit) {
+        return { dx: x - naturalWidth / 2 + LOCAL_TAG_X_OFFSET, dy: y * localFit.scale + localFit.offset };
+      }
+      return { dx: x - naturalWidth / 2, dy: y - naturalHeight / 2 };
+    };
+    const projectMarker = (coords: number[]) => {
+      const { dx, dy } = getCentreOffset(coords);
       return { x: Math.round(width / 2 + dx * scale), y: Math.round(height / 2 - dy * scale) };
     };
 

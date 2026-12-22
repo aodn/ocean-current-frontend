@@ -7,32 +7,53 @@ import DataImageWithArgoAndSealCTDMap from './DataImageWithArgoAndSealCTDMap';
 vi.mock('@/services/sealCtd', () => ({ getSealCtdMapTags: vi.fn() }));
 vi.mock('@/hooks', () => ({ useResizeObserver: vi.fn(), useMediaQuery: () => false }));
 
+// Tag coordinates and the dot centres measured on the matching GIFs, in source pixels from the top left.
 it.each([
-  { region: 'NSW', date: '20130605', seal: 'Q9900588', x: 318.8682, y: 340.28611, width: 700, height: 540 },
-  { region: 'GAB', date: '20151225', seal: 'Q9900817', x: 218.1991, y: 414.1, width: 650, height: 560 },
-])(
-  'centres $region tag coordinates on the fitted Tracks image',
-  async ({ region, date, seal, x, y, width, height }) => {
-    vi.mocked(getSealCtdMapTags).mockResolvedValue(`SealCTD ${x} ${y} ${seal}`);
-    render(
-      <DataImageWithArgoAndSealCTDMap
-        productId="sealCtd-sealTracks"
-        src="/tracks.gif"
-        regionCode={region}
-        date={dayjs(date)}
-      />,
-      { wrapper: createQueryWrapper() },
-    );
-    const image = screen.getByRole<HTMLImageElement>('img');
-    Object.defineProperties(image, { naturalWidth: { value: width }, naturalHeight: { value: height } });
-    // Half-size bitmap, with a 100px margin on each side.
-    image.width = width / 2 + 200;
-    image.height = height / 2;
-    fireEvent.load(image);
-    const area = await screen.findByTitle(`Seal tag ${seal}`);
-    expect(area).toHaveAttribute('coords', `${Math.round(100 + x / 2)},${Math.round((height - y) / 2)},8`);
+  {
+    region: 'NSW',
+    date: '20130605',
+    width: 700,
+    height: 540,
+    seals: [
+      { id: 'Q9900587', tag: '230.01293 105.23830', dot: [229.5, 429.5] },
+      { id: 'Q9900588', tag: '318.86820 340.28611', dot: [317.5, 202.5] },
+    ],
   },
-);
+  {
+    region: 'GAB',
+    date: '20151225',
+    width: 650,
+    height: 560,
+    seals: [
+      { id: 'Q9900817', tag: '218.19910 414.10000', dot: [217, 147.5] },
+      { id: 'Q9900818', tag: '355.06180 240.87100', dot: [354, 318.5] },
+    ],
+  },
+])('centres $region links on the visible dots', async ({ region, date, width, height, seals }) => {
+  vi.mocked(getSealCtdMapTags).mockResolvedValue(seals.map(({ id, tag }) => `SealCTD ${tag} ${id}`).join('\n'));
+  render(
+    <DataImageWithArgoAndSealCTDMap
+      productId="sealCtd-sealTracks"
+      src="/tracks.gif"
+      regionCode={region}
+      date={dayjs(date)}
+    />,
+    { wrapper: createQueryWrapper() },
+  );
+  const image = screen.getByRole<HTMLImageElement>('img');
+  Object.defineProperties(image, { naturalWidth: { value: width }, naturalHeight: { value: height } });
+  // Double-size bitmap, with a 100px margin on each side.
+  image.width = width * 2 + 200;
+  image.height = height * 2;
+  fireEvent.load(image);
+  for (const { id, dot } of seals) {
+    const area = await screen.findByTitle(`Seal tag ${id}`);
+    const [x, y, radius] = area.getAttribute('coords')!.split(',').map(Number);
+    // Within one source pixel of the dot.
+    expect(Math.hypot(x - (100 + dot[0] * 2), y - dot[1] * 2)).toBeLessThanOrEqual(2);
+    expect(radius).toBe(8);
+  }
+});
 
 it('ignores late POLAR tags after switching to NSW', async () => {
   let finishPolar!: (tags: string) => void;
