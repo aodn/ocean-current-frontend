@@ -145,8 +145,8 @@ const DataImageWithArgoAndSealCTDMap: React.FC<DataImageWithArgoAndSealCTDMapPro
         sealDistance = candidate;
       }
     }
-    // Seals are drawn over floats, so an unlinked float must not block a visible seal dot.
-    return nearest.href ? nearest : (coveringSeal ?? nearest);
+    // Seals are drawn over floats, so a click on a visible seal dot belongs to the seal.
+    return coveringSeal ?? nearest;
   };
 
   const openMarker = (marker: Marker) => {

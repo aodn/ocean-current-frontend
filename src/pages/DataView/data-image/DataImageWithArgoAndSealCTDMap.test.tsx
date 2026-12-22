@@ -270,6 +270,31 @@ Argo 0.41068 0.07522 7900925 016 csiro R7900925_016.nc`);
     expect(window.open).toHaveBeenCalledOnce();
   });
 
+  it('opens a visible seal drawn over part of a float with a profile', async () => {
+    fetchTags.mockResolvedValue(`SealCTD 0.61091 0.10960 Q9901580
+  Argo 0.60574 0.11892 7900896 081 csiro R7900896_081.nc`);
+    fetchProfiles.mockResolvedValue({ data: html.replaceAll('1901831', '7900896').replace('_235', '_81') });
+    setup();
+    const float = await screen.findByTitle('Argo wmoId 7900896');
+    vi.spyOn(screen.getByRole('img'), 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 750, 780));
+
+    // On the seal dot, although the float's centre is nearer.
+    fireEvent.click(float, { detail: 1, clientX: 622, clientY: 327 });
+    expect(window.open).toHaveBeenLastCalledWith(
+      '/product/seal-ctd-tags/10days?sealId=Q9901580&region=POLAR&date=20220225',
+      '_blank',
+      'noopener,noreferrer',
+    );
+
+    // Outside the seal dot, the float still opens.
+    fireEvent.click(float, { detail: 1, clientX: 621, clientY: 324 });
+    expect(window.open).toHaveBeenLastCalledWith(
+      '/product/argo?wmoid=7900896&cycle=81&depth=0-2000m&date=20220225',
+      '_blank',
+      'noopener,noreferrer',
+    );
+  });
+
   it('reuses cached daily profiles and keeps the indexed cycle spelling in the URL', async () => {
     const client = createTestQueryClient();
     client.setQueryData(
