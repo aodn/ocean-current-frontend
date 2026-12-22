@@ -3,7 +3,7 @@ import { Dayjs } from 'dayjs';
 import { calculateImageScales } from '@/utils/general-utils/general';
 import ErrorImage from '@/components/Shared/ErrorImage/ErrorImage';
 import { ProductID } from '@/types/product';
-import { useSealCtdMapTags } from '@/services/hooks';
+import { useArgoProfilesByDate, useSealCtdMapTags } from '@/services/hooks';
 import { ArgoDepths } from '@/constants/argo';
 import { DateFormat } from '@/types/date';
 import { useMediaQuery, useResizeObserver } from '@/hooks';
@@ -15,7 +15,7 @@ type Marker = {
   x: number;
   y: number;
   label: string;
-  href: string;
+  href: string | undefined;
 };
 
 // The local Tracks images are not drawn to exactly the same scale as their tag coordinates.
@@ -42,6 +42,7 @@ const DataImageWithArgoAndSealCTDMap: React.FC<DataImageWithArgoAndSealCTDMapPro
   const formattedDate = date.format(DateFormat.DAY);
   const imgRef = useRef<HTMLImageElement | null>(null);
   const { data: tags } = useSealCtdMapTags(regionCode, date);
+  const profiles = useArgoProfilesByDate(date, { enabled: !!tags?.argoTags.length });
   const [size, setSize] = useState<{
     src: string;
     width: number;
@@ -84,11 +85,25 @@ const DataImageWithArgoAndSealCTDMap: React.FC<DataImageWithArgoAndSealCTDMapPro
       return { x: Math.round(width / 2 + dx * scale), y: Math.round(height / 2 - dy * scale) };
     };
 
+    // The index supplies the figure identifiers, while Tracks supplies the positions.
+    const profileLinks = new Map<string, string>();
+    if (profiles.isSuccess) {
+      for (const { worldMeteorologicalOrgId: id, cycle, depth, date: day } of profiles.data) {
+        if (day !== formattedDate || depth !== ArgoDepths['2000M']) continue;
+        if (!/^\d+$/.test(id) || !/^\d+$/.test(cycle)) continue;
+        profileLinks.set(
+          `${Number(id)}:${Number(cycle)}`,
+          `/product/argo?wmoid=${id}&cycle=${cycle}&depth=${depth}&date=${day}`,
+        );
+      }
+    }
+
+    // Keep unlinked dot centres for hit testing so a nearby link cannot capture their taps.
     for (const item of tags.argoTags) {
       markers.push({
         ...projectMarker(item.coords),
         label: `Argo wmoId ${item.wmoId}`,
-        href: `/product/argo?wmoid=${item.wmoId}&cycle=${item.cycle}&depth=${ArgoDepths['2000M']}&date=${formattedDate}`,
+        href: profileLinks.get(`${item.wmoId}:${item.cycle}`),
       });
     }
     for (const item of tags.sealTags) {
@@ -120,8 +135,10 @@ const DataImageWithArgoAndSealCTDMap: React.FC<DataImageWithArgoAndSealCTDMapPro
   };
 
   const openMarker = (marker: Marker) => {
-    window.open(marker.href, '_blank', 'noopener,noreferrer');
+    if (marker.href) window.open(marker.href, '_blank', 'noopener,noreferrer');
   };
+
+  const linkedMarkers = markers.filter((marker) => marker.href);
 
   if (imgLoadError) {
     return <ErrorImage productId={productId} date={date} />;
@@ -152,7 +169,7 @@ const DataImageWithArgoAndSealCTDMap: React.FC<DataImageWithArgoAndSealCTDMapPro
           }}
         />
         <map name="argo-and-seal-tag-map">
-          {markers.map((marker) => (
+          {linkedMarkers.map((marker) => (
             <area
               key={marker.href}
               shape="circle"
@@ -161,7 +178,8 @@ const DataImageWithArgoAndSealCTDMap: React.FC<DataImageWithArgoAndSealCTDMapPro
               title={marker.label}
               onPointerMove={(event) => {
                 if (event.pointerType === 'touch') return;
-                const label = nearestMarker(event, marker).label;
+                const nearest = nearestMarker(event, marker);
+                const label = nearest.href ? nearest.label : '';
                 if (event.currentTarget.title !== label) event.currentTarget.title = label;
               }}
               onPointerLeave={(event) => {

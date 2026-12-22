@@ -41,13 +41,18 @@ const parseArgoAndSealLocationsTagData = (input: string) => {
     const y = parseFloat(parts[2]);
 
     if (parts[0] === 'Argo') {
+      if (!/^\d+$/.test(parts[3]) || !/^\d+$/.test(parts[4])) continue;
+      const wmoId = Number(parts[3]);
+      const cycle = Number(parts[4]);
+      if (!Number.isSafeInteger(wmoId) || !wmoId || !Number.isSafeInteger(cycle)) continue;
+
       argoTags.push({
         type: 'Argo',
         shape: 'circle',
         coords: [x, y, 5],
         href: '#',
-        wmoId: parseFloat(parts[3]),
-        cycle: parseFloat(parts[4]),
+        wmoId,
+        cycle,
       });
     }
 

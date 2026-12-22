@@ -1,13 +1,10 @@
 import { useEffect, useMemo } from 'react';
-import { useQuery } from '@tanstack/react-query';
 import { Dayjs } from 'dayjs';
-import { fetchArgoProfilesByDate } from '@/services/argo';
-import { convertHtmlToArgo } from '@/utils/argo-utils/argo';
+import useArgoProfilesByDate from '@/services/hooks/useArgoProfilesByDate';
 import { ArgoProfile } from '@/types/argo';
 import { setArgoMetaData } from '@/stores/argo-store/argoStore';
 import { ArgoProfileFeatureCollection } from '@/types/geo';
 import { calculateCenterByCoords } from '@/utils/geo-utils/geo';
-import { sharedQueryConfig } from '@/configs/query';
 
 type UseArgoDataQueryProps = { enabled?: boolean; queryKey: [string, Dayjs] };
 
@@ -17,15 +14,7 @@ const useArgoDataQuery = ({ enabled = true, queryKey }: UseArgoDataQueryProps) =
     isLoading,
     error,
     refetch,
-  } = useQuery({
-    queryKey: [queryKey[0], queryKey[1].format('YYYYMMDD')],
-    queryFn: async () => {
-      const response = await fetchArgoProfilesByDate(queryKey[1]);
-      return convertHtmlToArgo(response.data);
-    },
-    ...sharedQueryConfig,
-    enabled: enabled,
-  });
+  } = useArgoProfilesByDate(queryKey[1], { keyPrefix: queryKey[0], enabled });
 
   useEffect(() => {
     if (!argoProfiles.length) return;
