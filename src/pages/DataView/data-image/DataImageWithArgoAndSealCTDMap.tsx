@@ -3,7 +3,7 @@ import { Dayjs } from 'dayjs';
 import { calculateImageScales } from '@/utils/general-utils/general';
 import ErrorImage from '@/components/Shared/ErrorImage/ErrorImage';
 import { ProductID } from '@/types/product';
-import { useSealCtdMapTags } from '@/services/hooks';
+import { useArgoProfilesByDate, useSealCtdMapTags } from '@/services/hooks';
 import { ArgoDepths } from '@/constants/argo';
 import { DateFormat } from '@/types/date';
 import { useMediaQuery, useResizeObserver } from '@/hooks';
@@ -12,10 +12,11 @@ import { LinearProgress } from '@/components/Shared';
 import { cn } from '@/utils/classname-util/cn';
 
 type Marker = {
+  type: 'argo' | 'seal';
   x: number;
   y: number;
   label: string;
-  href: string;
+  href: string | undefined;
 };
 
 // The local Tracks images are not drawn to exactly the same scale as their tag coordinates.
@@ -25,6 +26,9 @@ const LOCAL_TAG_Y_FITS: Record<string, { scale: number; offset: number }> = {
   NSW: { scale: 0.966, offset: -261.1 },
   GAB: { scale: 0.988, offset: -276.7 },
 };
+
+// Radius of the coloured part of a seal dot, in source pixels.
+const SEAL_DOT_RADIUS = 4;
 
 type DataImageWithArgoAndSealCTDMapProps = {
   src: string;
@@ -42,6 +46,7 @@ const DataImageWithArgoAndSealCTDMap: React.FC<DataImageWithArgoAndSealCTDMapPro
   const formattedDate = date.format(DateFormat.DAY);
   const imgRef = useRef<HTMLImageElement | null>(null);
   const { data: tags } = useSealCtdMapTags(regionCode, date);
+  const profiles = useArgoProfilesByDate(date, { enabled: !!tags?.argoTags.length });
   const [size, setSize] = useState<{
     src: string;
     width: number;
@@ -63,11 +68,13 @@ const DataImageWithArgoAndSealCTDMap: React.FC<DataImageWithArgoAndSealCTDMapPro
 
   const radius = useMediaQuery('(pointer: coarse)') ? 12 : 8;
   const markers: Marker[] = [];
+  let sealDotRadius = 0;
   if (tags && size?.src === src) {
     const { naturalWidth, naturalHeight, width, height } = size;
     const { scaleX, scaleY } = calculateImageScales(naturalWidth, naturalHeight, width, height);
     // object-contain centres the bitmap and scales both axes by the smaller ratio.
     const scale = Math.min(scaleX, scaleY);
+    sealDotRadius = SEAL_DOT_RADIUS * scale;
     const localFit = LOCAL_TAG_Y_FITS[regionCode === 'GAB-Seal' ? 'GAB' : regionCode];
     // Offsets from the bitmap centre in source pixels, with positive y pointing up.
     const getCentreOffset = ([x, y]: number[]) => {
@@ -84,15 +91,31 @@ const DataImageWithArgoAndSealCTDMap: React.FC<DataImageWithArgoAndSealCTDMapPro
       return { x: Math.round(width / 2 + dx * scale), y: Math.round(height / 2 - dy * scale) };
     };
 
+    // The index supplies the figure identifiers, while Tracks supplies the positions.
+    const profileLinks = new Map<string, string>();
+    if (profiles.isSuccess) {
+      for (const { worldMeteorologicalOrgId: id, cycle, depth, date: day } of profiles.data) {
+        if (day !== formattedDate || depth !== ArgoDepths['2000M']) continue;
+        if (!/^\d+$/.test(id) || !/^\d+$/.test(cycle)) continue;
+        profileLinks.set(
+          `${Number(id)}:${Number(cycle)}`,
+          `/product/argo?wmoid=${id}&cycle=${cycle}&depth=${depth}&date=${day}`,
+        );
+      }
+    }
+
+    // Keep unlinked dot centres for hit testing so a nearby link cannot capture their taps.
     for (const item of tags.argoTags) {
       markers.push({
+        type: 'argo',
         ...projectMarker(item.coords),
         label: `Argo wmoId ${item.wmoId}`,
-        href: `/product/argo?wmoid=${item.wmoId}&cycle=${item.cycle}&depth=${ArgoDepths['2000M']}&date=${formattedDate}`,
+        href: profileLinks.get(`${item.wmoId}:${item.cycle}`),
       });
     }
     for (const item of tags.sealTags) {
       markers.push({
+        type: 'seal',
         ...projectMarker(item.coords),
         label: `Seal tag ${item.name}`,
         href: `/product/seal-ctd-tags/10days?sealId=${item.name}&region=${regionCode}&date=${formattedDate}`,
@@ -109,19 +132,28 @@ const DataImageWithArgoAndSealCTDMap: React.FC<DataImageWithArgoAndSealCTDMapPro
     const y = event.clientY - bounds.top;
     let nearest = target;
     let distance = Math.hypot(target.x - x, target.y - y);
+    let coveringSeal: Marker | undefined;
+    let sealDistance = sealDotRadius;
     for (const marker of markers) {
       const candidate = Math.hypot(marker.x - x, marker.y - y);
       if (candidate < distance) {
         nearest = marker;
         distance = candidate;
       }
+      if (marker.type === 'seal' && candidate <= sealDistance) {
+        coveringSeal = marker;
+        sealDistance = candidate;
+      }
     }
-    return nearest;
+    // Seals are drawn over floats, so a click on a visible seal dot belongs to the seal.
+    return coveringSeal ?? nearest;
   };
 
   const openMarker = (marker: Marker) => {
-    window.open(marker.href, '_blank', 'noopener,noreferrer');
+    if (marker.href) window.open(marker.href, '_blank', 'noopener,noreferrer');
   };
+
+  const linkedMarkers = markers.filter((marker) => marker.href);
 
   if (imgLoadError) {
     return <ErrorImage productId={productId} date={date} />;
@@ -152,7 +184,7 @@ const DataImageWithArgoAndSealCTDMap: React.FC<DataImageWithArgoAndSealCTDMapPro
           }}
         />
         <map name="argo-and-seal-tag-map">
-          {markers.map((marker) => (
+          {linkedMarkers.map((marker) => (
             <area
               key={marker.href}
               shape="circle"
@@ -161,7 +193,8 @@ const DataImageWithArgoAndSealCTDMap: React.FC<DataImageWithArgoAndSealCTDMapPro
               title={marker.label}
               onPointerMove={(event) => {
                 if (event.pointerType === 'touch') return;
-                const label = nearestMarker(event, marker).label;
+                const nearest = nearestMarker(event, marker);
+                const label = nearest.href ? nearest.label : '';
                 if (event.currentTarget.title !== label) event.currentTarget.title = label;
               }}
               onPointerLeave={(event) => {
