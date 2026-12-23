@@ -2,6 +2,18 @@ const OceanColourModalData = () => {
   return (
     <div className="p-4 text-gray-800">
       <p className="mb-2">
+        CSIRO creates the OceanColour composite using data available in the{' '}
+        <a
+          className="text-imos-sea-blue underline"
+          href="https://thredds.aodn.org.au/thredds/catalog/IMOS/SRS/OC/gridded/catalog.html"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          AODN Ocean Colour catalogue
+        </a>
+        .
+      </p>
+      <p className="mb-2">
         Daily images of chlorophyll-a estimates from the MODIS sensor on NASA&apos;s Aqua satellite indicating the
         amount of phytoplankton in the water. Chlorophyll-a can be detected by satellite by measuring the relative
         amounts of light coming from the ocean at different wavelengths. The Ocean Colour model (OC3) that converts the
