@@ -8,6 +8,7 @@ import useProductCheck from '@/stores/product-store/hooks/useProductCheck';
 import useProductStore, { setIsProductImageLoading } from '@/stores/product-store/productStore';
 import useCurrentMetersStore from '@/stores/current-meters-store/currentMeters';
 import { useRegionLatestDates } from '@/services/hooks';
+import { useShowProductOverMap } from '@/stores/product-store/hooks/useShowProductOverMap';
 import { useTidalCurrentPoint } from '@/pages/DataView/product-content/hooks/useTidalCurrentPoint';
 import ProductMenuBar from './ProductMenuBar';
 
@@ -249,6 +250,68 @@ describe('ProductMenuBar', () => {
       mockStoreDate('0000');
       renderComponent('/product/current-meters/moored-instrument-array?view=calendar');
       expect(yearOptions('All time')).toEqual(['All time']);
+    });
+  });
+
+  describe('Video mode when the product changes', () => {
+    const setShowVideo = vi.fn();
+
+    const mockProduct = (productId: string) => {
+      vi.mocked(useProductCheck).mockReturnValue({ isSealCtd: productId.startsWith('sealCtd-') } as ReturnType<
+        typeof useProductCheck
+      >);
+      vi.mocked(useProductStore).mockImplementation(((selector: (state: unknown) => unknown) =>
+        selector({ productParams: { productId }, isProductImageLoading: false })) as unknown as typeof useProductStore);
+    };
+
+    const menuBar = (showVideo: boolean) => (
+      <MemoryRouter>
+        <ProductMenuBar showVideo={showVideo} setShowVideo={setShowVideo} setShowMap={vi.fn()} />
+      </MemoryRouter>
+    );
+
+    beforeEach(() => {
+      setShowVideo.mockClear();
+      vi.mocked(useShowProductOverMap).mockReturnValue(true);
+      vi.mocked(useCurrentMetersStore).mockReturnValue({ date: '' } as ReturnType<typeof useCurrentMetersStore>);
+      vi.mocked(useArgoProductValidQueryParams).mockReturnValue({ isArgoValid: false } as ReturnType<
+        typeof useArgoProductValidQueryParams
+      >);
+      vi.mocked(useRegionLatestDates).mockReturnValue({ data: undefined, isLoading: false } as ReturnType<
+        typeof useRegionLatestDates
+      >);
+      vi.mocked(useTidalCurrentPoint).mockReturnValue({ isTidalCurrentsPointSelected: false } as ReturnType<
+        typeof useTidalCurrentPoint
+      >);
+      vi.mocked(useQueryParams).mockReturnValue({
+        updateQueryParams: vi.fn(),
+        updateQueryParamsAndNavigate: vi.fn(),
+      } as unknown as ReturnType<typeof useQueryParams>);
+      vi.mocked(useDateList).mockReturnValue({ isLoading: false, dateList: [] } as unknown as ReturnType<
+        typeof useDateList
+      >);
+    });
+
+    it('turns video off when the new product has no video', () => {
+      mockProduct('sealCtd-sealTracks');
+      const { rerender } = render(menuBar(true));
+      expect(setShowVideo).not.toHaveBeenCalled();
+
+      mockProduct('sealCtd-timeseriesTemperature');
+      rerender(menuBar(true));
+
+      expect(setShowVideo).toHaveBeenCalledExactlyOnceWith(false);
+    });
+
+    it('keeps video on when the new product also has video', () => {
+      mockProduct('sixDaySst-sst');
+      const { rerender } = render(menuBar(true));
+
+      mockProduct('fourHourSst-sst');
+      rerender(menuBar(true));
+
+      expect(screen.getByRole('button', { name: 'Toggle video' })).toBeEnabled();
+      expect(setShowVideo).not.toHaveBeenCalled();
     });
   });
 });

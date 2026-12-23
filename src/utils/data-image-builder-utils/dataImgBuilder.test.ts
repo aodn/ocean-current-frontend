@@ -458,6 +458,14 @@ describe('buildProductVideoUrl', () => {
     expect(videoUrl).toBe(`${imageBaseUrl}/30d_MEAN/Au/Au.mp4`);
   });
 
+  it.each([
+    ['POLAR', RegionScope.State, '2025-06-01', '/resource/AATAMS/POLAR/tracks/tracks_2025.mp4'],
+    ['GAB', RegionScope.Local, '2016-06-01', '/resource/AATAMS/GAB/tracks/tracks_2016.mp4'],
+    ['NSW', RegionScope.Local, '2013-06-01', '/resource/AATAMS/NSW/tracks/tracks_2013.mp4'],
+  ])('should return the proxied yearly video url for SealCTD tracks in %s', (region, regionScope, date, expected) => {
+    expect(buildProductVideoUrl('sealCtd-sealTracks', region, regionScope, date, true)).toBe(expected);
+  });
+
   it('should throw an error for unsupported product type', () => {
     // Arrange
     const productType = 'unsupportedProduct';
