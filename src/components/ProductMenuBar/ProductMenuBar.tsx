@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import dayjs from 'dayjs';
 import { useSearchParams } from 'react-router';
 import { useDateList, useQueryParams, useArgoProductValidQueryParams } from '@/hooks';
@@ -78,6 +78,11 @@ const ProductMenuBar: React.FC<ProductMenuBarProps> = ({
     isFishSoop ||
     showMap ||
     !shouldRenderProductContent;
+
+  // The disabled button can't turn video off, so leave video mode when the product has none.
+  useEffect(() => {
+    if (showVideo && shouldDisableOption) setShowVideo(false);
+  }, [showVideo, shouldDisableOption, setShowVideo]);
 
   const dateFormat = useProductDateFormat();
 

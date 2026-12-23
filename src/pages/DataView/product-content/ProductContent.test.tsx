@@ -1,5 +1,5 @@
 import '@/configs/dayjs';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { MemoryRouter } from 'react-router';
@@ -14,13 +14,18 @@ import ProductContent from './ProductContent';
 vi.mock('../data-image/DataImageWithArgoMap', () => ({
   default: ({ src }: { src: string }) => <img src={src} alt="SST map" />,
 }));
+vi.mock('../data-image/DataImageWithArgoAndSealCTDMap', () => ({
+  default: ({ src }: { src: string }) => <img src={src} alt="Seal tracks map" />,
+}));
 vi.mock('@/services/argo');
 vi.mock('@/services/imageList');
 vi.mock('./hooks/useProductContentData');
 
+const outletContext = vi.hoisted(() => ({ showVideo: false }));
+
 vi.mock('react-router', async (importOriginal) => ({
   ...(await importOriginal<typeof import('react-router')>()),
-  useOutletContext: () => ({ showVideo: false }),
+  useOutletContext: () => ({ ...outletContext }),
 }));
 
 // Needed by ErrorImage's <Link> and ProductContent's checkProductHasSubProduct call
@@ -199,5 +204,74 @@ describe('ProductContent — Filled SST date resolution', () => {
     expect(map).toHaveAttribute('src', expect.stringContaining('/Dongara/2026030112.gif'));
     rerender(view(latest, 12));
     expect(screen.getByAltText('SST map')).toBe(map);
+  });
+});
+
+describe('ProductContent — SealCTD video', () => {
+  // Same objects on every render, as in the app: a new one would reset the error by itself.
+  const mainProduct = { key: 'sealCtd' };
+  const subProduct = { key: 'sealCtd-sealTracks' };
+  const sealTracksView = (region: string, date: string) => {
+    vi.mocked(useProductContentData).mockReturnValue({
+      ...mockArgoData,
+      productChecks: { ...mockArgoData.productChecks, isArgo: false, isSealCtd: true },
+      mainProduct,
+      subProduct,
+      useProductId: 'sealCtd-sealTracks',
+      useRegionCode: region,
+      regionData: { path: region, scope: 'local', targetPath: 'local' },
+      useDate: dayjs(date),
+      dateString: dayjs(date).format('YYYYMMDDHH'),
+    } as unknown as ReturnType<typeof useProductContentData>);
+    return (
+      <QueryClientProvider client={client}>
+        <MemoryRouter initialEntries={[`/product/seal-ctd/tracks?region=${region}`]}>
+          <ProductContent />
+        </MemoryRouter>
+      </QueryClientProvider>
+    );
+  };
+  const getSource = (container: HTMLElement) => container.querySelector('video > source');
+  let client: ReturnType<typeof createTestQueryClient>;
+
+  beforeEach(() => {
+    client = createTestQueryClient();
+    // ErrorImage only shows once the date list has loaded.
+    client.setQueryData(['dateList', 'sealCtd-sealTracks', 'NSW'], [{ files: [{ name: '20120901.gif' }] }]);
+    outletContext.showVideo = true;
+  });
+
+  afterEach(() => {
+    outletContext.showVideo = false;
+  });
+
+  it('plays the movie for the selected region and year', () => {
+    const { container } = render(sealTracksView('POLAR', '2025-06-01'));
+
+    expect(getSource(container)).toHaveAttribute('src', '/resource/AATAMS/POLAR/tracks/tracks_2025.mp4');
+  });
+
+  it('returns to the map when video is turned off after an error', () => {
+    const { container, rerender } = render(sealTracksView('NSW', '2012-09-01'));
+    fireEvent.error(container.querySelector('video')!);
+    expect(screen.getByAltText('not found icon')).toBeInTheDocument();
+
+    outletContext.showVideo = false;
+    rerender(sealTracksView('NSW', '2012-09-01'));
+
+    expect(screen.queryByAltText('not found icon')).not.toBeInTheDocument();
+    expect(screen.getByAltText('Seal tracks map')).toBeInTheDocument();
+  });
+
+  it('loads a new player when the region changes, but keeps it within the same year', () => {
+    const { container, rerender } = render(sealTracksView('GAB', '2014-06-01'));
+    const player = container.querySelector('video');
+
+    rerender(sealTracksView('GAB', '2014-06-02'));
+    expect(container.querySelector('video')).toBe(player);
+
+    rerender(sealTracksView('NSW', '2014-06-02'));
+    expect(container.querySelector('video')).not.toBe(player);
+    expect(getSource(container)).toHaveAttribute('src', '/resource/AATAMS/NSW/tracks/tracks_2014.mp4');
   });
 });

@@ -41,12 +41,12 @@ export const useProductContentData = () => {
     if (productChecks.isEACMooringArray) {
       return getRegionByRegionCode('Brisbane');
     }
-    // FishSOOP has product-specific region boxes, selected by productId
-    if (productChecks.isFishSoop) {
+    // FishSOOP and SealCTD have product-specific regions, selected by productId
+    if (productChecks.isFishSoop || productChecks.isSealCtd) {
       return getRegionByRegionCode(useRegionCode, useProductId);
     }
     return getRegionByRegionCode(useRegionCode);
-  }, [productChecks.isEACMooringArray, productChecks.isFishSoop, useRegionCode, useProductId]);
+  }, [productChecks.isEACMooringArray, productChecks.isFishSoop, productChecks.isSealCtd, useRegionCode, useProductId]);
 
   const regionData = useMemo(
     () => ({

@@ -203,19 +203,6 @@ const ProductContent: React.FC = () => {
     tidalCurrentsImageData,
   ]);
 
-  // Build media URL (video or image)
-  const buildMediaUrl = useCallback((): string => {
-    const imgUrl = chooseImg();
-    const videoUrl = buildProductVideoUrl(
-      useProductId,
-      regionData.path ?? 'Au',
-      regionData.targetPath,
-      useDate.toString(),
-      true, // Use proxy for videos to avoid CORS issues on mobile/Safari
-    );
-    return showVideo ? videoUrl : imgUrl!;
-  }, [chooseImg, showVideo, useProductId, regionData, useDate]);
-
   // Error handler
   const handleError = useCallback(() => {
     setImgLoadError('Media not available');
@@ -234,6 +221,7 @@ const ProductContent: React.FC = () => {
     dateString,
     argoParams.worldMeteorologicalOrgId,
     useArgoProfileCycles,
+    showVideo,
   ]);
 
   useEffect(() => {
@@ -282,16 +270,25 @@ const ProductContent: React.FC = () => {
 
   // Video rendering
   if (showVideo) {
+    const videoUrl = buildProductVideoUrl(
+      useProductId,
+      regionData.path ?? 'Au',
+      regionData.targetPath,
+      useDate.toString(),
+      true, // Use proxy for videos to avoid CORS issues on mobile/Safari
+    );
     return (
       <div className="h-full bg-white">
+        {/* Changing <source> doesn't reload a mounted player, so the key mounts a new one per URL. */}
         <video
+          key={videoUrl}
           className="max-h-[80vh] w-full object-contain select-none"
           controls
           playsInline
           preload="auto"
           onError={handleError}
         >
-          <source src={buildMediaUrl()} type="video/mp4" />
+          <source src={videoUrl} type="video/mp4" />
           <track default kind="captions" srcLang="en" />
           Your browser does not support the video tag.
         </video>
