@@ -169,6 +169,10 @@ const FourHourSstModalData = () => {
   return (
     <div className="p-4 text-gray-800">
       <p className="mb-2">
+        CSIRO produces the four-hour SST composite. The composite is not available through AODN or the Bureau of
+        Meteorology.
+      </p>
+      <p className="mb-2">
         Four-hour SST is a 4-hour composite SST produced every 4 hours at 2km resolution, using all available satellite
         SST:
       </p>
